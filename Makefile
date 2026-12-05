@@ -143,7 +143,6 @@ install:
 	@echo "--> Activating pre-commit hook"
 	pre-commit install
 	@echo "Remember to run `uv run $SHELL` to activate the virtualenv"
-	npm install
 	$(MAKE) front
 
 

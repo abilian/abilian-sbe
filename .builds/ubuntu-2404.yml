@@ -45,7 +45,6 @@ tasks:
       curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
       sudo apt-get install -y nodejs
       cd abilian-sbe*
-      npm install
       make front
 
   # nox runs through uv, on the Python version that requires-python allows.

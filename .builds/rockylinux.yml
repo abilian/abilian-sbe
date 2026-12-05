@@ -31,7 +31,6 @@ tasks:
       sudo dnf module -y install nodejs:22/common
       cd abilian-sbe*
       uv sync -q
-      npm install -q
       make front
 
   - lint: |

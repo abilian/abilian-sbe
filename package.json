@@ -1,7 +1,0 @@
-{
-  "name": "abilian-sbe",
-  "private": true,
-  "dependencies": {
-    "markdown-toc": "^1.2.0"
-  }
-}

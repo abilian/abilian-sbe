@@ -39,7 +39,6 @@ packages:
 tasks:
   - setup: |
       cd abilian-sbe*
-      npm install
       make front
       # Each task is a new login, so the group applies from the next task on.
       sudo addgroup build docker

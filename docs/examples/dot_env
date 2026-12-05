@@ -1,7 +1,5 @@
-NODE_ENV="production"
 FLASK_SECRET_KEY="some_secret_key"
 FLASK_SITE_NAME="SBE server at sbe.example.com"
-FLASK_LESS_BIN="/home/sbe/gits/example-sbe-monorepo/node_modules/.bin/lessc"
 FLASK_SERVER_NAME="sbe.example.com"
 FLASK_SESSION_COOKIE_DOMAIN="sbe.example.com"
 FLASK_SQLALCHEMY_DATABASE_URI="postgresql://sbe:sbe@localhost:5432/sbe"
