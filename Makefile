@@ -147,9 +147,13 @@ install:
 	$(MAKE) front
 
 
+# The browser tests: see tests/d_browser/README.md.
+E2E = docker compose -f tests/d_browser/compose.yaml
+
 .PHONY: test-e2e
-test-e2e:  ## Run the Playwright browser tests
-	cd e2e_playwright && eval "$$(sh pick-ports.sh)" && honcho start
+test-e2e:  ## Run the Playwright browser tests, all in Docker
+	$(E2E) build && $(E2E) run --rm tests; status=$$?; \
+	$(E2E) down; exit $$status
 
 .PHONY: front
 front:  ## Build the front-end assets (CSS/JS) into the package

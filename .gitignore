@@ -72,8 +72,6 @@ htmlcov
 /src/abilian/sbe/apps/documents/tests/data/dummy_files/folder 1/
 dump.rdb
 
-# Playwright e2e scratch instance
-/tmp/abilian-sbe-e2e/
 
 # Documentation: the built site and what docs/preprocess.py generates.
 /docs/site/

@@ -4,7 +4,7 @@
 and what is offered to whom.
 
 The table's filter, sort and pages are in `tests/c_e2e/sbe/apps/communities/
-test_listings.py`; what the scripts do with it, in `e2e_playwright/`.
+test_listings.py`; what the scripts do with it, in `tests/d_browser/`.
 """
 
 from __future__ import annotations

@@ -1,0 +1,54 @@
+# The browser tests, all in containers: Redis, the site, and Playwright driving
+# Chromium against it. See README.md.
+services:
+  redis:
+    image: redis:8-alpine
+    command: redis-server --save ""
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 30
+
+  app:
+    build:
+      context: ../..
+      dockerfile: tests/d_browser/Dockerfile
+      target: app
+    environment:
+      FLASK_APP: abilian.wsgi
+      # Debug would point the pages at a Vite server that is not running; off,
+      # they load the built scripts, and Talisman sends the real CSP.
+      FLASK_DEBUG: "0"
+      FLASK_SECRET_KEY: e2e-secret
+      FLASK_SQLALCHEMY_DATABASE_URI: sqlite:////tmp/e2e.db
+      FLASK_INSTANCE_PATH: /tmp/instance
+      FLASK_REDIS_URI: redis://redis:6379/0
+      FLASK_DRAMATIQ_BROKER_URL: redis://redis:6379/0
+      FLASK_SERVER_NAME: 127.0.0.1:8000
+      # Plain HTTP: the CSP and the other headers still apply.
+      FLASK_TALISMAN_FORCE_HTTPS: "false"
+      FLASK_MAIL_SENDER: e2e@example.com
+      FLASK_MAIL_SUPPRESS_SEND: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')
+      interval: 2s
+      retries: 90
+
+  tests:
+    build:
+      context: ../..
+      dockerfile: tests/d_browser/Dockerfile
+      target: tests
+    # The app's network: the browser reaches it on 127.0.0.1, the server name,
+    # and a secure context, as a site served over HTTPS would be.
+    network_mode: service:app
+    depends_on:
+      app:
+        condition: service_healthy

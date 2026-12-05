@@ -36,10 +36,13 @@ check: preprocess
 	@$(call EACH_EDITION,--strict)
 	$(SITE_ROOT)
 
+# The version the browser tests' image pins, so both drive the same browser.
+PLAYWRIGHT_VERSION = $(shell sed -n 's/^ARG PLAYWRIGHT_VERSION=//p' ../tests/d_browser/Dockerfile)
+
 # The screenshots, from a throwaway instance with demo data, in both
 # languages. Needs redis-server, a browser and a few minutes; see shots.py.
 shots:
-	uv run --project .. --with playwright==$$(cat ../e2e_playwright/playwright-version) python shots.py
+	uv run --project .. --with playwright==$(PLAYWRIGHT_VERSION) python shots.py
 
 clean:
 	rm -rf site .cache i18n/*/assets zensical.*.toml

@@ -24,6 +24,10 @@ from abilian.testing.util import NotATestDatabaseError, check_test_database
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+#: The browser tests run in their own containers, with Playwright and without
+#: SBE: see tests/d_browser/README.md.
+collect_ignore = ["d_browser"]
+
 #: The app's catalogs: git keeps their .po files, not the .mo files the app reads.
 CATALOGS = ("src/abilian/translations", "src/abilian/sbe/translations")
 

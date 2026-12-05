@@ -17,7 +17,8 @@ from surfaces import all_paths
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
-AXE = pathlib.Path(__file__).parent.parent / "vite/node_modules/axe-core/axe.min.js"
+#: The version the scripts lock, copied next to the tests by the Dockerfile.
+AXE = pathlib.Path(__file__).parent / "axe.min.js"
 
 RUN_AXE = """async () => {
   document.querySelectorAll("dialog").forEach((d) => d.setAttribute("open", ""));

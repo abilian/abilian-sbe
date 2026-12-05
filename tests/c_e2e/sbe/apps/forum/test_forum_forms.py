@@ -4,7 +4,7 @@
 a message with its files.
 
 Who may edit a message is in `test_post_edit_access.py`; the editor and the uploader
-in a browser, in `e2e_playwright/test_forms.py`.
+in a browser, in `tests/d_browser/test_forms.py`.
 """
 
 from __future__ import annotations

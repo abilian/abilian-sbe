@@ -18,7 +18,7 @@ Significant changes to the architecture are discussed and recorded as [Architect
 1. **Discuss first** anything larger than a fix: open an issue, or comment on an existing one, so that the work is not done twice and the approach is agreed on.
 2. **Fork the repository** and set it up as the [developer guide](index.md#setting-up) explains.
 3. **Work on a branch** named after what it does, for instance `fix/upload-timeout` or `feat/calendar-export`.
-4. **Add tests.** A new feature comes with tests; a bug fix comes with a test that fails without it. Unit tests go in `tests/a_unit/`, those that need the application or the database in `tests/b_integration/`, the browser tests in `tests/c_e2e/` and `e2e_playwright/`.
+4. **Add tests.** A new feature comes with tests; a bug fix comes with a test that fails without it. Unit tests go in `tests/a_unit/`, those that need the application or the database in `tests/b_integration/`, the browser tests in `tests/c_e2e/` and `tests/d_browser/`.
 5. **Check your work** before you push:
 
     ```bash

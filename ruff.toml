@@ -87,9 +87,6 @@ lint.extend-ignore = [
     "INP001", # implicit namespace packages
      "PLR0917", # too-many-positional-arguments
 ]
-"e2e_playwright/**/*.py" = [
-    "INP001", # implicit namespace packages
-]
 "**/__init__.py" = [
     "F401", # 'module' imported but unused
 ]
