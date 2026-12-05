@@ -93,7 +93,7 @@ run:
 clean:
 	find . -name "*.pyc" -print0 | xargs -0 rm -f
 	find . -depth -type d -name __pycache__ -exec rm -rf {} \;
-	rm -rf build dist tmp __pycache__
+	rm -rf build dist tmp __pycache__ vite/dist
 	rm -rf pip-wheel-metadata
 	rm -rf *.egg-info *.egg .coverage .eggs
 	rm -rf doc/_build htmlcov
@@ -104,7 +104,7 @@ clean:
 .PHONY: tidy
 ## Make super-clean
 tidy: clean
-	rm -rf .nox .venv
+	rm -rf .nox .venv vite/node_modules
 
 .PHONY: translations
 ## Compile the catalogs the app reads (git keeps only their .po files)
