@@ -13,7 +13,7 @@ from __future__ import annotations
 import random
 import string
 from abc import ABC, abstractmethod
-from datetime import datetime, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 from typing import TYPE_CHECKING
 
 import bcrypt
@@ -33,6 +33,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.schema import Column, ForeignKey, UniqueConstraint
 from sqlalchemy.types import (
     Boolean,
+    Date,
     DateTime,
     Integer,
     LargeBinary,
@@ -235,6 +236,8 @@ class User(Principal, UserMixin, Model):
     timezone: Mapped[tzinfo | None] = mapped_column(
         sa_types.Timezone, nullable=True, default=None
     )
+    #: The day the daily digest last went out, so that it goes out once a day.
+    last_daily_digest: Mapped[date | None] = mapped_column(Date, info=SYSTEM)
 
     __table_args__ = (UniqueConstraint("email"),)
 

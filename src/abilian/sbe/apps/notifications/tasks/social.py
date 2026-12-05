@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import html2text
 from flask import current_app
 from flask_mail import Message
 from loguru import logger
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, or_, update
 from validate_email import validate_email
 
 from abilian.core.dramatiq.scheduler import crontab
 from abilian.core.dramatiq.singleton import dramatiq
+from abilian.core.extensions import db
 from abilian.core.models.subjects import User
 from abilian.core.util import md5
 from abilian.i18n import render_template_i18n
@@ -33,7 +34,9 @@ if TYPE_CHECKING:
 
 
 @crontab("SCHEDULE_SEND_DAILY_SOCIAL_DIGEST")
-@dramatiq.actor()
+# A retry mails only the users not yet claimed today. Three of them span a few
+# minutes; more could run on the next day, whose own run covers those users.
+@dramatiq.actor(max_retries=3)
 def send_daily_social_digest_task() -> None:
     logger.debug("Running job: send_daily_social_digest_task")
     with current_app.test_request_context("/tasks/send_daily_social_updates"):
@@ -45,8 +48,16 @@ def send_daily_social_digest_task() -> None:
 
 
 def send_daily_social_digest() -> None:
+    """Mail each subscribed user their digest, at most once a day.
+
+    The task can run more than once a day: Dramatiq delivers again the message
+    of a worker that died, and retries a task that failed. So each user is
+    claimed, and the claim committed, before being mailed, and a later run skips
+    them. A crash between the two loses that user's digest for the day.
+    """
+    today = datetime.utcnow().date()
+    preferences = get_service("preferences")
     for user in User.query.filter(User.can_login == True).all():
-        preferences = get_service("preferences")
         prefs = preferences.get_preferences(user)
 
         if not prefs.get("sbe:notifications:daily", False):
@@ -56,10 +67,35 @@ def send_daily_social_digest() -> None:
         if not validate_email(user.email):
             continue
 
+        if not claim_daily_digest(user, today):
+            continue
+
         try:
             send_daily_social_digest_to(user)
-        except BaseException:
+        except Exception:
+            # A failed query aborts the transaction (on PostgreSQL): without the
+            # rollback, every query after it fails.
+            db.session.rollback()
             logger.opt(exception=True).exception("Error sending daily social digest")
+
+
+def claim_daily_digest(user: User, day: date) -> bool:
+    """Record that `user` gets the digest of `day`; False if a run already did.
+
+    One conditional UPDATE, committed: of two runs claiming the same user, the
+    database lets only one change the row.
+    """
+    claimed = db.session.connection().execute(
+        update(User)
+        .where(
+            User.id == user.id,
+            or_(User.last_daily_digest.is_(None), User.last_daily_digest < day),
+        )
+        # Not an edit of the user: keep `updated_at` as it is.
+        .values(last_daily_digest=day, updated_at=User.updated_at)
+    )
+    db.session.commit()
+    return claimed.rowcount == 1
 
 
 def send_daily_social_digest_to(user: User) -> int:

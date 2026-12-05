@@ -99,15 +99,17 @@ def type_differences(db: SQLAlchemy, table: str) -> list:
 def test_duplicate_views_are_merged_with_their_hits(
     app: Application, db: SQLAlchemy, user: User
 ) -> None:
+    # Read before the downgrade, which takes away columns the user row loads.
+    user_id = user.id
     at_revision(db, BEFORE_VIEW_INDEXES)
     # Views of entities since deleted: `entity_id` is kept, `_fk_entity_id` not.
     with db.engine.begin() as connection:
         connection.execute(
             sa.insert(View.__table__),
             [
-                {"id": 1, "entity_id": 7, "user_id": user.id},
-                {"id": 2, "entity_id": 7, "user_id": user.id},
-                {"id": 3, "entity_id": 8, "user_id": user.id},
+                {"id": 1, "entity_id": 7, "user_id": user_id},
+                {"id": 2, "entity_id": 7, "user_id": user_id},
+                {"id": 3, "entity_id": 8, "user_id": user_id},
             ],
         )
         connection.execute(
