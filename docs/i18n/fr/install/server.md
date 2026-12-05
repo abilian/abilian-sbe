@@ -1,6 +1,6 @@
 # Sur un serveur
 
-Ce guide installe Abilian SBE sur un serveur Debian ou Ubuntu, nommé ici `sbe.example.org`, derrière nginx. Le dossier `example_config/` du dépôt contient les fichiers d'exemple auxquels il renvoie.
+Ce guide installe Abilian SBE sur un serveur Debian ou Ubuntu, nommé ici `sbe.example.org`, derrière nginx. Le dossier `docs/examples/` du dépôt contient les fichiers d'exemple auxquels il renvoie.
 
 ## Un utilisateur dédié
 
@@ -65,7 +65,7 @@ make front translations
 
 ## Configuration
 
-Copiez `example_config/dot_env` vers `.env` et remplissez-le : la clé secrète, la base de données, Redis, le nom du serveur, l'e-mail. [Configuration](configuration.md) liste tous les paramètres.
+Copiez `docs/examples/dot_env` vers `.env` et remplissez-le : la clé secrète, la base de données, Redis, le nom du serveur, l'e-mail. [Configuration](configuration.md) liste tous les paramètres.
 
 ## Premier démarrage
 
@@ -94,7 +94,7 @@ Démarrez-les avec `honcho start` (via `uv run`), ou faites de chaque ligne un s
 
 ## nginx
 
-nginx sert le site en HTTPS et transmet les requêtes à gunicorn : `example_config/sbe.example.com` en donne un exemple. Réglez son `client_max_body_size` sur la taille du plus gros fichier que les utilisateurs déposeront.
+nginx sert le site en HTTPS et transmet les requêtes à gunicorn : `docs/examples/sbe.example.com` en donne un exemple. Réglez son `client_max_body_size` sur la taille du plus gros fichier que les utilisateurs déposeront.
 
 ## Mise à jour
 

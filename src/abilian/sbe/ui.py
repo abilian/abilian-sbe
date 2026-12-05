@@ -3,7 +3,7 @@
 """Helpers for the pages on the Abilian Design System (ADS).
 
 `notes/ux/design-principles.md` says what these pages look like; the static mockups in
-`mockups/` use the same helpers, so the two cannot drift apart.
+`notes/ux/mockups/` use the same helpers, so the two cannot drift apart.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from markupsafe import Markup
 if TYPE_CHECKING:
     from flask import Flask
 
-#: Tabler's icons (MIT), the subset `mockups/extract_icons.py` writes.
+#: Tabler's icons (MIT), the subset `notes/ux/mockups/extract_icons.py` writes.
 ICONS = Path(__file__).parent / "static" / "icons.json"
 
 #: The identity palette in `static/theme.css`: `--sbe-id-1` to `--sbe-id-8`.

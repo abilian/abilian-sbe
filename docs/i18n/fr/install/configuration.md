@@ -1,6 +1,6 @@
 # Configuration
 
-Abilian SBE lit ses paramètres dans des variables d'environnement dont le nom commence par `FLASK_` : `FLASK_SITE_NAME` définit `SITE_NAME`. En développement, placez-les dans un fichier `.env` à la racine du dépôt ; `example_config/dot_env` sert de point de départ. Une valeur est lue comme du JSON quand c'est possible : `true`, `25` et `["fr", "en"]` sont donc un booléen, un nombre et une liste.
+Abilian SBE lit ses paramètres dans des variables d'environnement dont le nom commence par `FLASK_` : `FLASK_SITE_NAME` définit `SITE_NAME`. En développement, placez-les dans un fichier `.env` à la racine du dépôt ; `docs/examples/dot_env` sert de point de départ. Une valeur est lue comme du JSON quand c'est possible : `true`, `25` et `["fr", "en"]` sont donc un booléen, un nombre et une liste.
 
 ## L'essentiel
 

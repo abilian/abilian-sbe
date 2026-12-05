@@ -11,7 +11,7 @@ git clone https://github.com/abilian/abilian-sbe-monorepo.git
 cd abilian-sbe-monorepo
 make install        # uv sync and the pre-commit hooks
 make front translations
-cp example_config/dot_env .env      # then edit it
+cp docs/examples/dot_env .env      # then edit it
 uv run flask initdb
 uv run flask createuser --role admin --name Admin admin@example.org   # asks for the password
 make run            # the web server, Vite and Redis, through honcho
@@ -26,7 +26,7 @@ make run            # the web server, Vite and Redis, through honcho
 - `src/abilian/sbe/templates/` and `static/`: the pages, on the Abilian Design System (`static/ads/`, themed by `static/theme.css`).
 - `vite/`: the pages' scripts.
 - `src/abilian/migrations/`: the Alembic migrations, shipped in the package so that `flask db upgrade` runs from an installed SBE.
-- `mockups/`: static mockups of every page, built by `uv run python mockups/build.py`.
+- `notes/ux/mockups/`: static mockups of every page, built by `uv run python notes/ux/mockups/build.py`.
 - `notes/`: plans, decisions and the [Architecture Decision Records](https://github.com/abilian/abilian-sbe-monorepo/tree/main/notes/adrs).
 
 ## Releasing

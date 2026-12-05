@@ -1,7 +1,7 @@
 {#- The accounts: who, their address, whether they may sign in and have, administrators
     marked, how many communities, the last sign-in. Filtered by name or address, or by state;
     a row's ⋯ for what can be done with it. Overrides Abilian Core's page; drawn in
-    `mockups/templates/admin-users.html`. -#}
+    `notes/ux/mockups/templates/admin-users.html`. -#}
 {% extends "admin/_ads.html" %}
 {% import "admin/_ads_macros.html" as a with context %}
 {% set kinds = [("all", _("All")), ("invited", _("Never signed in")), ("disabled", _("Disabled")), ("admins", _("Administrators"))] %}

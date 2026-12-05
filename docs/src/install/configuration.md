@@ -1,6 +1,6 @@
 # Configuration
 
-Abilian SBE reads its settings from environment variables whose names start with `FLASK_`: `FLASK_SITE_NAME` sets `SITE_NAME`. In development, put them in a `.env` file at the root of the repository; `example_config/dot_env` is a starting point. A value is read as JSON when it can be, so `true`, `25` and `["fr", "en"]` are a boolean, a number and a list.
+Abilian SBE reads its settings from environment variables whose names start with `FLASK_`: `FLASK_SITE_NAME` sets `SITE_NAME`. In development, put them in a `.env` file at the root of the repository; `docs/examples/dot_env` is a starting point. A value is read as JSON when it can be, so `true`, `25` and `["fr", "en"]` are a boolean, a number and a list.
 
 ## Essential
 

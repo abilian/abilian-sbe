@@ -3,7 +3,7 @@
     in one line; all the results and the keys at the foot. On an empty field, what one
     searched and opened lately, or nothing. A piece of a page: the bar's script
     (`vite/src/suggest.js`) puts it under the field, and moves among the options.
-    Drawn in `mockups/templates/search-suggest.html` and `search-recent.html`. -#}
+    Drawn in `notes/ux/mockups/templates/search-suggest.html` and `search-recent.html`. -#}
 {% import "ads_macros.html" as m with context %}
 {% set results_url = url_for("search.search_main", q=q, community=scope or none) %}
 {% set opened = [] if q else recently_opened(user) %}

@@ -1,7 +1,7 @@
 {#- Search results: where the search looked (a community, which can be set aside), the
     kinds as pills with their counts, one result per row with where it is, the words
     found marked, who and when; beside it, the same words in other communities, and
-    when. Overrides Abilian Core's page; drawn in `mockups/templates/search.html`. -#}
+    when. Overrides Abilian Core's page; drawn in `notes/ux/mockups/templates/search.html`. -#}
 {% extends "ads_base.html" %}
 {% block page_title %}{% if q %}{{ _("“%(q)s”", q=q) }} · {% endif %}{{ _("Search") }}{% endblock %}
 {% block pretitle %}{{ _("Search") }}{% endblock %}
