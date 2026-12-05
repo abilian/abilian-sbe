@@ -63,7 +63,6 @@ htmlcov
 /src/abilian/static/placeholders
 
 # Local development
-/scripts/
 /sync.py
 
 # Cruft
