@@ -4,7 +4,6 @@
 .nox
 .pyre
 .tox
-.vagrant
 .venv
 
 data

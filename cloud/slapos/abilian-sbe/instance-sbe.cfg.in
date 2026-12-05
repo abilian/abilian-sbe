@@ -165,7 +165,7 @@ passwd = azerty
 [sbe-wrapper]
 recipe = slapos.cookbook:wrapper
 environment =
-  FLASK_APP=wsgi.py
+  FLASK_APP=abilian.wsgi
   FLASK_SERVER_NAME = ${request-sbe-frontend:connection-domain}
   FLASK_SECRET_KEY="zzzsdqlfkjhqldsfjhoiertzoetryi"
   FLASK_SQLALCHEMY_DATABASE_URI=${postgres-uri:uri}
@@ -214,7 +214,7 @@ wrapper-path = ${directory:services}/sbe_create_admin
 
 
 [gunicorn-cmd]
-command = {{parameter_dict['gunicorn']}} wsgi:app -b [${sbe-parameters:ipv6}]:${sbe-parameters:port} -p ${sbe-parameters:pid-file} --workers 2 --error-logfile ${sbe-parameters:log-file} --log-level debug --timeout 10000
+command = {{parameter_dict['gunicorn']}} abilian.wsgi:app -b [${sbe-parameters:ipv6}]:${sbe-parameters:port} -p ${sbe-parameters:pid-file} --workers 2 --error-logfile ${sbe-parameters:log-file} --log-level debug --timeout 10000
 
 
 [sbe-start-gunicorn]

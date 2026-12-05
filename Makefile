@@ -88,11 +88,6 @@ format:
 run:
 	honcho -f Procfile.dev start
 
-.PHONY:
-run-ssl: run-ssl
-	gunicorn -w1 --certfile=ssl/server.crt --keyfile=ssl/server.key --timeout 300 \
-		--bind "0.0.0.0:5443" --pid run/gunicorn.pid wsgi:app
-
 .PHONY: clean
 ## Clean up directory
 clean:

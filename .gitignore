@@ -15,7 +15,6 @@
 .idea
 .mypy_cache
 .tox
-.vagrant
 .venv
 .eggs
 coverage.xml
@@ -65,9 +64,6 @@ htmlcov
 /src/abilian/static/placeholders
 
 # Local development
-/dev-scripts/
-/front/
-/script/
 /scripts/
 /sync.py
 
