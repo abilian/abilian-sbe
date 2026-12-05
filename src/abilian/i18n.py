@@ -27,22 +27,7 @@ following "`-k`" parameters:
     $ pybabel extract -F babel.cfg -k "_n:1,2" -k "_l" -o "msg.pot" "src"
 
 
-This can be made easier by placing in `setup.cfg`:
-
-.. code-block:: ini
-
-    [extract_messages]
-    mapping_file = babel.cfg
-    keywords = _n:1,2 _l
-    output-file = msg.pot
-    input-dirs = src
-
-
-And just type:
-
-.. code-block:: bash
-
-    $ python setup.py extract_messages
+For SBE's own catalogs, `make update-pot` does it.
 """
 
 from __future__ import annotations

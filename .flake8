@@ -1,29 +1,3 @@
-#
-# babel
-#
-[extract_messages]
-mapping_file = etc/babel.cfg
-# _n => ngettext, _l => lazy_gettext
-keywords = _n:1,2 _l
-output-file = abilian/sbe/translations/messages.pot
-input-dirs = abilian/sbe
-
-[update_catalog]
-input-file = abilian/sbe/translations/messages.pot
-output-dir = abilian/sbe/translations
-
-[compile_catalog]
-directory = abilian/sbe/translations
-
-[init_catalog]
-input-file = abilian/sbe/translations/messages.pot
-output-dir = abilian/sbe/translations
-
-# -----------------------------------------------------------------------------
-
-#
-# Static analysis
-#
 [flake8]
 ignore =
   # False positives - no need to fix

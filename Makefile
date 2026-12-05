@@ -124,9 +124,14 @@ dist: front translations
 		FLASK_SECRET_KEY=check FLASK_SQLALCHEMY_DATABASE_URI=sqlite:// \
 		uv run -q --isolated --no-project --with $(CURDIR)/dist/*.whl flask db heads
 
-.PHONY:
-update-pot: update-pot
-	python setup.py extract_messages update_catalog compile_catalog
+.PHONY: update-pot
+## Extract SBE's messages into its catalogs, then compile them
+update-pot:
+	uv run pybabel extract -F babel.cfg -k "_n:1,2" -k _l \
+		-o src/abilian/sbe/translations/messages.pot src/abilian/sbe
+	uv run pybabel update -i src/abilian/sbe/translations/messages.pot \
+		-d src/abilian/sbe/translations
+	$(MAKE) translations
 
 
 .PHONY: install
