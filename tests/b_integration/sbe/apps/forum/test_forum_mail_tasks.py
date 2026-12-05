@@ -162,19 +162,25 @@ def refusing(refused: set[str], sent: list[str]):
     return send
 
 
-def test_a_batch_mails_again_only_the_members_it_could_not_reach(
+def test_a_batch_run_again_mails_only_the_members_it_could_not_reach(
     app: Flask, db: SQLAlchemy, community1: Community, broker: StubBroker
 ) -> None:
+    """A retry, or the same message delivered again, does not mail anyone twice."""
     alice, bob = members(db, community1, 2)
     thread = started_thread(db, community1, alice, "Budget")
+    batch = (thread.posts[0].id, [alice.id, bob.id])
     sent: list[str] = []
+    with (
+        mock.patch.object(mail, "send", refusing({bob.email}, sent)),
+        pytest.raises(MailNotSentError),
+    ):
+        batch_send_post_to_users(*batch)
 
-    with mock.patch.object(mail, "send", refusing({bob.email}, sent)):
-        batch_send_post_to_users(thread.posts[0].id, [alice.id, bob.id])
+    with mock.patch.object(mail, "send", refusing(set(), sent)):
+        batch_send_post_to_users(*batch)
+        batch_send_post_to_users(*batch)
 
-    assert sent == [alice.email]
-    (retry,) = queued(broker, "default.DQ")
-    assert retry.args[1] == [bob.id]
+    assert sent == [alice.email, bob.email]
 
 
 def test_a_batch_that_reaches_nobody_fails_to_be_retried(

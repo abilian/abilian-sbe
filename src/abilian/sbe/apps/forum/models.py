@@ -13,13 +13,14 @@ from datetime import datetime
 from itertools import chain
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import ForeignKey, Integer, Unicode, UnicodeText
+from sqlalchemy import Column, ForeignKey, Integer, Unicode, UnicodeText
 from sqlalchemy.event import listens_for
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 from sqlalchemy.types import DateTime
 
 from abilian.core.entities import SEARCHABLE, Entity
+from abilian.core.extensions import db
 from abilian.sbe.apps.communities.models import (
     Community,
     CommunityIdColumn,
@@ -173,6 +174,25 @@ class Post(Entity):
     @property
     def history(self):
         return self.meta.get("abilian.sbe.forum", {}).get("history", [])
+
+
+#: The members a post was mailed to. Each one is claimed here, and the claim
+#: committed, before being mailed: no task mails them the post twice.
+# ponytail: one row per post and member, never pruned; delete the rows of old
+# posts if the table grows too large.
+post_recipient = db.Table(
+    "forum_post_recipient",
+    db.Model.metadata,
+    Column(
+        "post_id",
+        Integer,
+        ForeignKey("forum_post.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "user_id", Integer, ForeignKey("user.id", ondelete="CASCADE"), primary_key=True
+    ),
+)
 
 
 class ThreadIndexAdapter(SAAdapter):

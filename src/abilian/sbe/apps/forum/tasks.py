@@ -20,6 +20,8 @@ from flask_babel import get_locale
 from flask_mail import Message
 from itsdangerous import Serializer
 from loguru import logger
+from sqlalchemy import delete, insert
+from sqlalchemy.exc import IntegrityError
 
 from abilian.core.dramatiq.scheduler import crontab
 from abilian.core.dramatiq.setup import RATE_LIMITER
@@ -33,7 +35,7 @@ from abilian.sbe.apps.communities.security import is_member
 from abilian.web import url_for
 from abilian.web.rich_text import sanitize_html
 
-from .models import Post, PostAttachment, Thread
+from .models import Post, PostAttachment, Thread, post_recipient
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -42,8 +44,6 @@ MAIL_REPLY_MARKER = _l("_____Write above this line to post_____")
 
 #: Members mailed by one `batch_send_post_to_users` task.
 CHUNK_SIZE = 20
-#: Wait before mailing again the members a batch could not reach: 5 minutes.
-RETRY_DELAY_MS = 300_000
 
 MAILDIR_LOCK_FILE = ".check_maildir.lock"
 PROCESSING_FOLDER = "processing"
@@ -51,7 +51,7 @@ REJECTED_FOLDER = "rejected"
 
 
 class MailNotSentError(Exception):
-    """No member of a batch could be mailed: the batch is to be retried."""
+    """Some members of a batch could not be mailed: the batch is to be retried."""
 
 
 @dramatiq.actor(max_retries=20, max_backoff=86400000)
@@ -83,12 +83,15 @@ def send_post_by_email(post_id: int | str) -> None:
 
 @dramatiq.actor(max_retries=20, max_backoff=86400000)
 def batch_send_post_to_users(post_id: int, members_id: list[int]) -> None:
-    """Send a post to a batch of members, retrying those it could not reach.
+    """Send a post to a batch of members, each of them once.
 
     Task run from `send_post_by_email`. The rate limiter allows 6 batches a
-    minute. A retry must not mail a member twice, so a batch that reached only
-    some members queues a new batch for the others; a batch that reached nobody
-    raises, and Dramatiq retries it with an exponential backoff.
+    minute. Each member is claimed, and the claim committed, before being
+    mailed, so a second run of the batch skips them: a retry, or the same
+    message delivered again after its worker died. A member the mail server
+    could not reach is released and the batch fails: Dramatiq retries it, with
+    an exponential backoff, for them alone. A crash between the claim and the
+    mail loses that member's copy.
     """
     if not members_id:
         return
@@ -103,6 +106,8 @@ def batch_send_post_to_users(post_id: int, members_id: list[int]) -> None:
         users = User.query.filter(User.id.in_(members_id)).all()
         failed = []
         for user in users:
+            if not claim_recipient(post_id, user.id):
+                continue
             try:
                 with current_app.test_request_context("/send_post_by_email"):
                     send_post_to_user(community, post, user)
@@ -113,16 +118,38 @@ def batch_send_post_to_users(post_id: int, members_id: list[int]) -> None:
                     user_id=user.id,
                     error=str(e),
                 )
+                release_recipient(post_id, user.id)
                 failed.append(user.id)
 
-    if not failed:
-        return
-    if len(failed) == len(users):
-        msg = f"Could not send post {post_id} to any of {failed}"
+    if failed:
+        msg = f"Could not send post {post_id} to {failed}"
         raise MailNotSentError(msg)
-    batch_send_post_to_users.send_with_options(
-        args=(post_id, failed), delay=RETRY_DELAY_MS
+
+
+def claim_recipient(post_id: int, user_id: int) -> bool:
+    """Record that the post goes to the user; False if a task already did.
+
+    The primary key lets only one of two tasks insert the row.
+    """
+    try:
+        db.session.execute(
+            insert(post_recipient).values(post_id=post_id, user_id=user_id)
+        )
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return False
+    return True
+
+
+def release_recipient(post_id: int, user_id: int) -> None:
+    """Let a retry mail the post to the user, whom it did not reach."""
+    db.session.execute(
+        delete(post_recipient).where(
+            post_recipient.c.post_id == post_id, post_recipient.c.user_id == user_id
+        )
     )
+    db.session.commit()
 
 
 def build_local_part(name, uid):
