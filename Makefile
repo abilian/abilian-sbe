@@ -35,13 +35,6 @@ test-with-coverage:
 test-long:
 	RUN_SLOW_TESTS=True pytest -x
 
-test-assets:
-	@(if flask assets -v --parse-templates build 2>&1 \
-	   | grep --silent "Failed, error was: ExternalTool: subprocess returned a non-success result code"; \
-	then echo "Failed"; exit 1; \
-	else echo "Success"; exit 0; \
-	fi)
-
 
 #
 # Linting

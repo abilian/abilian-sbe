@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from . import assets, backfill, base, dev, indexing
+from . import backfill, base, dev, indexing
 
-__all__ = ["assets", "backfill", "base", "dev", "indexing"]
+__all__ = ["backfill", "base", "dev", "indexing"]
