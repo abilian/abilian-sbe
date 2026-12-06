@@ -55,7 +55,10 @@ def send_daily_social_digest() -> None:
     claimed, and the claim committed, before being mailed, and a later run skips
     them. A crash between the two loses that user's digest for the day.
     """
-    today = datetime.utcnow().date()
+    # The day on the scheduler's clock, the host's local time: in UTC, a run
+    # just before midnight UTC and the next day's run just after a change of
+    # summer time would fall on the same day, and the second would mail nobody.
+    today = date.today()
     preferences = get_service("preferences")
     for user in User.query.filter(User.can_login == True).all():
         prefs = preferences.get_preferences(user)
