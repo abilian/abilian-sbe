@@ -183,6 +183,31 @@ def test_a_batch_run_again_mails_only_the_members_it_could_not_reach(
     assert sent == [alice.email, bob.email]
 
 
+def test_a_member_whose_mailing_raised_a_bug_is_mailed_by_the_retry(
+    app: Flask, db: SQLAlchemy, community1: Community, broker: StubBroker
+) -> None:
+    alice, bob = members(db, community1, 2)
+    thread = started_thread(db, community1, alice, "Budget")
+    batch = (thread.posts[0].id, [alice.id, bob.id])
+    sent: list[str] = []
+
+    def failing_for_bob(message) -> None:
+        if message.recipients == [bob.email]:
+            msg = "a bug in the mail's rendering"
+            raise RuntimeError(msg)
+        sent.append(message.recipients[0])
+
+    with (
+        mock.patch.object(mail, "send", failing_for_bob),
+        pytest.raises(RuntimeError),
+    ):
+        batch_send_post_to_users(*batch)
+    with mock.patch.object(mail, "send", refusing(set(), sent)):
+        batch_send_post_to_users(*batch)
+
+    assert sorted(sent) == sorted([alice.email, bob.email])
+
+
 def test_a_batch_that_reaches_nobody_fails_to_be_retried(
     app: Flask, db: SQLAlchemy, community1: Community, broker: StubBroker
 ) -> None:

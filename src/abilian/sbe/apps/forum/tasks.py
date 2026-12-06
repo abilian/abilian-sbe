@@ -90,7 +90,8 @@ def batch_send_post_to_users(post_id: int, members_id: list[int]) -> None:
     mailed, so a second run of the batch skips them: a retry, or the same
     message delivered again after its worker died. A member the mail server
     could not reach is released and the batch fails: Dramatiq retries it, with
-    an exponential backoff, for them alone. A crash between the claim and the
+    an exponential backoff, for them alone; so is a member whose mailing raised
+    any other error, which fails the task. A crash between the claim and the
     mail loses that member's copy.
     """
     if not members_id:
@@ -120,6 +121,12 @@ def batch_send_post_to_users(post_id: int, members_id: list[int]) -> None:
                 )
                 release_recipient(post_id, user.id)
                 failed.append(user.id)
+            except Exception:
+                # Not the mail server: a bug, which fails the task. Release the
+                # member, so that the retry after the fix mails them.
+                db.session.rollback()
+                release_recipient(post_id, user.id)
+                raise
 
     if failed:
         msg = f"Could not send post {post_id} to {failed}"
