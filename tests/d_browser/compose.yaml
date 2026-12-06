@@ -12,8 +12,7 @@ services:
   app:
     build:
       context: ../..
-      dockerfile: tests/d_browser/Dockerfile
-      target: app
+      target: e2e-app
     environment:
       FLASK_APP: abilian.wsgi
       # Debug would point the pages at a Vite server that is not running; off,
@@ -44,8 +43,7 @@ services:
   tests:
     build:
       context: ../..
-      dockerfile: tests/d_browser/Dockerfile
-      target: tests
+      target: e2e-tests
     # The app's network: the browser reaches it on 127.0.0.1, the server name,
     # and a secure context, as a site served over HTTPS would be.
     network_mode: service:app

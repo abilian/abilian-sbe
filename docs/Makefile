@@ -37,7 +37,7 @@ check: preprocess
 	$(SITE_ROOT)
 
 # The version the browser tests' image pins, so both drive the same browser.
-PLAYWRIGHT_VERSION = $(shell sed -n 's/^ARG PLAYWRIGHT_VERSION=//p' ../tests/d_browser/Dockerfile)
+PLAYWRIGHT_VERSION = $(shell sed -n 's/^ARG PLAYWRIGHT_VERSION=//p' ../Dockerfile)
 
 # The screenshots, from a throwaway instance with demo data, in both
 # languages. Needs redis-server, a browser and a few minutes; see shots.py.

@@ -1,12 +1,15 @@
-.git
-.gitignore
-.idea
-.nox
-.pyre
-.tox
-.venv
-
-data
-front/node_modules
-sandbox
+# Send only what the images need (see Dockerfile). The scripts are built in
+# the image, not taken from a local build.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!hatch_build.py
+!src
+!vite
+!tests/d_browser
+**/__pycache__
 src/instance
+src/abilian/sbe/static/vite
+vite/node_modules
+vite/dist

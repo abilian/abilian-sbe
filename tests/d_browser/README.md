@@ -18,7 +18,7 @@ Everything runs in Docker, from `compose.yaml`; nothing to install but Docker. T
 | `app`   | the site, installed as a wheel installs it: the scripts built by Vite, the translations compiled; `serve.sh` makes a fresh SQLite database, an admin and the seed data (`seed.py`), then serves |
 | `tests` | Playwright and Chromium, with the axe-core the scripts lock, running pytest against the app once it answers `/health` |
 
-Both images come from `Dockerfile`, which pins Playwright's version.
+Both images come from the repository's `Dockerfile` (targets `e2e-app` and `e2e-tests`), the one the production image comes from; it pins Playwright's version.
 
 The `tests` container shares the app's network, so the browser reaches the site on `127.0.0.1:8000`: its server name, and a secure context.
 
