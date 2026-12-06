@@ -62,14 +62,14 @@ lint-py:
 
 .PHONY: typecheck
 typecheck:
-	pyrefly check src
-	ty check src
+	uv run pyrefly check src
+	uv run ty check src
 
 .PHONY: format
 format:
-	ruff format src tests *.py
-	ruff check --fix src tests
-	ruff format src tests *.py
+	uv run ruff format src tests *.py
+	uv run ruff check --fix src tests
+	uv run ruff format src tests *.py
 
 #
 # Everything else
@@ -77,7 +77,7 @@ format:
 .PHONY: run
 ## Run dev server
 run:
-	honcho -f Procfile.dev start
+	uv run honcho -f Procfile.dev start
 
 .PHONY: clean
 ## Clean up directory
@@ -100,8 +100,8 @@ tidy: clean
 .PHONY: translations
 ## Compile the catalogs the app reads (git keeps only their .po files)
 translations:
-	pybabel -q compile -d src/abilian/translations
-	pybabel -q compile -d src/abilian/sbe/translations
+	uv run pybabel -q compile -d src/abilian/translations
+	uv run pybabel -q compile -d src/abilian/sbe/translations
 
 .PHONY: dist
 ## Build the sdist and the wheel, with the scripts and the translations
