@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import html2text
@@ -58,7 +58,7 @@ def send_daily_social_digest() -> None:
     # The day on the scheduler's clock, the host's local time: in UTC, a run
     # just before midnight UTC and the next day's run just after a change of
     # summer time would fall on the same day, and the second would mail nobody.
-    today = date.today()
+    today = datetime.now(UTC).astimezone().date()
     preferences = get_service("preferences")
     for user in User.query.filter(User.can_login == True).all():
         prefs = preferences.get_preferences(user)
