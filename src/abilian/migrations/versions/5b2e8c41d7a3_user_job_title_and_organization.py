@@ -22,5 +22,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_column("user", "organization")
-    op.drop_column("user", "job_title")
+    # In batch: SQLite before 3.35 has no DROP COLUMN, so the table is rebuilt.
+    with op.batch_alter_table("user") as batch:
+        batch.drop_column("organization")
+        batch.drop_column("job_title")
