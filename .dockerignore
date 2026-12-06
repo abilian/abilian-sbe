@@ -5,6 +5,7 @@
 !uv.lock
 !README.md
 !hatch_build.py
+!gunicorn.conf.py
 !src
 !vite
 !tests/d_browser

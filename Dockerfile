@@ -1,5 +1,5 @@
-# Abilian SBE's image: the package installed as a wheel installs it, with the
-# programs its previews need, served by gunicorn. Build context is the repo
+# Abilian SBE's image: the package as a wheel installs it, with the programs
+# its previews need, served by gunicorn (settings in gunicorn.conf.py). Build context is the repo
 # root; the last stage, `production`, is what a plain `docker build .` makes.
 #
 #     docker build -t abilian-sbe .
@@ -29,13 +29,17 @@ COPY vite ./
 # Writes into ../src/abilian/sbe/static/vite.
 RUN npm run build
 
-# The package, with the scripts built above and the translations compiled.
-FROM python:3.13-slim AS app
-COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
-ENV UV_LINK_MODE=copy \
-    PATH=/app/.venv/bin:$PATH \
+# What every image that runs SBE shares. The virtualenv's interpreter links
+# to this image's Python, so the virtualenv moves between them.
+FROM python:3.13-slim AS base
+ENV PATH=/app/.venv/bin:$PATH \
     FLASK_APP=abilian.wsgi
 WORKDIR /app
+
+# The package, with the scripts built above and the translations compiled.
+FROM base AS app
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+ENV UV_LINK_MODE=copy
 
 # Dependencies first, so editing code doesn't reinstall them.
 COPY pyproject.toml uv.lock README.md hatch_build.py ./
@@ -61,7 +65,9 @@ COPY tests/d_browser ./
 COPY --from=scripts /app/vite/node_modules/axe-core/axe.min.js ./
 CMD ["pytest"]
 
-FROM app AS production
+# The programs come before the code, so that editing the code does not install
+# them again. Only the virtualenv comes from `app`: neither the sources nor uv.
+FROM base AS production
 # Previews: Poppler for PDFs, ImageMagick for images, LibreOffice for office
 # documents, with metric-compatible fonts.
 RUN export DEBIAN_FRONTEND=noninteractive \
@@ -72,9 +78,11 @@ RUN export DEBIAN_FRONTEND=noninteractive \
 RUN useradd --system --create-home sbe \
     && mkdir /data \
     && chown sbe /data
+COPY --from=app /app/.venv .venv
+COPY gunicorn.conf.py ./
 USER sbe
 ENV FLASK_INSTANCE_PATH=/data \
     PORT=8000
 VOLUME /data
 EXPOSE 8000
-CMD ["sh", "-c", "exec gunicorn abilian.wsgi:app -b 0.0.0.0:$PORT --workers 4 --log-level info --log-file -"]
+CMD ["gunicorn"]
