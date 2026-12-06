@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from abilian.core.extensions import db
-from abilian.services import Service
+from abilian.services.base import Service
 
 from .models import Setting
 

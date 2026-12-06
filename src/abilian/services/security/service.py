@@ -18,7 +18,7 @@ from abilian.core.extensions import db
 from abilian.core.models.subjects import ROOT_USER_ID, Group, Principal, User
 from abilian.core.sqlalchemy.session import session_of
 from abilian.core.util import unwrap
-from abilian.services import Service, ServiceState
+from abilian.services.base import Service, ServiceState
 from abilian.services.security.models import (
     ADMIN,
     ANONYMOUS,

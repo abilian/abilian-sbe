@@ -11,7 +11,7 @@ from werkzeug.exceptions import NotFound
 
 from abilian.core.extensions import db
 from abilian.i18n import _, _l
-from abilian.services import get_service
+from abilian.services.base import get_service
 from abilian.web import url_for, views
 from abilian.web.action import Glyphicon
 from abilian.web.admin import AdminPanel

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy.exc import IntegrityError
 
 from abilian.core.extensions import db
-from abilian.services import Service
+from abilian.services.base import Service
 
 from .models import Hit, View
 

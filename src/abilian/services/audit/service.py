@@ -23,7 +23,7 @@ from sqlalchemy.orm.attributes import NEVER_SET, InstrumentedAttribute
 from abilian.core.context import get_current_principal
 from abilian.core.entities import Entity
 from abilian.core.extensions import db
-from abilian.services import Service, ServiceState
+from abilian.services.base import Service, ServiceState
 
 from .models import CREATION, DELETION, RELATED, UPDATE, AuditEntry, Changes
 

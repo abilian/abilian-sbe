@@ -9,7 +9,7 @@ from flask_debugtoolbar.panels import DebugPanel
 
 from abilian.core.util import fqcn
 from abilian.i18n import _
-from abilian.services import get_service
+from abilian.services.base import get_service
 from abilian.web.action import actions
 
 

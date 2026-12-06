@@ -17,7 +17,7 @@ from sqlalchemy.orm.session import Session, SessionTransaction
 
 from abilian.core.extensions import db
 from abilian.core.util import atomic_write
-from abilian.services import Service, ServiceState
+from abilian.services.base import Service, ServiceState
 
 if typing.TYPE_CHECKING:
     from sqlalchemy.engine.base import Connection

@@ -19,7 +19,7 @@ from abilian.core.models.subjects import User
 from abilian.core.signals import user_loaded
 from abilian.core.util import unwrap
 from abilian.i18n import _l
-from abilian.services import Service, ServiceState, get_service
+from abilian.services.base import Service, ServiceState, get_service
 from abilian.web.action import DynamicIcon, Endpoint, actions
 from abilian.web.nav import NavGroup, NavItem
 

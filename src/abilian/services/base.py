@@ -3,18 +3,25 @@
 from __future__ import annotations
 
 from functools import wraps
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 from attrs import mutable
 from flask import current_app
 from loguru import logger
 
+from abilian.core.application import as_application
 from abilian.core.util import fqcn
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from abilian.app import Application
+    from abilian.services.antivirus.service import AntiVirusService
+    from abilian.services.indexing.service import WhooshIndexService
+    from abilian.services.preferences.service import PreferenceService
+    from abilian.services.security.service import SecurityService
+    from abilian.services.settings.service import SettingsService
+    from abilian.services.vocabularies.service import VocabularyService
 
 
 class ServiceNotRegisteredError(Exception):
@@ -103,3 +110,22 @@ class Service:
             return meth(self, *args, **kwargs)
 
         return check_running
+
+
+# One overload per service looked up by name, so callers get its methods.
+@overload
+def get_service(service: Literal["antivirus"]) -> AntiVirusService: ...
+@overload
+def get_service(service: Literal["indexing"]) -> WhooshIndexService: ...
+@overload
+def get_service(service: Literal["preferences"]) -> PreferenceService: ...
+@overload
+def get_service(service: Literal["security"]) -> SecurityService: ...
+@overload
+def get_service(service: Literal["settings"]) -> SettingsService: ...
+@overload
+def get_service(service: Literal["vocabularies"]) -> VocabularyService: ...
+@overload
+def get_service(service: str) -> Service: ...
+def get_service(service: str) -> Service:
+    return as_application(current_app).service_manager.get_service(service)

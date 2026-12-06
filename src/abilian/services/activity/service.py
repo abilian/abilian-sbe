@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from abilian.core.entities import Entity
 from abilian.core.signals import activity
 from abilian.core.sqlalchemy.session import session_of
-from abilian.services import Service
+from abilian.services.base import Service
 
 from .models import ActivityEntry
 
