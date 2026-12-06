@@ -4,14 +4,31 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-SQLAlchemy 2.0, and a pass over who may reach what. Every route now refuses an anonymous visitor unless it is public on purpose, and the code below the views takes the user as a parameter instead of reading `current_user`, so the type checker can tell where a logged-in user is required.
+Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what. Every page is redrawn on the Abilian Design System (ADS). Every route refuses an anonymous visitor unless it is public on purpose, and the code below the views takes the user as a parameter instead of reading `current_user`, so the type checker can tell where a logged-in user is required.
 
 ### Upgrade steps
 
-1. Install the new dependencies: SQLAlchemy 2.0 and Flask-SQLAlchemy 3.1. No migration: the schema is unchanged.
-2. Rebuild the front end (`make front`, or `npm run build` in `vite/`) before building or installing the package: the PDF viewer is now part of it, with its worker and data files. Without it, a PDF opens on an empty page.
-3. Remove `SOCIAL_REST_API` from the configuration, if set: the API it enabled is gone.
-4. Downstream code: see the API changes below. Most of them are a new first parameter, the user.
+1. Install the new dependencies: SQLAlchemy 2.0 and Flask-SQLAlchemy 3.1.
+2. Migrate the database: run `flask preparedb` before starting the new version (it migrates a database that has tables, makes an empty one at the latest migration, then gives existing memberships their roles). Seven migrations follow the 1.2 schema (`1f4631da751b`): a person's job title and organization, an event's files and discussion, requests to join a community, the event columns' types, one view per user and entity (duplicate views are merged), the day each user's daily digest went out, and the members each forum post was mailed to.
+3. From a source checkout, build the scripts (`make front`) before building or installing the package; a wheel from PyPI carries them. Without them, pages lose their behaviour and a PDF opens on an empty page.
+4. Remove from deployment recipes any call to `flask assets`: the command is gone.
+5. Remove `SOCIAL_REST_API` and `PERMANENT_SESSION_LIFETIME` from the configuration, if set: the first enabled an API that is gone, the second never took effect.
+6. Templates overridden by a site must be redone: every page has a new template, on ADS.
+7. Downstream code: see the API changes below. Most of them are a new first parameter, the user.
+
+### Added
+
+- The whole interface on the Abilian Design System, after mockups of every page (`notes/ux/mockups/`): one bar at the top, a community's tools as tabs, light and dark themes, readable on a phone.
+- Mon fil, the home page: the news of one's communities, what came since the last visit marked, a filter by kind, the events to come, and how much is new in each community.
+- Search suggests as one types, scoped to the current community first, and an empty field offers the last searches and documents read.
+- Communities: inviting by e-mail from a dialog, with a word and what will happen to each address shown as it is typed; the people invited give their name; a community open to all or on request; several members promoted or removed at once.
+- Documents: comments, a folder's permissions in people's words, the readers of a document, a folder's whole content at once.
+- Calendar: an event's files and a discussion started from it, adding it to one's own calendar, copying its link.
+- Wiki: attaching files from a page's form, and the page as it will look beside the text being written.
+- People: a job title and an organization, shown in the directory and searched; photos and community images in place of initials, linking to the profile.
+- Administration: the overview says whether the database, the task queue, conversion, the search index and e-mail answer; the log filters by period and exports to a spreadsheet; an account can be sent a password link, disabled or enabled; a tab lists every community.
+- `flask preparedb`, run before each start, and a `/health` route a platform can check over plain HTTP.
+- A `Dockerfile` that builds a working production image (gunicorn, the previews' programs, a `/data` volume), and browser tests (Playwright, with an accessibility sweep) that run in Docker: `make test-e2e`.
 
 ### Security
 
@@ -26,15 +43,26 @@ SQLAlchemy 2.0, and a pass over who may reach what. Every route now refuses an a
 - Any logged-in user could see a private group's page, member list and photo, and join it by posting `action=join`, which the page does not offer. A private group is now seen only by its members and administrators, and only a public group can be joined.
 - The communities' JSON list (`/communities/json2`) gave anyone, anonymous visitors included, the names of all communities, private ones too; nothing used it, and it is removed. `/communities/doc/<id>` told anyone which community a document is in; it is now a 404 unless the user may read the document. Every route of the community blueprints now needs a login.
 - Two tests now request every route, one as an anonymous visitor and one as a logged-in user with no role and no membership, and fail on any route that does not refuse them and is not listed as open on purpose.
+- A wiki page ran any script its writer put in it, and could take the ids and classes of the page around it.
+- A community's address reached objects of other communities, and a tool a community had turned off stayed reachable.
+- The sign-in and password forms told whether an address had an account. A password link could be used more than once, and a new password could be of any length; it now has at least eight characters.
+- A link could sign an administrator in as someone else; it now takes a form, posted.
+- The administration's system page showed the secrets, and addresses that may carry a password.
+- A reply by e-mail was posted for anyone with a valid address, member or not.
+- Any member could close or delete a thread, change anyone's event, lift anyone's lock on a document or have the site mail it; these now take a manager, or the author, or write access.
+- Commenting a document asked less than opening it, and search results named communities the user is not in.
 
 ### Changed
 
+- People see communities, never groups: the group pages are gone, and neither accounts nor communities pick groups in forms. Abilian Core keeps its groups, for rights.
 - Search needs a login: everything worth finding is members-only.
 - An anonymous visitor reaching a page that needs a user is sent to the login page.
 
 ### Removed
 
 - The social REST API and its `SOCIAL_REST_API` setting. It was unused and broken, and, turned on, let any logged-in user change or delete any account.
+- The `flask assets` command, a no-op since Vite builds the scripts, and the session lifetime setting, which nothing applied.
+- The Heroku, Nix, Nixpacks, Vagrant and Nua deployment files, and the old Docker image.
 
 ### Breaking — framework API
 
@@ -61,6 +89,11 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 
 ### Fixed
 
+- The daily digest could reach the same person several times: a second run of its task on the same day, after a worker died or a query failed, mailed everyone again. Each person now gets it at most once a day, and a failed query no longer stops the run.
+- A forum post could reach the same member twice when its mailing ran again. Each member now gets it at most once, and a member the mail server refused is retried alone.
+- A mailed reply could be posted twice, and a rejected mail was read again at every check; the Maildir is checked only on a site that has one.
+- An e-mail invitation spoke the site's language rather than the invited person's.
+- French strings were hidden by regional catalogs.
 - The "my groups" tab crashed.
 - `Document.set_lock(user)` locked the document for the current user, whoever it was given.
 - Changing the owner of documents to a missing or unknown user cleared their owner and reported success.
