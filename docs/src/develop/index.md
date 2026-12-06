@@ -38,7 +38,7 @@ make run            # the web server, Vite and Redis, through honcho
 ```bash
 make test           # the pytest suite: unit, integration and end-to-end tiers
 make test-e2e       # the browser tests (Playwright), including an accessibility sweep
-make lint           # ruff, flake8, the dependency and import-contract checks
+make lint           # ruff, the dependency and import-contract checks
 make test-postgres-docker   # the suite on PostgreSQL, in containers
 make test-mariadb-docker    # the suite on MariaDB, in containers
 ```
