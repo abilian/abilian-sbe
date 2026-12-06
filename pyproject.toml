@@ -268,34 +268,9 @@ root = "tests/b_integration"
 label = "integration"
 
 [[tool.tepyd.tiers]]
-name = "integration"
-root = "tests/integration"
-label = "integration"
-
-[[tool.tepyd.tiers]]
 name = "c_e2e"
 root = "tests/c_e2e"
 label = "e2e"
-
-[[tool.tepyd.tiers]]
-name = "core"
-root = "tests/core"
-label = "core"
-
-[[tool.tepyd.tiers]]
-name = "sbe"
-root = "tests/sbe"
-label = "sbe"
-
-[[tool.tepyd.tiers]]
-name = "services"
-root = "tests/services"
-label = "services"
-
-[[tool.tepyd.tiers]]
-name = "web"
-root = "tests/web"
-label = "web"
 
 # -----------------------------------------------------------------------------
 

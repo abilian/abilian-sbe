@@ -28,9 +28,7 @@ test-mariadb-docker test-postgres-docker: test-%-docker:
 	$(DOCKER_TESTS) down; exit $$status
 
 test-with-coverage:
-	pytest \
-		--cov extranet --cov abilian \
-	  	--cov-report term-missing
+	pytest --cov abilian --cov-report term-missing
 
 test-long:
 	RUN_SLOW_TESTS=True pytest -x
