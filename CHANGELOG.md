@@ -93,6 +93,8 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 ### Fixed
 
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
+- A new version of a document left the old version's extracted text and PDF in the store for good: they are deleted now. The old content itself stays, for the document's history.
+- A community's member and document counts drifted: two people joining at once counted one, deleting a folder did not subtract its documents. Members are now counted when a community is read; documents are counted again from its folders at each upload and deletion, and a migration counts them once.
 - Exporting a folder's permissions as a spreadsheet always failed, and merging tags that one item carried together was a 500.
 - Forms posted with what their page never sends were a 500, not a 400: an unknown role or a user id that is no number in a community's members, a role to delete or a selected item that is not `kind:id` in a folder, a wiki edit naming no page, an invitation list that is not the one the page's script makes (its addresses are now checked on the server too).
 - A closed thread still let a message's author edit it, through its address, and a reply to it was a 500; both are now refused.
