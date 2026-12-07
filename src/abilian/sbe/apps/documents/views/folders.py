@@ -401,7 +401,10 @@ def permissions_update(user: User, folder_id):
     if "delete-user-role" not in request.form:
         msg = f"Unknown action: {request.form.get('action')!r}"
         raise BadRequest(msg)
-    role, object_id = request.form["delete-user-role"].split(":")
+    role, _sep, object_id = request.form["delete-user-role"].partition(":")
+    if not object_id.isdigit():
+        msg = "A role to delete is given as role:id"
+        raise BadRequest(msg)
     role = role.lower()
     object_id = int(object_id)
 

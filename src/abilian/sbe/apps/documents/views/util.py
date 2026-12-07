@@ -159,14 +159,9 @@ def get_selected_objects(
     `check` is called on each of them: what the action needs on the items
     themselves, since a subfolder can give less than its parent.
     """
-    selected_ids = request.form.getlist("object-selected")
-
-    doc_ids = [
-        int(x.split(":")[-1]) for x in selected_ids if x.startswith("cmis:document")
-    ]
-    folder_ids = [
-        int(x.split(":")[-1]) for x in selected_ids if x.startswith("cmis:folder")
-    ]
+    selected = request.form.getlist("object-selected")
+    doc_ids = _selected_ids(selected, "cmis:document:")
+    folder_ids = _selected_ids(selected, "cmis:folder:")
 
     docs = [get_document(user, id) for id in doc_ids]
     folders = [get_folder(user, id) for id in folder_ids]
@@ -178,6 +173,15 @@ def get_selected_objects(
         check(user, obj)
 
     return folders, docs
+
+
+def _selected_ids(selected: list[str], prefix: str) -> list[int]:
+    """The ids of the selected items whose kind `prefix` names; 400 on a bad one."""
+    ids = [item.removeprefix(prefix) for item in selected if item.startswith(prefix)]
+    if not all(i.isdigit() for i in ids):
+        msg = f"Not a selection: {selected!r}"
+        raise BadRequest(msg)
+    return [int(i) for i in ids]
 
 
 def check_in_community(obj: CmisObject) -> None:

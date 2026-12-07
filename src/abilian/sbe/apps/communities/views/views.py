@@ -45,6 +45,7 @@ from abilian.sbe.apps.communities.models import (
     DEFAULT_IMAGE_MD5,
     MANAGER,
     MEMBER,
+    VALID_ROLES,
     Community,
     Membership,
     MembershipRequest,
@@ -449,16 +450,19 @@ def members_post() -> Response:
     if action in {"accept-request", "refuse-request"}:
         return _answer_request(community, action == "accept-request")
 
-    user_id = request.form.get("user")
-    if not user_id:
+    user_id = request.form.get("user", type=int)
+    if user_id is None:
         flash(_("You must provide a user."), "error")
         return redirect(url_for(".members", community_id=community.slug))
-    user_id = int(user_id)
     user = User.query.get_or_404(user_id)
 
     match action:
         case "add-user-role" | "set-user-role":
-            role = request.form["role"].lower()
+            role = request.form.get("role", "").lower()
+            # Checked before `Role(role)`, which would register any name posted.
+            if role not in {r.name for r in VALID_ROLES}:
+                msg = f"Not a community role: {role!r}"
+                raise BadRequest(msg)
             if role != MANAGER and _leaves_no_manager(community, {user.id}):
                 return _refused_last_manager(community)
 
@@ -472,7 +476,10 @@ def members_post() -> Response:
             return redirect(url_for(".members", community_id=community.slug))
 
         case "delete":
-            membership_id = int(request.form["membership"])
+            membership_id = request.form.get("membership", type=int)
+            if membership_id is None:
+                msg = "No membership given"
+                raise BadRequest(msg)
             membership = Membership.query.get_or_404(membership_id)
             if membership.user_id != user_id:
                 msg = "This membership is not the user's"

@@ -293,6 +293,18 @@ def test_a_selection_outside_the_folder_is_a_bad_request(
     assert doc.parent == community1.folder
 
 
+def test_a_selected_id_that_is_no_number_is_a_bad_request(
+    community1: Community, manager: User, client: FlaskClient
+) -> None:
+    with client_login(client, manager):
+        response = client.post(
+            _folder_url(community1.folder),
+            data={"action": "delete", "object-selected": "cmis:document:abc"},
+        )
+
+    assert response.status_code == 400
+
+
 def test_an_unknown_folder_action_is_a_bad_request(
     community1: Community, manager: User, client: FlaskClient
 ) -> None:

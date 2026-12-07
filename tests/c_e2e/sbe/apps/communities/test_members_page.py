@@ -184,3 +184,34 @@ def test_a_community_keeps_at_least_one_manager(
     assert community1.get_role(manager) == MANAGER
     assert community1.get_role(people["member"]) == MEMBER
     assert garbled.status_code == 302
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"action": "set-user-role", "role": "overlord"},
+        {"action": "set-user-role"},
+        {"action": "delete"},
+        {"action": "delete", "membership": "first"},
+    ],
+)
+def test_a_members_form_the_page_does_not_make_is_a_bad_request(
+    people: dict[str, User], community1: Community, client: FlaskClient, data: dict
+) -> None:
+    url = url_for("communities.members_post", community_id=community1.slug)
+
+    with client_login(client, people["manager"]):
+        response = client.post(url, data={"user": people["member"].id, **data})
+
+    assert response.status_code == 400
+
+
+def test_a_user_id_that_is_no_number_is_asked_again(
+    people: dict[str, User], community1: Community, client: FlaskClient
+) -> None:
+    url = url_for("communities.members_post", community_id=community1.slug)
+
+    with client_login(client, people["manager"]):
+        response = client.post(url, data={"action": "set-user-role", "user": "me"})
+
+    assert response.status_code == 302

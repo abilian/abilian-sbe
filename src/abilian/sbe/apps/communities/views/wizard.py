@@ -97,6 +97,17 @@ def wizard_preview() -> str:
     return render_template("community/_invitees.html", invitees=invitees)
 
 
+def _is_invitation(entry: Any) -> bool:
+    """An address to invite, with the role and whether it has an account."""
+    return (
+        isinstance(entry, dict)
+        and entry.get("role") in INVITED_ROLES
+        and entry.get("status") in {"existing", "new"}
+        and isinstance(entry.get("email"), str)
+        and bool(validate_email(entry["email"]))
+    )
+
+
 def _account(email: str) -> User:
     """The account an address names, whatever its case."""
     user = User.query.filter(sa.func.lower(User.email) == email.lower()).first()
@@ -374,9 +385,12 @@ def wizard_check_data() -> Response | str:
 @can_manage
 def wizard_saving() -> Response:
     """The list the second page checked, as its script left it, invited."""
-    return invite(
-        json.loads(request.form["wizard-emails"]), invitation_note(request.form)
-    )
+    try:
+        entries = json.loads(request.form.get("wizard-emails", ""))
+    except ValueError as e:
+        msg = "The list of people to invite is not JSON"
+        raise BadRequest(msg) from e
+    return invite(entries, invitation_note(request.form))
 
 
 def invite(entries: list[dict[str, Any]], note: str) -> Response:
@@ -388,8 +402,9 @@ def invite(entries: list[dict[str, Any]], note: str) -> Response:
     if not entries:
         flash(_("No new members were found"), "warning")
         return redirect(url_for(".members", community_id=community.slug))
-    if any(entry["role"] not in INVITED_ROLES for entry in entries):
-        msg = "Not a role one is invited with"
+    # The browser's script sends the list back: checked as any input is.
+    if not isinstance(entries, list) or not all(map(_is_invitation, entries)):
+        msg = "Not a list of people to invite"
         raise BadRequest(msg)
 
     # All of them in the community, then all of them told: a mail server that fails

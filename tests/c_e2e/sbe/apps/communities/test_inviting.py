@@ -358,3 +358,27 @@ def test_typing_addresses_tells_a_screen_reader_the_count_only(
 
     assert 'role="status" data-preview-status="wizard-emails"' in page
     assert "aria-live" not in page.split("data-preview=")[1].split(">")[0]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "not json",
+        '{"email": "someone@example.com"}',
+        '[{"email": "not an address", "status": "new", "role": "member"}]',
+        '[{"email": "someone@example.com", "status": "existing"}]',
+        '[{"email": "someone@example.com", "status": "member", "role": "member"}]',
+    ],
+)
+def test_a_list_the_script_did_not_make_is_a_bad_request(
+    client: FlaskClient,
+    community1: Community,
+    people: dict[str, User],
+    payload: str,
+) -> None:
+    url = url_for("communities.wizard_saving", community_id=community1.slug)
+
+    with client_login(client, people["manager"]):
+        response = client.post(url, data={"wizard-emails": payload})
+
+    assert response.status_code == 400

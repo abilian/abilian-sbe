@@ -312,3 +312,18 @@ def test_a_page_url_is_the_page_not_its_viewers(
 
     assert "/wiki/page/" in url
     assert "title=Some+page" in url
+
+
+@pytest.mark.parametrize("page_id", [None, "first"])
+def test_an_edit_that_names_no_page_is_a_bad_request(
+    client, community1, user1, page_id
+) -> None:
+    url = url_for("wiki.page_edit", community_id=community1.slug)
+    data = {"title": "Some page", "body_src": "text", "__action": "edit"}
+    if page_id is not None:
+        data["page_id"] = page_id
+
+    with client_login(client, user1):
+        response = client.post(url, data=data)
+
+    assert response.status_code == 400

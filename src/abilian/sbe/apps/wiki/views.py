@@ -19,7 +19,7 @@ from flask import (
 from markdown import markdown
 from markupsafe import Markup
 from sqlalchemy.orm.exc import NoResultFound
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import BadRequest, NotFound
 from whoosh.searching import Hit
 
 from abilian.core.extensions import db
@@ -210,15 +210,16 @@ class PageEdit(BasePageView, ObjectEdit[WikiPage, WikiPageForm]):
         if request.method != "POST":
             return super().init_object(args, kwargs)
 
-        page_id = request.form.get("page_id") or None
-        if page_id is not None:
-            page_id = int(page_id)
-            # In this community: the number is the form's, and any number may be
-            # posted.
-            self.obj = WikiPage.query.filter(
-                WikiPage.id == page_id, WikiPage.community_id == g.community.id
-            ).first_or_404()
-            actions.context["object"] = self.obj
+        page_id = request.form.get("page_id", type=int)
+        if page_id is None:
+            msg = "No page to edit"
+            raise BadRequest(msg)
+        # In this community: the number is the form's, and any number may be
+        # posted.
+        self.obj = WikiPage.query.filter(
+            WikiPage.id == page_id, WikiPage.community_id == g.community.id
+        ).first_or_404()
+        actions.context["object"] = self.obj
 
         return args, kwargs
 
