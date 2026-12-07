@@ -245,6 +245,7 @@ def document_delete(user: User, doc_id: int) -> Response:
 def document_upload(user: User, doc_id):
     doc = get_document(user, doc_id)
     check_write_access(user, doc)
+    lock_row(doc)
     # Whoever locked it is working on it: a version from someone else would be lost.
     if doc.lock and not doc.lock.is_owner(user):
         raise Forbidden
@@ -319,6 +320,7 @@ def content_response(
 def checkin_checkout(user: User, doc_id):
     doc = get_document(user, doc_id)
     check_write_access(user, doc)
+    lock_row(doc)
     if not may_take_lock(user, doc):
         raise Forbidden
     action = request.form.get("action")
@@ -354,6 +356,17 @@ def checkin_checkout(user: User, doc_id):
         session.commit()
         return redirect(url_for(doc))
     return None
+
+
+def lock_row(doc: Document) -> None:
+    """Read the document's lock again, and hold its row until the commit.
+
+    Two people taking the lock at once both found it free, and the second
+    took it from the first; the second now waits, then finds it taken.
+    SQLite has no row locks: there, the race stays. Only the document's own
+    tables are locked: PostgreSQL refuses to lock its eager outer joins.
+    """
+    session_of(doc).refresh(doc, with_for_update={"of": type(doc)})
 
 
 def preview_missing_image():
