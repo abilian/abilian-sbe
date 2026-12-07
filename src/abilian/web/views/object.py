@@ -21,8 +21,7 @@ from abilian.core.extensions.login import authenticated_user
 from abilian.core.signals import activity
 from abilian.i18n import _, _l
 from abilian.services import get_service
-from abilian.services.security import CREATE, DELETE, READ, WRITE
-from abilian.web import forms, nav
+from abilian.web import nav
 from abilian.web.action import ButtonAction, Endpoint, actions
 
 from .base import JSONView, View
@@ -130,10 +129,6 @@ class ObjectView[M: ViewedModel, F: Form](BaseObjectView[M]):
     #: View form class. Form object used to show objects fields
     Form: type[F]
 
-    #: required permission. Must be an instance of
-    #: :class:`abilian.services.security.Permission`
-    permission = READ
-
     #: form instance for this view
     form: F
 
@@ -156,10 +151,7 @@ class ObjectView[M: ViewedModel, F: Form](BaseObjectView[M]):
         return args, kwargs
 
     def get_form_kwargs(self) -> dict[str, Any]:
-        kw: dict[str, Any] = {"obj": self.obj}
-        if issubclass(self.Form, forms.Form) and self.permission:
-            kw["permission"] = self.permission
-        return kw
+        return {"obj": self.obj}
 
     def index_url(self):
         return url_for(".index")
@@ -197,7 +189,6 @@ class ObjectEdit[M: ViewedModel, F: Form](ObjectView[M, F]):
     """Edit object."""
 
     template = "default/object_edit.html"
-    permission = WRITE
 
     #: :class:ButtonAction instance to show on form
     _buttons = ()
@@ -261,12 +252,6 @@ class ObjectEdit[M: ViewedModel, F: Form](ObjectView[M, F]):
         self._buttons = self.get_form_buttons(*args, **kwargs)
         self.data = request.form
         return args, kwargs
-
-    def get_form_kwargs(self) -> dict[str, Any]:
-        kw = super().get_form_kwargs()
-        if issubclass(self.Form, forms.Form):
-            kw["user"] = self.user
-        return kw
 
     def get_form_buttons(self, *args, **kwargs):
         return [EDIT_BUTTON, CANCEL_BUTTON]
@@ -446,7 +431,6 @@ CHAIN_CREATE_BUTTON = ButtonAction(
 class ObjectCreate[M: ViewedModel, F: Form](ObjectEdit[M, F]):
     """Create a new object."""
 
-    permission = CREATE
     activity_verb = "post"
     _message_success = _l("Entity successfully added")
 
@@ -519,7 +503,6 @@ class ObjectDelete[M: ViewedModel, F: Form](ObjectEdit[M, F]):
     """
 
     methods = ["POST"]
-    permission = DELETE
     activity_verb = "delete"
     _message_success = _l("Entity deleted")
 

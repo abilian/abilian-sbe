@@ -50,7 +50,6 @@ if TYPE_CHECKING:
     from abilian.core.models.subjects import User
     from abilian.sbe.apps.communities.models import Community
     from abilian.sbe.apps.communities.presenters import CommunityPresenter
-    from abilian.services.security.models import Permission
 
 wiki = CommunityBlueprint(
     "wiki", __name__, url_prefix="/wiki", template_folder="templates"
@@ -221,7 +220,7 @@ class PageEdit(BasePageView, ObjectEdit[WikiPage, WikiPageForm]):
 
         return args, kwargs
 
-    def get_form_kwargs(self) -> dict[str, WikiPage | Permission | int]:
+    def get_form_kwargs(self) -> dict[str, WikiPage | int | None]:
         kwargs = ObjectEdit.get_form_kwargs(self)
         kwargs["page_id"] = kwargs["last_revision_id"] = None
         if self.obj is not None and self.obj.id:
