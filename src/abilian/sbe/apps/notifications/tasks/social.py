@@ -33,6 +33,10 @@ if TYPE_CHECKING:
     from abilian.sbe.apps.communities.models import Community
 
 
+class DigestNotSentError(Exception):
+    """Some users could not be mailed their digest: the task is to be retried."""
+
+
 @crontab("SCHEDULE_SEND_DAILY_SOCIAL_DIGEST")
 # A retry mails only the users not yet claimed today. Three of them span a few
 # minutes; more could run on the next day, whose own run covers those users.
@@ -53,13 +57,16 @@ def send_daily_social_digest() -> None:
     The task can run more than once a day: Dramatiq delivers again the message
     of a worker that died, and retries a task that failed. So each user is
     claimed, and the claim committed, before being mailed, and a later run skips
-    them. A crash between the two loses that user's digest for the day.
+    them. A user whose mailing failed is released, and the run fails once the
+    others are mailed, for a retry to mail them. A crash between the claim and
+    the mail loses that user's digest for the day.
     """
     # The day on the scheduler's clock, the host's local time: in UTC, a run
     # just before midnight UTC and the next day's run just after a change of
     # summer time would fall on the same day, and the second would mail nobody.
     today = datetime.now(UTC).astimezone().date()
     preferences = get_service("preferences")
+    failed = []
     for user in User.query.filter(User.can_login == True).all():
         prefs = preferences.get_preferences(user)
 
@@ -80,6 +87,12 @@ def send_daily_social_digest() -> None:
             # rollback, every query after it fails.
             db.session.rollback()
             logger.opt(exception=True).exception("Error sending daily social digest")
+            release_daily_digest(user.id, today)
+            failed.append(user.id)
+
+    if failed:
+        msg = f"Could not send the daily digest to {failed}"
+        raise DigestNotSentError(msg)
 
 
 def claim_daily_digest(user: User, day: date) -> bool:
@@ -99,6 +112,16 @@ def claim_daily_digest(user: User, day: date) -> bool:
     )
     db.session.commit()
     return claimed.rowcount == 1
+
+
+def release_daily_digest(user_id: int, day: date) -> None:
+    """Let a later run mail the user the digest of `day`, which did not reach them."""
+    db.session.connection().execute(
+        update(User)
+        .where(User.id == user_id, User.last_daily_digest == day)
+        .values(last_daily_digest=None, updated_at=User.updated_at)
+    )
+    db.session.commit()
 
 
 def send_daily_social_digest_to(user: User) -> int:

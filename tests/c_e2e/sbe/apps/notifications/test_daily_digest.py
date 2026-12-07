@@ -72,7 +72,8 @@ def test_a_failed_query_neither_stops_the_run_nor_resends_on_retry(
     subscribers: list[User],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A query failing for one user leaves the others mailed exactly once.
+    """A query failing for one user leaves the others mailed exactly once, and
+    the retry mails that user alone.
 
     Only PostgreSQL aborts the transaction on a failed query: there the run
     used to stop at the next user, and each retry mailed the first ones again.
@@ -86,7 +87,18 @@ def test_a_failed_query_neither_stops_the_run_nor_resends_on_retry(
         return send_to(user)
 
     monkeypatch.setattr(social, "send_daily_social_digest_to", send_failing_for_bob)
+    with (
+        app.test_request_context(),
+        mail.record_messages() as outbox,
+        pytest.raises(social.DigestNotSentError),
+    ):
+        social.send_daily_social_digest()
+    monkeypatch.undo()
 
-    assert run_digest(app) == ["ann@example.com", "cy@example.com"]
+    assert sorted(m.recipients[0] for m in outbox) == [
+        "ann@example.com",
+        "cy@example.com",
+    ]
 
+    assert run_digest(app) == ["bob@example.com"]
     assert run_digest(app) == []
