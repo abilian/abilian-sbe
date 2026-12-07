@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 BEFORE_EVENT_FILES = "5b2e8c41d7a3"
 BEFORE_EVENT_TYPES = "8d2e0f4a5b3c"
 BEFORE_VIEW_INDEXES = "9e4f1a2b3c5d"
+BEFORE_COMMUNITY_COUNTS = "d4f6b8c0e2a3"
 
 
 def at_revision(db: SQLAlchemy, revision: str) -> None:
@@ -125,3 +126,27 @@ def test_duplicate_views_are_merged_with_their_hits(
         assert list(hits.scalars()) == [1, 1, 3]
     indexes = {i["name"] for i in sa.inspect(db.engine).get_indexes("hit")}
     assert "ix_hit_view_id" in indexes
+
+
+def test_the_document_counts_that_drifted_are_counted_again(
+    app: Application, db: SQLAlchemy, community1: Community
+) -> None:
+    sub = community1.folder.create_subfolder("Archives")
+    sub.create_document(title="deep.txt")
+    community1.folder.create_document(title="top.txt")
+    db.session.flush()
+    community_id = community1.id
+    at_revision(db, BEFORE_COMMUNITY_COUNTS)
+    with db.engine.begin() as connection:
+        connection.execute(sa.text("UPDATE community SET document_count = 99"))
+
+    upgrade()
+
+    with db.engine.connect() as connection:
+        count = connection.execute(
+            sa.text("SELECT document_count FROM community WHERE id = :id"),
+            {"id": community_id},
+        ).scalar()
+    columns = {c["name"] for c in sa.inspect(db.engine).get_columns("community")}
+    assert count == 2
+    assert "membership_count" not in columns

@@ -131,6 +131,7 @@ def create_document(user: User, folder: Folder, fs: FileStorage) -> Document:
     app = unwrap(current_app)
     community = g.community._model
     activity.send(app, actor=user, verb="post", object=doc, target=community)
+    community.update_document_count()
 
     return doc
 

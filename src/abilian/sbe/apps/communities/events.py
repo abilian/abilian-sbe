@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 from blinker import ANY
 
 from abilian.core.signals import activity
-from abilian.sbe.apps.documents.models import Document
+from abilian.services import index_service
 
 from .models import Community
 from .roles import clear_roles, set_exclusive_role
@@ -29,15 +29,7 @@ def update_community(
         return
 
     if isinstance(target, Community):
-        community = target
-        community.touch()
-
-        if isinstance(object, Document):
-            match verb:
-                case "post":
-                    community.document_count += 1
-                case "delete":
-                    community.document_count -= 1
+        target.touch()
 
 
 @membership_set.connect_via(ANY)
@@ -60,3 +52,10 @@ def ungrant_roles_on_community(
     sender: Community, membership: Any, **kwargs: Any
 ) -> None:
     clear_roles(membership.user, sender)
+
+
+@membership_set.connect_via(ANY)
+@membership_removed.connect_via(ANY)
+def reindex_community(sender: Community, **kwargs: Any) -> None:
+    """Reindex the community: its index entry lists who may find it."""
+    index_service.app_state.to_update.append(("changed", sender))

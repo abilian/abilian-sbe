@@ -217,6 +217,26 @@ def test_a_manager_exports_a_folders_permissions_as_a_spreadsheet(
 #
 # Moving, and the folder's other actions
 #
+def test_deleting_a_folder_takes_its_documents_out_of_the_count(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    sub = community1.folder.create_subfolder("Archives")
+    db.session.commit()
+    _upload(client, manager, community1.folder, b"kept", "kept.txt", "text/plain")
+    _upload(client, manager, sub, b"gone", "gone.txt", "text/plain")
+    db.session.refresh(community1)
+    uploaded = community1.document_count
+
+    with client_login(client, manager):
+        client.post(
+            _folder_url(community1.folder),
+            data={"action": "delete", "object-selected": f"cmis:folder:{sub.id}"},
+        )
+
+    db.session.refresh(community1)
+    assert (uploaded, community1.document_count) == (2, 1)
+
+
 def test_nothing_is_moved_to_another_communitys_folder(
     community1: Community,
     community2: Community,

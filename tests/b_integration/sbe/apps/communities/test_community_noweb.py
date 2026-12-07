@@ -314,3 +314,20 @@ def test_the_first_community_saves_the_root_folder(db: SQLAlchemy) -> None:
     root = content_repository.root_folder
     assert root.id is not None
     assert community.folder.parent == root
+
+
+def test_the_member_count_is_the_number_of_memberships(
+    community: Community, db: SQLAlchemy
+) -> None:
+    ann, bob = User(email="ann@example.com"), User(email="bob@example.com")
+    community.set_membership(ann, MEMBER)
+    community.set_membership(bob, MEMBER)
+    db.session.commit()
+    db.session.refresh(community)
+    two = community.membership_count
+
+    community.remove_membership(bob)
+    db.session.commit()
+    db.session.refresh(community)
+
+    assert (two, community.membership_count) == (2, 1)

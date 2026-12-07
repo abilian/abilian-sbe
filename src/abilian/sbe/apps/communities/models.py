@@ -23,7 +23,14 @@ from sqlalchemy import (
     and_,
 )
 from sqlalchemy.event import listens_for
-from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
+from sqlalchemy.orm import (
+    Mapped,
+    backref,
+    column_property,
+    declared_attr,
+    mapped_column,
+    relationship,
+)
 from sqlalchemy.orm.attributes import OP_APPEND, OP_REMOVE, Event
 from sqlalchemy.sql.schema import Column
 
@@ -33,7 +40,7 @@ from abilian.core.models import NOT_AUDITABLE, SEARCHABLE
 from abilian.core.models.blob import Blob
 from abilian.core.models.subjects import Group, User
 from abilian.i18n import _l
-from abilian.sbe.apps.documents.models import Document, Folder
+from abilian.sbe.apps.documents.models import CmisObject, Document, Folder
 from abilian.sbe.apps.documents.repository import content_repository
 from abilian.services.indexing import indexable_role
 from abilian.services.security import (
@@ -185,12 +192,18 @@ class Community(Entity):
         backref=backref("communities", lazy="select", viewonly=True),
     )
 
-    #: Number of members in this community.
-    membership_count: Mapped[int] = mapped_column(
-        Integer, default=0, nullable=False, info=NOT_AUDITABLE
-    )
+    @declared_attr
+    def membership_count(cls) -> Mapped[int]:
+        """Number of members in this community, counted when it is loaded."""
+        return column_property(
+            sa.select(sa.func.count(Membership.id))
+            .where(Membership.community_id == cls.id)
+            .correlate_except(Membership)
+            .scalar_subquery(),
+            info=NOT_AUDITABLE,
+        )
 
-    #: Number of documents in this community.
+    #: Number of documents in this community: `update_document_count` keeps it.
     document_count: Mapped[int] = mapped_column(
         Integer, default=0, nullable=False, info=NOT_AUDITABLE
     )
@@ -232,7 +245,6 @@ class Community(Entity):
 
     def __init__(self, **kw) -> None:
         self.has_documents = True
-        self.membership_count = 0
         self.document_count = 0
         self.members_can_send_by_email = False
         super().__init__(**kw)
@@ -308,7 +320,6 @@ class Community(Entity):
         if not membership:
             membership = Membership(community=self, user=user, role=role)
             session.add(membership)
-            self.membership_count += 1
         else:
             is_new = False
             membership.role = role
@@ -325,8 +336,27 @@ class Community(Entity):
             raise KeyError(msg)
 
         db.session.delete(membership)
-        self.membership_count -= 1
         signals.membership_removed.send(self, membership=membership)
+
+    def update_document_count(self) -> None:
+        """Count the documents in the community's folder tree, from the tree.
+
+        Counted again, not incremented: no change can leave it off for good.
+        """
+        # ponytail: two uploads committing at once may each miss the other's
+        # document, until the next change counts again.
+        tree = (
+            sa.select(CmisObject.id)
+            .where(CmisObject.id == self.folder_id)
+            .cte(recursive=True)
+        )
+        tree = tree.union_all(
+            sa.select(CmisObject.id).where(CmisObject._parent_id == tree.c.id)
+        )
+        count = sa.select(sa.func.count(Document.id)).where(
+            Document.id.in_(sa.select(tree.c.id))
+        )
+        self.document_count = db.session.execute(count).scalar_one()
 
     def update_roles_on_folder(self) -> None:
         if self.folder:

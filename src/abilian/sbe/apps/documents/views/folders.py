@@ -808,6 +808,7 @@ def delete_multiple(user: User, folder):
         content_repository.delete_object(obj)
 
     if docs + folders:
+        g.community._model.update_document_count()
         db.session.commit()
         if docs and folders:
             msg = _(
