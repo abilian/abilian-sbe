@@ -29,6 +29,8 @@ from .forms import TagForm
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from sqlalchemy.orm import Session
+
 _OBJ_COUNT = func.count(entity_tag_tbl.c.entity_id).label("obj_count")
 
 
@@ -187,27 +189,30 @@ class NSView(View):
             return self.get(self.ns)
 
         session = db.session()
-        merge_from_ids = [t.id for t in merge_from]
-        tbl = entity_tag_tbl
         entities_to_reindex = get_entities_for_reindex(merge_from)
-        already_tagged = sa.sql.select(tbl.c.entity_id).where(tbl.c.tag_id == target.id)
-        del_dup = tbl.delete().where(
-            sa.sql.and_(
-                tbl.c.tag_id.in_(merge_from_ids), tbl.c.entity_id.in_(already_tagged)
-            )
-        )
-        session.execute(del_dup)
-        update = (
-            tbl.update()
-            .where(tbl.c.tag_id.in_(merge_from_ids))
-            .values(tag_id=target.id)
-        )
-        session.execute(update)
+        merge_entity_tags(session, [t.id for t in merge_from], target.id)
         for merged in merge_from:
             session.delete(merged)
         session.commit()
         schedule_entities_reindex(entities_to_reindex)
         return self.redirect_to_view()
+
+
+def merge_entity_tags(session: Session, from_ids: list[int], target_id: int) -> None:
+    """Tag with `target_id` every entity tagged with one of `from_ids`, once.
+
+    An entity can carry several of the merged tags, and the target already: it
+    gets one row for the target, as the unique constraint requires.
+    """
+    tbl = entity_tag_tbl
+    already_tagged = sa.select(tbl.c.entity_id).where(tbl.c.tag_id == target_id)
+    to_tag = (
+        sa.select(sa.literal(target_id), tbl.c.entity_id)
+        .where(tbl.c.tag_id.in_(from_ids), tbl.c.entity_id.not_in(already_tagged))
+        .distinct()
+    )
+    session.execute(tbl.insert().from_select(["tag_id", "entity_id"], to_tag))
+    session.execute(tbl.delete().where(tbl.c.tag_id.in_(from_ids)))
 
 
 class BaseTagView:
