@@ -63,6 +63,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 ### Removed
 
 - The social REST API and its `SOCIAL_REST_API` setting. It was unused and broken, and, turned on, let any logged-in user change or delete any account.
+- Following someone, and posting to one's own stream: no page offered them, and following ended on a 500.
 - The `flask assets` command, a no-op since Vite builds the scripts, and the session lifetime setting, which nothing applied.
 - The Heroku, Nix, Nixpacks, Vagrant and Nua deployment files, and the old Docker image.
 
@@ -92,6 +93,8 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 ### Fixed
 
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
+- Exporting a folder's permissions as a spreadsheet always failed, and merging tags that one item carried together was a 500.
+- Forms posted with what their page never sends were a 500, not a 400: an unknown role or a user id that is no number in a community's members, a role to delete or a selected item that is not `kind:id` in a folder, a wiki edit naming no page, an invitation list that is not the one the page's script makes (its addresses are now checked on the server too).
 - A closed thread still let a message's author edit it, through its address, and a reply to it was a 500; both are now refused.
 - A document conversion that failed on an unexpected error reported success and kept what it had done so far, so its retries never ran; and a slow conversion could write the PDF and text of an older version over a newer one's.
 - A daily digest that failed for one person was not sent to them again that day; the task now fails once the others are mailed, and its retry mails them alone.
