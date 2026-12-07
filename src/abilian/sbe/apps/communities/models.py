@@ -87,7 +87,7 @@ class Membership(db.Model):
     community_id: Mapped[int] = mapped_column(
         ForeignKey("community.id"), index=True, nullable=False
     )
-    community = relationship("Community", lazy="joined")
+    community = relationship("Community", lazy="joined", back_populates="memberships")
 
     role: Mapped[Role | None] = mapped_column(
         RoleType()
@@ -182,7 +182,9 @@ class Community(Entity):
     group = relationship(Group, foreign_keys=group_id, lazy="select")
 
     #: Memberships for this community.
-    memberships = relationship(Membership, cascade="all, delete-orphan")
+    memberships = relationship(
+        Membership, cascade="all, delete-orphan", back_populates="community"
+    )
 
     #: direct access to :class:`User` members
     members = relationship(

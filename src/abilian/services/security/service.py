@@ -778,12 +778,11 @@ class SecurityService(Service):
         # is_admin: self-explanatory. It search for local or global admin
         # role, but PermissionAssignment is not involved, thus it can match on
         # entities that don't have *any permission assignment*, whereas previous
-        # expressions cannot.
+        # expressions cannot. The CTE already holds the user's roles only.
         is_admin = sa.sql.exists().where(
             sa.sql.and_(
                 RA.c.role == ADMIN,
                 (RA.c.object_id == id_column) | (RA.c.object_id == None),
-                principal_filter,
             )
         )
 

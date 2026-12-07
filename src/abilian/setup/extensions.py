@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import defusedxml
-import sqlalchemy as sa
-import sqlalchemy.exc
 from flask import current_app, url_for
 from flask_migrate import Migrate
 from loguru import logger
@@ -81,10 +78,6 @@ def vite_asset(path: str) -> Markup:
 
     msg = f"Don't know how to load Vite asset {path!r}: expected .css or .js"
     raise ValueError(msg)
-
-
-# Silence those warnings for now.
-warnings.simplefilter("ignore", category=sa.exc.SAWarning)
 
 
 def init_extensions(app: Application) -> None:

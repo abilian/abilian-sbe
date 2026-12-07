@@ -109,9 +109,10 @@ def test_a_conversion_of_a_replaced_version_is_dropped(
     def text_of_a_version_replaced_meanwhile(*args) -> str:
         # Stands for another request committing a new version during the
         # conversion.
+        documents = Document.__table__
         session.execute(
-            update(Document)
-            .where(Document.id == doc_id)
+            update(documents)
+            .where(documents.c.id == doc_id)
             .values(content_digest="a newer version")
         )
         return "the older version's text"
