@@ -18,7 +18,7 @@ from abilian.core.extensions import db
 from abilian.core.models.subjects import ROOT_USER_ID, Group, Principal, User
 from abilian.core.sqlalchemy.session import session_of
 from abilian.core.util import unwrap
-from abilian.services.base import Service, ServiceState
+from abilian.services.base import Service
 from abilian.services.security.models import (
     ADMIN,
     ANONYMOUS,
@@ -48,7 +48,6 @@ if TYPE_CHECKING:
 
     from sqlalchemy.sql.selectable import Exists
 
-    from abilian.app import Application
     from abilian.core.extensions.login import AnonymousUser
     from abilian.core.models import Model
 
@@ -80,12 +79,6 @@ class SecurityError(Exception):
     pass
 
 
-class SecurityServiceState(ServiceState):
-    use_cache = True
-    #: True if security has changed
-    needs_db_flush = False
-
-
 def require_flush(fun: Callable) -> Callable:
     """Decorator for methods that need to query security.
 
@@ -95,16 +88,13 @@ def require_flush(fun: Callable) -> Callable:
 
     @wraps(fun)
     def ensure_flushed(service: SecurityService, *args: Any, **kwargs: Any) -> Any:
-        if service.app_state.needs_db_flush:
-            session = db.session()
-            if not session._flushing and any(
-                isinstance(m, (RoleAssignment, SecurityAudit))
-                for models in (session.new, session.dirty, session.deleted)
-                for m in models
-            ):
-                session.flush()
-            service.app_state.needs_db_flush = False
-
+        session = db.session()
+        if not session._flushing and any(
+            isinstance(m, (RoleAssignment, SecurityAudit))
+            for models in (session.new, session.dirty, session.deleted)
+            for m in models
+        ):
+            session.flush()
         return fun(service, *args, **kwargs)
 
     return ensure_flushed
@@ -166,17 +156,6 @@ def query_pa_no_flush(
 
 class SecurityService(Service):
     name = "security"
-    AppStateClass = SecurityServiceState
-
-    def init_app(self, app: Application) -> None:
-        super().init_app(app)
-        state = app.extensions[self.name]
-        state.use_cache = True
-
-    def _needs_flush(self) -> None:
-        """Mark next security queries needs DB flush to have up to date
-        information."""
-        self.app_state.needs_db_flush = True
 
     def _current_user_manager(self, session: Session | None = None) -> User | None:
         """Who is performing this change, for the security audit trail.
@@ -241,7 +220,6 @@ class SecurityService(Service):
             object_name=obj.name,
         )
         session.add(audit)
-        self._needs_flush()
 
     #
     # Roles-related API.
@@ -381,9 +359,6 @@ class SecurityService(Service):
 
         Return role_cache of `principal`
         """
-        if not self.app_state.use_cache:
-            return {}
-
         if not self._has_role_cache(principal) or overwrite:
             self._set_role_cache(principal, self._all_roles(principal))
         return self._role_cache(principal)
@@ -394,9 +369,6 @@ class SecurityService(Service):
     ) -> None:
         """Fill role cache for `principals` (Users and/or Groups), in order to
         avoid too many queries when checking role access with 'has_role'."""
-        if not self.app_state.use_cache:
-            return
-
         query = db.session.query(RoleAssignment)
         users = {u for u in principals if isinstance(u, User)}
         groups = {g for g in principals if isinstance(g, Group)}
@@ -522,11 +494,7 @@ class SecurityService(Service):
         else:
             object_key = None
 
-        all_roles = (
-            self._fill_role_cache(principal)
-            if self.app_state.use_cache
-            else self._all_roles(principal)
-        )
+        all_roles = self._fill_role_cache(principal)
         roles = set()
         roles |= all_roles.get(None, set())
         roles |= all_roles.get(object_key, set())
@@ -590,7 +558,6 @@ class SecurityService(Service):
             audit.object_name = object_name
 
         session.add(audit)
-        self._needs_flush()
 
         if hasattr(principal, "__roles_cache__"):
             del principal.__roles_cache__
@@ -639,7 +606,6 @@ class SecurityService(Service):
         session.delete(ra)
         audit = SecurityAudit(manager=manager, op=SecurityAudit.REVOKE, **args)
         session.add(audit)
-        self._needs_flush()
         self._clear_role_cache(principal)
 
     @require_flush

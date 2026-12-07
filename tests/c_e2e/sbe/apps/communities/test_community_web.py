@@ -85,7 +85,6 @@ def test_community_home(
 def test_new(
     community1: Community, app: Application, client: FlaskClient, db: SQLAlchemy
 ) -> None:
-    # security_service.use_cache = False
     security_service.start()
 
     user = community1.test_user
