@@ -11,7 +11,7 @@ import tempfile
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
-from io import StringIO
+from io import BytesIO
 from typing import IO, TYPE_CHECKING, Any
 from urllib.parse import quote
 from zipfile import ZipFile, ZipInfo, is_zipfile
@@ -502,12 +502,7 @@ def permissions_export(user: User, folder_id):
         # data grouping exit
         ws.row(r + row_offset).level = 1
 
-    debug = request.args.get("debug_sql")
-    if debug:
-        # useful only in DEBUG mode, to get the debug toolbar in browser
-        return "<html><body>Exported</body></html>"
-
-    fd = StringIO()
+    fd = BytesIO()
     wb.save(fd)
 
     response = make_response(fd.getvalue())
@@ -572,11 +567,8 @@ def iter_permissions(folder, user):
             community,
         )
 
-    subfolders = (
-        f for f in folder.subfolders if security.has_permission(user, "manage", folder)
-    )
-
-    for subfolder in subfolders:
+    # Each subfolder checks that the user manages it.
+    for subfolder in folder.subfolders:
         yield from iter_permissions(subfolder, user)
 
 

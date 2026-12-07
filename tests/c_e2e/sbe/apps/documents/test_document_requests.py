@@ -197,6 +197,23 @@ def test_the_permissions_history_escapes_what_it_tells(
     assert "&lt;b&gt;boss&lt;/b&gt;" in html
 
 
+def test_a_manager_exports_a_folders_permissions_as_a_spreadsheet(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    community1.folder.create_subfolder("Board")
+    db.session.commit()
+
+    with client_login(client, manager):
+        response = client.get(
+            _folder_url(community1.folder, "documents.permissions_export")
+        )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/ms-excel"
+    # The signature of an .xls file (OLE2 compound document).
+    assert response.data.startswith(b"\xd0\xcf\x11\xe0")
+
+
 #
 # Moving, and the folder's other actions
 #
