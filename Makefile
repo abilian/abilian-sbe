@@ -10,14 +10,13 @@ all: default
 
 ## Run tests
 test:
-	# pytest -n auto
-	pytest tests
+	uv run pytest tests
 
 MARIADB_TEST_URI ?= mysql+pymysql://sbe:sbe@127.0.0.1/sbe_test?charset=utf8mb4
 
 ## Run tests against MariaDB
 test-mariadb:
-	SQLALCHEMY_DATABASE_URI="$(MARIADB_TEST_URI)" pytest tests
+	SQLALCHEMY_DATABASE_URI="$(MARIADB_TEST_URI)" uv run pytest tests
 
 # CI adds `-f tests/docker/compose.host-network.yaml` through DOCKER_TESTS_EXTRA.
 DOCKER_TESTS = docker compose -f tests/docker/compose.yaml $(DOCKER_TESTS_EXTRA)
@@ -28,10 +27,7 @@ test-mariadb-docker test-postgres-docker: test-%-docker:
 	$(DOCKER_TESTS) down; exit $$status
 
 test-with-coverage:
-	pytest --cov abilian --cov-report term-missing
-
-test-long:
-	RUN_SLOW_TESTS=True pytest -x
+	uv run pytest --cov abilian --cov-report term-missing
 
 
 #
@@ -42,7 +38,7 @@ test-long:
 check: lint
 
 lint-ruff:
-	ruff check src tests
+	uv run ruff check src tests
 
 .PHONY: lint
 lint:
@@ -54,11 +50,11 @@ lint:
 .PHONY: lint-imports
 lint-imports:
 	## Check the architectural boundaries (contracts in pyproject.toml)
-	lint-imports
+	uv run lint-imports
 
 .PHONY: lint-py
 lint-py:
-	deptry src
+	uv run deptry src
 
 .PHONY: typecheck
 typecheck:
