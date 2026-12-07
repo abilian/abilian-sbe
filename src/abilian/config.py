@@ -60,7 +60,9 @@ class DefaultConfig:
     }
 
     # SQLAlchemy
-    SQLALCHEMY_POOL_RECYCLE = 1800  # 30min. default value in flask_sa is None
+    # Connections renewed after 30 minutes, and tested before use: a database
+    # restarted meanwhile costs a reconnection, not an error.
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_recycle": 1800, "pool_pre_ping": True}
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Debug settings (override default)

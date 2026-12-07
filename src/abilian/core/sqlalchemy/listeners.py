@@ -9,29 +9,8 @@ from typing import Any
 import sqlalchemy as sa
 import sqlalchemy.exc
 import sqlalchemy.pool
-from sqlalchemy.engine import Connection, Engine
-from sqlalchemy.event import listens_for
+from sqlalchemy.engine import Engine
 from sqlalchemy.ext.compiler import compiles
-
-
-@listens_for(sa.pool.Pool, "checkout")
-def ping_connection(
-    dbapi_connection: Connection, connection_record, connection_proxy
-) -> None:
-    """Ensure connections are valid.
-
-    From: `http://docs.sqlalchemy.org/en/rel_0_8/core/pooling.html`
-
-    In case db has been restarted pool may return invalid connections.
-    """
-    cursor = dbapi_connection.cursor()
-    try:
-        cursor.execute("SELECT 1")
-    except Exception as e:
-        # raise DisconnectionError - pool will try
-        # connecting again up to three times before raising.
-        raise sa.exc.DisconnectionError from e
-    cursor.close()
 
 
 #
