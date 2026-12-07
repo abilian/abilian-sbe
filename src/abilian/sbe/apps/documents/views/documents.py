@@ -26,10 +26,10 @@ from abilian.core.sqlalchemy.session import session_of
 from abilian.core.util import unwrap
 from abilian.i18n import _, render_template_i18n
 from abilian.sbe.apps.communities.common import object_viewers
-from abilian.sbe.apps.communities.security import is_member
 from abilian.sbe.apps.communities.views import default_view_kw
 from abilian.sbe.apps.documents.models import Document
 from abilian.sbe.apps.documents.repository import content_repository
+from abilian.sbe.apps.documents.security import may_open, may_take_lock
 from abilian.sbe.apps.documents.tasks import convert_document_content, preview_document
 from abilian.services import audit_service
 from abilian.services.audit.models import CREATION
@@ -69,25 +69,7 @@ MAX_PREVIEW_SIZE = 1000
 __all__ = ()
 
 
-def may_open(user: User, doc: Document) -> bool:
-    """Whether `user` may open `doc`, as its page asks: a member of its community,
-    who may read every folder it is in. Its comments ask the same."""
-    return is_member(user, doc.community) and content_repository.has_access(user, doc)
-
-
 comment.read_rule(Document, may_open)
-
-
-def may_take_lock(user: User, doc: Document) -> bool:
-    """Whether `user` may lock, or unlock, `doc`: anyone when it is free; when it
-    is locked, whoever locked it, or one who manages it. No one else ends another's
-    work, or takes it over."""
-    lock = doc.lock
-    return (
-        lock is None
-        or lock.is_owner(user)
-        or content_repository.has_permission(user, MANAGE, doc)
-    )
 
 
 @default_view(community_blueprint, Document, id_attr="doc_id", kw_func=default_view_kw)

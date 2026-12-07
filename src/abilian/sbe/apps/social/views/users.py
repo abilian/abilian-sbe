@@ -16,10 +16,9 @@ from abilian.core.extensions import db
 from abilian.core.extensions.login import authenticated
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import Community, Membership
-from abilian.sbe.apps.communities.security import can_manage
+from abilian.sbe.apps.communities.security import can_manage, is_member
 from abilian.sbe.apps.main.feed import feed_item
 from abilian.sbe.apps.wall.views import get_recent_entries
-from abilian.services import security_service
 from abilian.services.security import is_site_admin
 from abilian.web import url_for
 from abilian.web.listing import Listing
@@ -107,25 +106,20 @@ def user(user: User, user_id: int) -> str:
     and their communities."""
     shown = User.query.get_or_404(user_id)
     communities = [m.community for m in shown.communautes_membership]
-    in_common = user != shown and not security_service.has_role(user, "manager")
+    in_common = user != shown and not is_site_admin(user)
     if in_common:
         # Only those the viewer is in too (ticket 165).
-        communities = [c for c in communities if c.has_member(user)]
+        communities = [c for c in communities if is_member(user, c)]
 
     return render_template(
         "social/user.html",
         person=shown,
         communities=communities,
         in_common=in_common,
-        may_edit=can_edit(user, shown),
+        # One's own profile, or anyone's for a site administrator.
+        may_edit=user == shown or is_site_admin(user),
         items=[feed_item(entry) for entry in get_recent_entries(user, actor=shown)],
     )
-
-
-def can_edit(user: User, profile_owner: User) -> bool:
-    """May `user` edit the profile of `profile_owner`?"""
-    # TODO: introduce a "self" role?
-    return user == profile_owner or is_site_admin(user)
 
 
 @social.route("/users/<int:user_id>/edit")

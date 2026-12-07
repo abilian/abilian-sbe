@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING
 
 from flask import g, render_template, request
 from toolz import groupby
@@ -23,7 +22,6 @@ from abilian.sbe.apps.communities.blueprint import (
     in_community,
     with_tool,
 )
-from abilian.sbe.apps.communities.security import can_manage
 from abilian.sbe.apps.communities.views import default_view_kw
 from abilian.sbe.apps.documents.form_files import apply_form_files
 from abilian.web import url_for, views
@@ -33,9 +31,7 @@ from abilian.web.util import content_response
 from .forms import EventForm
 from .ics import event_ics
 from .models import Event, EventAttachment
-
-if TYPE_CHECKING:
-    from abilian.core.models.subjects import User
+from .security import can_write
 
 blueprint = CommunityBlueprint(
     "calendar", __name__, url_prefix="/calendar", template_folder="templates"
@@ -108,12 +104,6 @@ def _shift(month: date, by: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
-def can_change(user: User, event: Event) -> bool:
-    """May `user` change or delete `event`? Who posted it, or the community's
-    managers."""
-    return event.creator == user or can_manage(user, event.community)
-
-
 def month_weeks(month: date, events: list[Event]) -> list[list[tuple[date, list]]]:
     """The weeks of `month`, Monday first, each day with the events that start on
     it; days of the months around it fill the first and last weeks."""
@@ -145,7 +135,7 @@ class EventView(BaseEventView, views.ObjectView[Event, EventForm]):
     def template_kwargs(self):
         kw = super().template_kwargs
         kw["event"] = self.obj
-        kw["may_change"] = can_change(authenticated_user(), self.obj)
+        kw["may_change"] = can_write(authenticated_user(), self.obj)
         # A discussion starts in the forum, when the community has one.
         kw["discuss_url"] = (
             url_for(
@@ -222,11 +212,11 @@ route("/new_event/")(event_create_view)
 
 
 class ChangingAnEvent(BaseEventView):
-    """What changes an event, or deletes it: refused unless `can_change`."""
+    """What changes an event, or deletes it: refused unless `can_write`."""
 
     def init_object(self, args, kwargs):
         args, kwargs = super().init_object(args, kwargs)
-        if not can_change(authenticated_user(), self.obj):
+        if not can_write(authenticated_user(), self.obj):
             raise Forbidden
         return args, kwargs
 

@@ -44,6 +44,8 @@ AUTHZ_MODULES = [
     "sbe/apps/communities/security.py",
     "sbe/apps/communities/decorators.py",
     "sbe/apps/forum/security.py",
+    "sbe/apps/calendar/security.py",
+    "sbe/apps/documents/security.py",
     "web/attachments/extension.py",
     "web/comments/extension.py",
 ]
@@ -188,7 +190,8 @@ def test_the_ledger_has_no_stale_rows() -> None:
 #: documents, webdav and auth each wrote one of these; `is_site_admin` is the
 #: answer, and writing it out again is how the spellings multiplied.
 HAND_ROLLED_SITE_ADMIN = re.compile(
-    r"""has_role\(\s*(current_user|user)\s*,\s*(ADMIN|["']admin["'])"""
+    r"""\.has_role\(\s*(ADMIN|["'](admin|manager)["'])\s*\)"""
+    r"""|has_role\(\s*(current_user|user)\s*,\s*(ADMIN|["'](admin|manager)["'])\s*\)"""
 )
 
 
@@ -269,7 +272,7 @@ TEMPLATE_NAMES = {
     "may_unlock": "documents/views/documents.py: document_view",
     "may_comment": "documents/views/documents.py: document_view",
     "may_edit": "social/views/users.py: user",
-    "may_change": "calendar/views.py: EventView, from can_change",
+    "may_change": "calendar/views.py: EventView, from security.can_write",
     # read, and not authorization at all -- state and form plumbing
     "is_closed": "not authorization: thread state",
 }

@@ -13,10 +13,11 @@ from werkzeug.exceptions import Forbidden
 
 from abilian.core.extensions import db
 from abilian.sbe.apps.communities.models import Membership
+from abilian.sbe.apps.communities.security import is_member
 from abilian.sbe.apps.documents.models import Document, Folder
 from abilian.services import get_service
 from abilian.services.activity import ActivityEntry
-from abilian.services.security import ADMIN, READ, SecurityService
+from abilian.services.security import READ, SecurityService, is_site_admin
 
 if TYPE_CHECKING:
     from abilian.core.models.subjects import User
@@ -32,10 +33,8 @@ def get_recent_entries(
 ) -> list[ActivityEntry]:
     """What `user` may see of the latest activity, by `actor` or in `community`
     if given, on objects of one of `kinds` if any."""
-    # Check just in case
-    if not user.has_role(ADMIN):
-        if community and not community.has_member(user):
-            raise Forbidden
+    if community and not is_member(user, community):
+        raise Forbidden
 
     query = ActivityEntry.query.options(sa.orm.joinedload(ActivityEntry.object))
 
@@ -57,7 +56,7 @@ def get_recent_entries(
     #
     # we use communities ids instead of object because as of sqlalchemy 0.8 the
     # 'in_' operator cannot be used with relationships, only foreign keys values
-    if not community and not user.has_role(ADMIN):
+    if not community and not is_site_admin(user):
         # `.values()` yields Row tuples, so unpack them: binding a Row into the
         # `in_()` below raises "type 'Row' is not supported".
         # Listed because we need them twice during query filtering.
