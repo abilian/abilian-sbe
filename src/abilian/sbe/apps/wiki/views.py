@@ -5,13 +5,11 @@ from __future__ import annotations
 import difflib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
 
 from flask import (
     current_app,
     flash,
     g,
-    make_response,
     redirect,
     render_template,
     request,
@@ -38,7 +36,7 @@ from abilian.sbe.apps.documents.form_files import (
 from abilian.services.viewtracker import viewtracker
 from abilian.web.action import Endpoint, actions
 from abilian.web.nav import BreadcrumbItem
-from abilian.web.util import url_for
+from abilian.web.util import content_response, url_for
 from abilian.web.views import ObjectCreate, ObjectEdit, ObjectView, default_view
 from abilian.web.views.base import Redirect
 
@@ -456,13 +454,9 @@ def attachment_download() -> Response:
     if attachment.wikipage is not page:
         raise NotFound
 
-    response = make_response(attachment.content)
-    response.headers["content-length"] = attachment.content_length
-    response.headers["content-type"] = attachment.content_type
-    filename = quote(attachment.name.encode("utf8"))
-    content_disposition = f'attachment;filename="{filename}"'
-    response.headers["content-disposition"] = content_disposition
-    return response
+    return content_response(
+        attachment.content, attachment.content_type, attachment.name, attach=True
+    )
 
 
 @route("/attachments", methods=["POST"])

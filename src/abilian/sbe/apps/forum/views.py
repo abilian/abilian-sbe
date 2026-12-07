@@ -8,9 +8,8 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from itertools import groupby
 from typing import TYPE_CHECKING, cast
-from urllib.parse import quote
 
-from flask import current_app, flash, g, make_response, render_template, request
+from flask import current_app, flash, g, render_template, request
 from flask_babel import format_date
 from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound
@@ -34,6 +33,7 @@ from abilian.services.viewtracker import viewtracker
 from abilian.web import url_for, views
 from abilian.web.action import ButtonAction, Endpoint
 from abilian.web.nav import BreadcrumbItem
+from abilian.web.util import content_response
 from abilian.web.views import default_view
 
 from .forms import PostEditForm, PostForm, ThreadForm
@@ -605,16 +605,6 @@ def attachment_download(thread_id, post_id, attachment_id):
     ):
         raise NotFound
 
-    # Don't fail too hard when attachment is not available.
-    try:
-        content = attachment.content or ""
-    except AttributeError:
-        return ""
-
-    response = make_response(content)
-    response.headers["content-length"] = attachment.content_length
-    response.headers["content-type"] = attachment.content_type
-    filename = quote(attachment.name.encode("utf8"))
-    content_disposition = f'attachment;filename="{filename}"'
-    response.headers["content-disposition"] = content_disposition
-    return response
+    return content_response(
+        attachment.content, attachment.content_type, attachment.name, attach=True
+    )

@@ -5,13 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
-from urllib.parse import quote
 
 from flask import (
     current_app,
     flash,
     g,
-    make_response,
     redirect,
     render_template,
     request,
@@ -42,6 +40,7 @@ from abilian.services.viewtracker import viewtracker
 from abilian.web import url_for
 from abilian.web.action import actions
 from abilian.web.frontend import add_to_recent_items
+from abilian.web.util import content_response
 from abilian.web.views import default_view
 
 from .util import (
@@ -278,41 +277,6 @@ def check_antivirus_ok(doc: Document) -> None:
     hides the buttons, but the links work without them."""
     if not doc.antivirus_ok:
         raise Forbidden(_("This document has not been cleared by the antivirus."))
-
-
-#: The types a browser is let show in the page itself: none of them runs a script.
-#: Any other, HTML and SVG among them, is downloaded, lest an uploaded file run its
-#: scripts as the site.
-INLINE_CONTENT_TYPES = frozenset(
-    {
-        "text/plain",
-        "application/pdf",
-        "image/png",
-        "image/jpeg",
-        "image/gif",
-        "image/webp",
-    }
-)
-
-
-def content_response(
-    content: bytes | str, content_type: str | None, filename: str, attach: bool = False
-) -> Response:
-    """`content` served as `content_type`: shown in the browser when the type is one
-    of the `INLINE_CONTENT_TYPES`, downloaded as `filename` otherwise or when asked.
-    """
-    content_type = content_type or "application/octet-stream"
-    response = make_response(content)
-    response.headers["content-type"] = content_type
-    # Else a browser may guess another type than the one sent, HTML among them.
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    base_type = content_type.partition(";")[0].strip().lower()
-    if attach or base_type not in INLINE_CONTENT_TYPES:
-        quoted_filename = quote(filename.encode("utf8"))
-        response.headers["content-disposition"] = (
-            f'attachment;filename="{quoted_filename}"'
-        )
-    return response
 
 
 @route("/doc/<int:doc_id>/checkin_checkout", methods=["POST"])

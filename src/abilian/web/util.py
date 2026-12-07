@@ -9,8 +9,9 @@ more ideas of stuff to implement.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import quote
 
-from flask import current_app, url_for as flask_url_for
+from flask import Response, current_app, make_response, url_for as flask_url_for
 from flask.helpers import send_from_directory
 from werkzeug.routing import BuildError
 
@@ -61,4 +62,39 @@ def send_file_from_directory(filename, directory, max_age=None):
         # plain reload, which max-age alone does not prevent.
         response.cache_control.immutable = True
 
+    return response
+
+
+#: The types a browser is let show in the page itself: none of them runs a script.
+#: Any other, HTML and SVG among them, is downloaded, lest an uploaded file run its
+#: scripts as the site.
+INLINE_CONTENT_TYPES = frozenset(
+    {
+        "text/plain",
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "image/gif",
+        "image/webp",
+    }
+)
+
+
+def content_response(
+    content: bytes | str, content_type: str | None, filename: str, attach: bool = False
+) -> Response:
+    """`content` served as `content_type`: shown in the browser when the type is one
+    of the `INLINE_CONTENT_TYPES`, downloaded as `filename` otherwise or when asked.
+    """
+    content_type = content_type or "application/octet-stream"
+    response = make_response(content)
+    response.headers["content-type"] = content_type
+    # Else a browser may guess another type than the one sent, HTML among them.
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    base_type = content_type.partition(";")[0].strip().lower()
+    if attach or base_type not in INLINE_CONTENT_TYPES:
+        # RFC 6266: the name in UTF-8, which every browser decodes.
+        response.headers["content-disposition"] = (
+            f"attachment; filename*=UTF-8''{quote(filename)}"
+        )
     return response

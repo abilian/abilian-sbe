@@ -9,7 +9,6 @@ from __future__ import annotations
 import calendar
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
-from urllib.parse import quote
 
 from flask import g, render_template, request
 from toolz import groupby
@@ -29,6 +28,7 @@ from abilian.sbe.apps.communities.views import default_view_kw
 from abilian.sbe.apps.documents.form_files import apply_form_files
 from abilian.web import url_for, views
 from abilian.web.action import ButtonAction
+from abilian.web.util import content_response
 
 from .forms import EventForm
 from .ics import event_ics
@@ -190,11 +190,8 @@ def event_attachment(event_id: int, attachment_id: int) -> Response:
     attachment = EventAttachment.query.get_or_404(attachment_id)
     if attachment.event is not event:
         raise NotFound
-    filename = quote(attachment.name.encode("utf8"))
-    return Response(
-        attachment.content,
-        mimetype=attachment.content_type,
-        headers={"Content-Disposition": f"attachment;filename*=UTF-8''{filename}"},
+    return content_response(
+        attachment.content, attachment.content_type, attachment.name, attach=True
     )
 
 
