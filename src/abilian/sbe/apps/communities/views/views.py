@@ -335,12 +335,10 @@ class CommunityImageView(image_views.BlobView):
     id_arg = "blob_id"
 
     def prepare_args(self, args, kwargs):
-        community = g.community
-        if not community:
+        # The pages show the default image for a community that has none.
+        if g.community.image is None:
             raise NotFound
-
-        kwargs[self.id_arg] = community.image.id
-        # image = open(join(dirname(__file__), "data", "community.png"), 'rb')
+        kwargs[self.id_arg] = g.community.image.id
         return super().prepare_args(args, kwargs)
 
 

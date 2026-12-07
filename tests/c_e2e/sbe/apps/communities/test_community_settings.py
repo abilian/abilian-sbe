@@ -227,3 +227,17 @@ def test_the_default_image_leaves_the_initial(
     tile = html.split('class="sbe-tile')[1].split("</span>")[0]
     assert "<img" not in tile
     assert 'name="__image_delete__"' not in html
+
+
+def test_the_image_of_a_community_without_one_is_not_found(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    community1.image = None
+    db.session.commit()
+
+    with client_login(client, manager):
+        response = client.get(
+            url_for("communities.image", community_id=community1.slug)
+        )
+
+    assert response.status_code == 404
