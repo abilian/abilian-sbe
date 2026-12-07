@@ -56,6 +56,7 @@ from flask_babel import (
     lazy_gettext,
     ngettext,
 )
+from loguru import logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -198,18 +199,10 @@ class Babel(BabelBase):
             locale_selector = localeselector
         if timezone_selector is None:
             timezone_selector = timezoneselector
-        if hasattr(self, "localeselector"):
-            # Old Babel version
-            super().init_app(app)
-            self.localeselector(locale_selector)
-            self.timezoneselector(timezone_selector)
-        else:
-            # recent Babel version
-            super().init_app(
-                app,
-                locale_selector=locale_selector,
-                timezone_selector=timezone_selector,
-            )
+        # Flask-Babel 1.x: the selectors are registered after `init_app`.
+        super().init_app(app)
+        self.localeselector(locale_selector)
+        self.timezoneselector(timezone_selector)
         assert app.root_path
         self._translations_paths = [
             (os.path.join(app.root_path, "translations"), "messages")
@@ -235,7 +228,7 @@ class Babel(BabelBase):
                 continue
 
             if not os.access(str(path), os.R_OK):
-                self.app.logger.warning(
+                logger.warning(
                     "Babel translations: read access not allowed {path}, skipping.",
                     path=str(path),
                 )
