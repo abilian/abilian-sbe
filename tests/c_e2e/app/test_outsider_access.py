@@ -58,9 +58,6 @@ OPEN_TO_ANY_USER = frozenset(
         "images.user_photo",
         "images.user_default",
         "communities.community_default_image",
-        # Following someone, and posting to the user's own stream.
-        "social.user_post",
-        "social.share",
         # The user's own uploads: a handle is looked up in their directory.
         "uploads.new_file",
         "uploads.handle",

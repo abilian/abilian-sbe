@@ -140,24 +140,6 @@ def user_edit(user: User, user_id: int) -> Response:
     raise Forbidden
 
 
-@social.route("/users/<int:user_id>", methods=["POST"])
-@authenticated
-def user_post(user: User, user_id: int) -> Response:
-    followed = User.query.get_or_404(user_id)
-    action = request.form.get("action")
-
-    match action:
-        case "follow":
-            user.follow(followed)
-        case "unfollow":
-            user.unfollow(followed)
-        case _:
-            msg = f"Unknown action: {action}"
-            raise BadRequest(msg)
-    db.session.commit()
-    return redirect(url_for(".user_view", user_id=user_id))
-
-
 #
 # Ad-hoc JSON endpoints, used by select boxes
 #

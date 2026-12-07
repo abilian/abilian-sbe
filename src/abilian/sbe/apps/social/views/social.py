@@ -8,9 +8,6 @@ from typing import TYPE_CHECKING
 
 from flask import redirect, url_for
 
-from abilian.core.extensions import db
-from abilian.core.util import get_params
-from abilian.sbe.apps.social.models import Message
 from abilian.services.security import AUTHENTICATED
 from abilian.web.access_blueprint import AccessControlBlueprint
 
@@ -39,21 +36,3 @@ route = social.route
 def home() -> Response:
     """The feed moved to the site's home page, Mon fil."""
     return redirect(url_for("main.home"))
-
-
-@route("/", methods=["POST"])
-def share():
-    # TODO: better error control / feedback
-    d = get_params(Message.__editable__)
-    if not d.get("content"):
-        return redirect(url_for(".home"))
-
-    message = Message(**d)
-    db.session.add(message)
-
-    # tags = message.tags
-    # values = [ {'tag': tag, 'message_id': message.id} for tag in tags ]
-    # db.engine.execute(tagging.insert(), values)
-
-    db.session.commit()
-    return redirect(url_for(".home"))
