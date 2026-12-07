@@ -472,15 +472,11 @@ class WhooshIndexService(Service):
         if adapter is None or not adapter.indexable:
             return {}
 
-        document = adapter.get_document(obj)
-
-        for k, v in document.items():
-            match v:
-                case None:
-                    del document[k]
-                    continue
-                case User() | Group() | Role():
-                    document[k] = indexable_role(v)
+        document = {
+            k: indexable_role(v) if isinstance(v, User | Group | Role) else v
+            for k, v in adapter.get_document(obj).items()
+            if v is not None
+        }
 
         if not document.get("allowed_roles_and_users"):
             # no data for security: assume anybody can access the document
