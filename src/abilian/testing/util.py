@@ -4,23 +4,23 @@
 
 from __future__ import annotations
 
-import contextlib
 import tempfile
-from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import sqlalchemy as sa
 from flask_login import login_user, logout_user
 from hyperlink import URL
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
-from sqlalchemy.exc import DatabaseError
 
 from abilian.core.extensions import db
 from abilian.services import get_service
 from abilian.web import url_for
 
 if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
+
     from flask.testing import FlaskClient
 
     from abilian.app import Application
@@ -166,8 +166,10 @@ def cleanup_db(db: SQLAlchemy) -> None:
 def _delete_tables(db: SQLAlchemy) -> None:
     """Empty every table, on MySQL and MariaDB."""
     db.session.execute(text("SET FOREIGN_KEY_CHECKS=0;"))
+    # Those there are: before the first test, the tables may not be made yet.
+    existing = set(sa.inspect(db.session.connection()).get_table_names())
     for table in reversed(db.metadata.sorted_tables):
-        with contextlib.suppress(DatabaseError):
+        if table.name in existing:
             db.session.execute(table.delete())
     rows = db.session.execute(
         text(
@@ -176,8 +178,7 @@ def _delete_tables(db: SQLAlchemy) -> None:
         )
     ).fetchall()
     for (tbl_name,) in rows:
-        with contextlib.suppress(DatabaseError):
-            db.session.execute(text(f"ALTER TABLE `{tbl_name}` AUTO_INCREMENT = 1;"))
+        db.session.execute(text(f"ALTER TABLE `{tbl_name}` AUTO_INCREMENT = 1;"))
     db.session.execute(text("SET FOREIGN_KEY_CHECKS=1;"))
     db.session.commit()
 
