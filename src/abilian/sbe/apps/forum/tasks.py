@@ -20,6 +20,7 @@ from flask_babel import get_locale
 from flask_mail import Message
 from itsdangerous import Serializer
 from loguru import logger
+from markupsafe import escape
 from sqlalchemy import delete, insert
 from sqlalchemy.exc import IntegrityError
 
@@ -421,14 +422,14 @@ def process(message: email.message.Message, marker: str) -> tuple[str, list[dict
         newpost = clean_html(newpost)
     elif marker in content["plain"]:
         newpost = extract_content(content["plain"], marker[:9])
-        newpost = add_paragraph(newpost)
+        newpost = add_paragraph(escape(newpost))
     elif content["html"]:
         newpost = content["html"]
         newpost = add_paragraph(sanitize_html(newpost))
         newpost = clean_html(newpost)
     else:
         newpost = content["plain"]
-        newpost = add_paragraph(newpost)
+        newpost = add_paragraph(escape(newpost))
     # else:
     #     raise LookupError(f"No marker:{marker} in email")
 

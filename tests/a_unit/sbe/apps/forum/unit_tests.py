@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import email
+
 import pytest
 
 from abilian.sbe.apps.forum.models import Post, Thread, ThreadClosedError
@@ -80,6 +82,18 @@ def test_change_thread_copy_name() -> None:
 
     post.thread = thread2
     assert post.name == thread2.name
+
+
+def test_a_plain_text_reply_is_text_not_markup() -> None:
+    marker = "_____Write above this line to post_____"
+    message = email.message_from_string(
+        f'Subject: Re\n\n<form action="https://evil.example">Log in</form>\n{marker}\n'
+    )
+
+    newpost = process(message, marker)[0]
+
+    assert "<form" not in newpost
+    assert "&lt;form" in newpost
 
 
 @pytest.mark.parametrize(
