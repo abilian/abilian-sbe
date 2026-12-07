@@ -92,6 +92,8 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 ### Fixed
 
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
+- A closed thread still let a message's author edit it, through its address, and a reply to it was a 500; both are now refused.
+- A document conversion that failed on an unexpected error reported success and kept what it had done so far, so its retries never ran; and a slow conversion could write the PDF and text of an older version over a newer one's.
 - A daily digest that failed for one person was not sent to them again that day; the task now fails once the others are mailed, and its retry mails them alone.
 - The daily digest could reach the same person several times: a second run of its task on the same day, after a worker died or a query failed, mailed everyone again. Each person now gets it at most once a day, and a failed query no longer stops the run.
 - A forum post could reach the same member twice when its mailing ran again. Each member now gets it at most once, and a member the mail server refused is retried alone.
