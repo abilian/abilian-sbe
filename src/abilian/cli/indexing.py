@@ -5,14 +5,11 @@
 from __future__ import annotations
 
 import contextlib
-import time
 from collections import deque
 from typing import TYPE_CHECKING
 
 import click
 import sqlalchemy as sa
-import whoosh
-import whoosh.index
 from flask.cli import with_appcontext
 from flask_super.cli import command
 from loguru import logger
@@ -120,18 +117,10 @@ class Reindexer:
             print("*" * 79)
             print(f"{name}")
             if count == 0:
-                print("*" * 79)
-                print(f"{name}")
                 return
-
-            print("*" * 79)
-            print(f"{name}")
 
             with tqdm(total=count) as bar:
                 self.reindex_batch(query, current_object_type, adapter, bar)
-
-            if not self.batch_size:
-                self.strategy.send(COMMIT)
 
         self.strategy.send(COMMIT)
 
@@ -191,7 +180,7 @@ def single_transaction(index, clear):
 
 def progressive_mode(index, clear):
     if clear:
-        writer = _get_writer(index)
+        writer = index.writer(timeout=WRITER_TIMEOUT)
         print("*" * 80)
         print("CLEAR INDEX BEFORE REINDEXING")
         print("*" * 80)
@@ -203,7 +192,7 @@ def progressive_mode(index, clear):
     doc = yield True
     while doc is not STOP:
         if doc is COMMIT:
-            writer = _get_writer(index)
+            writer = index.writer(timeout=WRITER_TIMEOUT)
             while queue:
                 doc = queue.pop()
                 if isinstance(doc, str):
@@ -216,14 +205,3 @@ def progressive_mode(index, clear):
             queue.append(doc)
 
         doc = yield True
-
-
-def _get_writer(index):
-    writer = None
-    while writer is None:
-        try:
-            writer = index.writer()
-        except whoosh.index.LockError:
-            time.sleep(0.25)
-
-    return writer
