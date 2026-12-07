@@ -141,3 +141,51 @@ def test_a_site_admin_can(
         response = client.get(_edit_url(community1, thread, post))
 
     assert response.status_code == 200
+
+
+def test_the_author_cannot_edit_a_post_of_a_closed_thread(
+    community1: Community,
+    thread_and_post,
+    author: User,
+    db: SQLAlchemy,
+    client: FlaskClient,
+    app: Application,
+) -> None:
+    """Only the template hid the link: the route let the author rewrite it."""
+    thread, post = thread_and_post
+    thread.closed = True
+    db.session.commit()
+
+    with client_login(client, author):
+        response = client.post(
+            _edit_url(community1, thread, post),
+            data={"message": "<p>rewritten</p>", "__action": "edit"},
+        )
+
+    assert response.status_code == 403
+    db.session.expire_all()
+    assert post.body_html == "<p>my words</p>"
+
+
+def test_a_reply_to_a_closed_thread_is_refused(
+    community1: Community,
+    thread_and_post,
+    author: User,
+    db: SQLAlchemy,
+    client: FlaskClient,
+    app: Application,
+) -> None:
+    """It was a 500: the model refuses the post, and nothing caught it."""
+    thread, _post = thread_and_post
+    thread.closed = True
+    db.session.commit()
+    url = url_for(
+        "forum.thread_post", community_id=community1.slug, thread_id=thread.id
+    )
+
+    with client_login(client, author):
+        response = client.post(url, data={"message": "<p>late</p>", "__action": "create"})
+
+    assert response.status_code == 403
+    db.session.expire_all()
+    assert len(thread.posts) == 1

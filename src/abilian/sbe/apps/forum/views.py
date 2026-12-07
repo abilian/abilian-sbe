@@ -404,6 +404,9 @@ class ThreadPostCreate(ThreadCreate):
         args, kwargs = super().init_object(args, kwargs)
         thread_id = kwargs.pop(self.pk, None)
         self.thread = Thread.query.get(thread_id)
+        if self.thread is None:
+            raise NotFound
+        check_open(self.thread)
         Thread.query.filter(Thread.id == thread_id).update(
             {Thread.last_post_at: datetime.utcnow()}
         )
@@ -419,6 +422,12 @@ class ThreadPostCreate(ThreadCreate):
 route("/<int:thread_id>/")(
     ThreadPostCreate.as_view("thread_post", view_endpoint=".thread")
 )
+
+
+def check_open(thread: Thread) -> None:
+    """A closed thread takes no new post, and no edit of its posts: 403."""
+    if thread.closed:
+        raise Forbidden
 
 
 class ThreadDelete(BaseThreadView, views.ObjectDelete[Thread, ThreadForm]):
@@ -495,6 +504,7 @@ class ThreadPostEdit(BaseThreadView, views.ObjectEdit[Post, PostEditForm]):
         # post through a URL the template declines to show them.
         if not can_write(self.user, self.obj):
             raise Forbidden
+        check_open(self.thread)
 
         return args, kwargs
 
