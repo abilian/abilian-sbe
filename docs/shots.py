@@ -85,7 +85,6 @@ def shoot(lang: str) -> None:
         "FLASK_SECRET_KEY": "shots-secret",
         "FLASK_SQLALCHEMY_DATABASE_URI": f"sqlite:///{work}/shots.db",
         "FLASK_INSTANCE_PATH": str(work / "instance"),
-        "FLASK_REDIS_URI": f"redis://localhost:{redis_port}/0",
         "FLASK_DRAMATIQ_BROKER_URL": f"redis://localhost:{redis_port}/0",
         "FLASK_SERVER_NAME": f"127.0.0.1:{web_port}",
         "FLASK_TALISMAN_FORCE_HTTPS": "false",

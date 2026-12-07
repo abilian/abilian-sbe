@@ -62,7 +62,6 @@ dependencies = [
     { name = "click" },
     { name = "defusedxml" },
     { name = "dramatiq" },
-    { name = "dramatiq-abort" },
     { name = "filelock" },
     { name = "flask" },
     { name = "flask-babel" },
@@ -170,7 +169,6 @@ requires-dist = [
     { name = "click", specifier = ">=8.1.3" },
     { name = "defusedxml", specifier = ">=0.7.1,<0.8.0" },
     { name = "dramatiq", specifier = ">=1.15.0" },
-    { name = "dramatiq-abort", specifier = ">=1.1.0,<2.0.0" },
     { name = "filelock", specifier = ">=3.15" },
     { name = "flask", specifier = ">=3.1.0" },
     { name = "flask-babel", specifier = ">=1.0.0,<2.0.0" },
@@ -1084,18 +1082,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/14/6d/d056a8ba251c216da054fc5db9ad7931bfb9ab28851e8b86acd770ce8867/dramatiq-2.2.1.tar.gz", hash = "sha256:f9fbbd2feea27b3fa4085446242a24d86f78288b20c78a93f9f0bdbd7d908cd5", size = 109994, upload-time = "2026-09-02T07:55:09.979Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8c/13/0550ff585ade7b423e2ecaac29c4ab88673a58ae92ef25b6629089a2b92c/dramatiq-2.2.1-py3-none-any.whl", hash = "sha256:4e2466d07d5a1c4910b49944e5b45704c123b82325384e1319f6d08d94559c46", size = 127754, upload-time = "2026-09-02T07:55:08.423Z" },
-]
-
-[[package]]
-name = "dramatiq-abort"
-version = "1.2.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "dramatiq" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/c7/64363acb81ea0df7e230efc1e04daf34c6e26ce59d0fd3bafff39b558c73/dramatiq_abort-1.2.1.tar.gz", hash = "sha256:795ee9a37d884d70e63b758031017cd1f7c33f40db5f4901aaa95fcb659c13c0", size = 15728, upload-time = "2024-11-25T16:04:15.624Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/7c/44815003095e842cc2917cdbc6b690603f984903559a26bffc23682fa0f9/dramatiq_abort-1.2.1-py3-none-any.whl", hash = "sha256:d025e358875b437346cc2f665525735b1a079ce7dcac9c3dc70853fa798efd69", size = 12816, upload-time = "2024-11-25T16:04:14.113Z" },
 ]
 
 [[package]]

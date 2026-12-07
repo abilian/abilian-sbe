@@ -10,7 +10,6 @@ from . import upstream_info
 from .csrf import wtf_csrf as csrf
 from .login import login_manager
 from .mail import mail
-from .redis import Redis
 from .sqlalchemy import db
 
 __all__ = (
@@ -18,8 +17,5 @@ __all__ = (
     "db",
     "login_manager",
     "mail",
-    "redis",
     "upstream_info",
 )
-
-redis = Redis()

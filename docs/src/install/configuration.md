@@ -8,8 +8,7 @@ Abilian SBE reads its settings from environment variables whose names start with
 |---|---|
 | `FLASK_SECRET_KEY` | The key that signs sessions and links. Long, random and secret. |
 | `FLASK_SQLALCHEMY_DATABASE_URI` | The database, for instance `postgresql://sbe:…@localhost/sbe` or `mysql+pymysql://sbe:…@127.0.0.1/sbe?charset=utf8mb4`. |
-| `FLASK_REDIS_URI` | Redis, for instance `redis://localhost:6379/0`. |
-| `FLASK_DRAMATIQ_BROKER_URL` | The task queue: the same Redis address. |
+| `FLASK_DRAMATIQ_BROKER_URL` | Redis, for the task queue: for instance `redis://localhost:6379/0`. |
 | `FLASK_SERVER_NAME` | The site's host name, `extranet.example.org`. The links in e-mails are built from it. |
 | `FLASK_SITE_NAME` | The name shown in the bar and in e-mails. |
 | `FLASK_PRODUCTION` | `true` in production: the daily summary is sent only then (see [Daily summary](#daily-summary)). |

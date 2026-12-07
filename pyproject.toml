@@ -42,7 +42,6 @@ dependencies = [
     "dramatiq>=1.15.0",
     "redis>=4.6.0",
     "flask-dramatiq>=0.6.0",
-    "dramatiq-abort>=1.1.0,<2.0.0",
     "apscheduler>=3.10.4,<4.0.0",
     # Infra
     "loguru>=0.7.2,<0.8.0",

@@ -21,7 +21,6 @@ services:
       FLASK_SECRET_KEY: e2e-secret
       FLASK_SQLALCHEMY_DATABASE_URI: sqlite:////tmp/e2e.db
       FLASK_INSTANCE_PATH: /tmp/instance
-      FLASK_REDIS_URI: redis://redis:6379/0
       FLASK_DRAMATIQ_BROKER_URL: redis://redis:6379/0
       FLASK_SERVER_NAME: 127.0.0.1:8000
       # Plain HTTP: the CSP and the other headers still apply.

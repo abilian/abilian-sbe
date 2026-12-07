@@ -90,7 +90,6 @@ warnings.simplefilter("ignore", category=sa.exc.SAWarning)
 def init_extensions(app: Application) -> None:
     """Initialize flask extensions, helpers and services."""
 
-    extensions.redis.init_app(app)
     extensions.mail.init_app(app)
     extensions.upstream_info.extension.init_app(app)
 
