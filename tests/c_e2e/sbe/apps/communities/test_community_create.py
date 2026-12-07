@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+import sqlalchemy as sa
 from flask import url_for
 
 from abilian.core.models.subjects import User
@@ -108,3 +109,24 @@ def _site_admin(db: SQLAlchemy) -> User:
     security_service.grant_role(admin, ADMIN)
     db.session.flush()
     return admin
+
+
+def test_a_new_community_cannot_take_an_existing_name(
+    app: Application, db: SQLAlchemy, client: FlaskClient, community1: Community
+) -> None:
+    ensure_services_started(["security"])
+    admin = User(email="admin@example.com", password=uuid4().hex, can_login=True)
+    db.session.add(admin)
+    db.session.flush()
+    security_service.grant_role(admin, ADMIN)
+    db.session.commit()
+
+    with client_login(client, admin):
+        client.post(
+            url_for("communities.new"), data={**FORM, "name": community1.name.upper()}
+        )
+
+    same_name = Community.query.filter(
+        sa.func.lower(Community.name) == community1.name.lower()
+    )
+    assert same_name.count() == 1

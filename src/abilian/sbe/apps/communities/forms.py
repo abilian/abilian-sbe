@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlalchemy as sa
 from flask import request
 from wtforms import BooleanField, StringField, TextAreaField
 from wtforms.validators import ValidationError, data_required, optional
@@ -65,18 +66,15 @@ class CommunityForm(Form):
     def validate_name(self, field: StringField) -> None:
         name = field.data = field.data.strip()
 
-        if not name:
+        # Empty, or the community's own name kept: nothing to check.
+        if not name or name == field.object_data:
             return
 
-        if not field.object_data:
-            return
-
-        # form is bound to an existing object, name is not empty
-        if name == field.object_data:
-            return
-
-        # name changed: check for duplicates
-        if Community.query.filter(Community.name == name).count() > 0:
+        # A new community, or a new name: two of one name, whatever its case,
+        # cannot be told apart.
+        if Community.query.filter(
+            sa.func.lower(Community.name) == name.lower()
+        ).count():
             raise ValidationError(_("A community with this name already exists"))
 
     def validate_description(self, field: TextAreaField) -> None:
