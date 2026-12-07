@@ -6,12 +6,16 @@ from typing import IO, TYPE_CHECKING
 
 import pytest
 from dramatiq import Message
+from sqlalchemy import update
 
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.documents.models import Document, Folder
-from abilian.sbe.apps.documents.tasks import process_document
+from abilian.sbe.apps.documents.tasks import (
+    convert_document_content,
+    process_document,
+)
 from abilian.sbe.apps.documents.views.folders import explore_archive
-from abilian.services import index_service, security_service
+from abilian.services import converter, index_service, security_service
 from tests.util import DATA_DIR, login
 
 if TYPE_CHECKING:
@@ -74,6 +78,56 @@ def test_a_document_is_not_queued_when_no_scan_is_required(
     doc.ensure_antivirus_scheduled()
 
     assert not broker.queues[process_document.queue_name].queue
+
+
+def _pdf_document(session: Session) -> int:
+    doc = Document(parent=Folder(title="root"), title="test")
+    with open_file("onepage.pdf") as fd:
+        doc.set_content(fd.read(), "application/pdf")
+    session.add(doc)
+    session.commit()
+    return doc.id
+
+
+def test_a_conversion_that_breaks_fails_its_task_to_be_retried(
+    app: Application, session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc_id = _pdf_document(session)
+
+    def broken(*args) -> str:
+        msg = "a bug in a handler"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(converter, "to_text", broken)
+
+    with pytest.raises(RuntimeError):
+        convert_document_content(doc_id)
+
+
+def test_a_conversion_of_a_replaced_version_is_dropped(
+    app: Application, session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A version uploaded while the older one converted keeps its own results."""
+    doc_id = _pdf_document(session)
+
+    def text_of_a_version_replaced_meanwhile(*args) -> str:
+        # Stands for another request committing a new version during the
+        # conversion.
+        session.execute(
+            update(Document)
+            .where(Document.id == doc_id)
+            .values(content_digest="a newer version")
+        )
+        return "the older version's text"
+
+    monkeypatch.setattr(converter, "to_text", text_of_a_version_replaced_meanwhile)
+    monkeypatch.setattr(converter, "get_metadata", lambda *args: {})
+
+    convert_document_content(doc_id)
+
+    doc = session.get(Document, doc_id)
+    assert doc.text != "the older version's text"
+    assert doc.pdf is None
 
 
 def test_antivirus_properties(

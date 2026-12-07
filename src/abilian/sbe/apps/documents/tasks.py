@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from loguru import logger
+from sqlalchemy import select
 
 from abilian.core.dramatiq.singleton import dramatiq
 from abilian.core.extensions import db
@@ -121,7 +122,6 @@ def preview_document(document_id: int) -> None:
         convert_to_image(document)
 
 
-@logger.catch(level="ERROR")
 def convert_to_image(doc: Document) -> None:
     logger.debug("convert_to_image() document={document}", document=doc)
 
@@ -143,24 +143,39 @@ def convert_to_image(doc: Document) -> None:
 
 @dramatiq.actor(max_retries=5)
 def convert_document_content(document_id: int) -> None:
-    """Convert document content."""
+    """Convert a document's content: its PDF, its text, its metadata.
+
+    A conversion can take a minute. A version uploaded meanwhile has its own
+    task: what this one found for the older content is dropped, not written over
+    the newer one's.
+    """
 
     logger.debug(
         "convert_document_content() document_id={document_id}",
         document_id=document_id,
     )
 
-    with get_document(document_id) as (_session, doc):
+    with get_document(document_id) as (session, doc):
         if doc is None:
             # deleted after task queued, but before task run
             return
 
+        digest = doc.content_digest
+        conversion = session.begin_nested()
         convert_to_pdf(doc)
         convert_to_text(doc)
         extract_metadata(doc)
+        # Read after this task's own writes to the row, which see the newest
+        # version of it.
+        current = session.scalar(
+            select(type(doc).content_digest).where(type(doc).id == document_id)
+        )
+        if current == digest:
+            conversion.commit()
+        else:
+            conversion.rollback()
 
 
-@logger.catch(level="ERROR")
 def convert_to_pdf(doc: Document) -> None:
     logger.debug("convert_to_pdf() document={document}", document=doc)
 
@@ -178,7 +193,6 @@ def convert_to_pdf(doc: Document) -> None:
         )
 
 
-@logger.catch(level="ERROR")
 def convert_to_text(doc: Document) -> None:
     logger.debug("convert_to_text() document={document}", document=doc)
 
@@ -193,7 +207,6 @@ def convert_to_text(doc: Document) -> None:
         )
 
 
-@logger.catch(level="ERROR")
 def extract_metadata(doc: Document) -> None:
     logger.debug("extract_metadata() document={document}", document=doc)
 
@@ -211,12 +224,6 @@ def extract_metadata(doc: Document) -> None:
     except UnicodeDecodeError as e:
         logger.error(
             "Unicode issue on {doc_name}: {error}",
-            doc_name=doc.name,
-            error=str(e),
-        )
-    except Exception as e:
-        logger.error(
-            "Other issue on {doc_name}: {error}",
             doc_name=doc.name,
             error=str(e),
         )
