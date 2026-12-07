@@ -9,7 +9,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 ### Upgrade steps
 
 1. Install the new dependencies: SQLAlchemy 2.0 and Flask-SQLAlchemy 3.1.
-2. Migrate the database: run `flask preparedb` before starting the new version (it migrates a database that has tables, makes an empty one at the latest migration, then gives existing memberships their roles). Seven migrations follow the 1.2 schema (`1f4631da751b`): a person's job title and organization, an event's files and discussion, requests to join a community, the event columns' types, one view per user and entity (duplicate views are merged), the day each user's daily digest went out, and the members each forum post was mailed to.
+2. Migrate the database: run `flask preparedb` before starting the new version (it migrates a database that has tables, and makes an empty one at the latest migration). A site still on a version before 1.2 runs 1.2's backfills too, once, after migrating: `flask backfill-community-roles` is required (see 1.2 below). Seven migrations follow the 1.2 schema (`1f4631da751b`): a person's job title and organization, an event's files and discussion, requests to join a community, the event columns' types, one view per user and entity (duplicate views are merged), the day each user's daily digest went out, and the members each forum post was mailed to.
 3. From a source checkout, build the scripts (`make front`) before building or installing the package; a wheel from PyPI carries them. Without them, pages lose their behaviour and a PDF opens on an empty page.
 4. Remove from deployment recipes any call to `flask assets`: the command is gone.
 5. Remove `SOCIAL_REST_API` and `PERMANENT_SESSION_LIFETIME` from the configuration, if set: the first enabled an API that is gone, the second never took effect.
@@ -51,6 +51,8 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - A reply by e-mail was posted for anyone with a valid address, member or not.
 - Any member could close or delete a thread, change anyone's event, lift anyone's lock on a document or have the site mail it; these now take a manager, or the author, or write access.
 - Commenting a document asked less than opening it, and search results named communities the user is not in.
+- A reply by e-mail in plain text was posted as HTML: any member could put a form or a link into a thread, and into the mails that notify it.
+- Deleting a folder's selection checked the right to write in the folder, not in each item, and giving the selection a new owner checked the folder only: a subfolder that gave someone only read could be deleted, or given away, from its parent.
 
 ### Changed
 
@@ -89,6 +91,8 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 
 ### Fixed
 
+- A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
+- A daily digest that failed for one person was not sent to them again that day; the task now fails once the others are mailed, and its retry mails them alone.
 - The daily digest could reach the same person several times: a second run of its task on the same day, after a worker died or a query failed, mailed everyone again. Each person now gets it at most once a day, and a failed query no longer stops the run.
 - A forum post could reach the same member twice when its mailing ran again. Each member now gets it at most once, and a member the mail server refused is retried alone.
 - A mailed reply could be posted twice, and a rejected mail was read again at every check; the Maildir is checked only on a site that has one.
