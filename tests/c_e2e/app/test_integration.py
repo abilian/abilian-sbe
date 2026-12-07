@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Never, cast
+from typing import TYPE_CHECKING, cast
 
 from abilian.core.models.subjects import User
 from abilian.services import get_service
@@ -131,7 +131,3 @@ def login_as_admin(client, db: SQLAlchemy) -> None:
     data = {"email": email, "password": password}
     r = client.post(url_for("login.login_post"), data=data)
     assert r.status_code == 302
-
-
-def logout(client) -> Never:
-    raise NotImplementedError

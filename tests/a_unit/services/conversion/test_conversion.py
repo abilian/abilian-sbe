@@ -94,7 +94,7 @@ def test_word_to_pdf(converter: Converter) -> None:
     assert pdf.startswith(PDF_MAGIC)
 
 
-@mark.skip("maybe bug due to ImageMagik settings")
+@mark.skipif(not shutil.which("convert"), reason="requires ImageMagick")
 def test_image_to_pdf(converter: Converter) -> None:
     blob = read_file("picture.jpg")
     pdf = converter.to_pdf("", blob, "image/jpeg")

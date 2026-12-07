@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from abilian.core.sqlalchemy import SQLAlchemy
     from abilian.sbe.apps.communities.models import Community
 
+BEFORE_USER_PROFILE = "1f4631da751b"
 BEFORE_EVENT_FILES = "5b2e8c41d7a3"
 BEFORE_EVENT_TYPES = "8d2e0f4a5b3c"
 BEFORE_VIEW_INDEXES = "9e4f1a2b3c5d"
@@ -150,3 +151,23 @@ def test_the_document_counts_that_drifted_are_counted_again(
     columns = {c["name"] for c in sa.inspect(db.engine).get_columns("community")}
     assert count == 2
     assert "membership_count" not in columns
+
+
+def test_the_user_profile_columns_go_down_and_up(
+    app: Application, db: SQLAlchemy
+) -> None:
+    """Dropped in batch, which rebuilds the table on SQLite.
+
+    It fails only on SQLite before 3.35, which has no DROP COLUMN, as the CI's
+    had: a newer one passes with a plain drop as well.
+    """
+    at_revision(db, BEFORE_USER_PROFILE)
+    assert {"job_title", "organization"}.isdisjoint(user_columns(db))
+
+    upgrade()
+
+    assert {"job_title", "organization"} <= user_columns(db)
+
+
+def user_columns(db: SQLAlchemy) -> set[str]:
+    return {c["name"] for c in sa.inspect(db.engine).get_columns("user")}

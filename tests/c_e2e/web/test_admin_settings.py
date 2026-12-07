@@ -8,6 +8,7 @@ from __future__ import annotations
 from html import unescape
 from typing import TYPE_CHECKING
 
+import pytest
 import sqlalchemy as sa
 from flask import url_for
 
@@ -17,12 +18,23 @@ from abilian.web.admin.panels.settings import digest_hour
 from tests.util import client_login
 
 if TYPE_CHECKING:
-    import pytest
+    from collections.abc import Iterator
+
     from flask import Flask
     from flask.testing import FlaskClient
 
     from abilian.core.models.subjects import User
     from abilian.core.sqlalchemy import SQLAlchemy
+
+
+@pytest.fixture(autouse=True)
+def config_restored(app: Flask) -> Iterator[None]:
+    """Saving the settings changes the app's config: the app is the module's,
+    and the next tests would read what this one saved."""
+    saved = dict(app.config)
+    yield
+    app.config.clear()
+    app.config.update(saved)
 
 
 def test_the_digest_leaves_at_the_hour_chosen(
@@ -31,7 +43,6 @@ def test_the_digest_leaves_at_the_hour_chosen(
     admin_user: User,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setitem(app.config, "SITE_NAME", app.config.get("SITE_NAME"))
     monkeypatch.setitem(app.config, "SCHEDULE_SEND_DAILY_SOCIAL_DIGEST", "0 10 * * *")
     form = {
         "action": "save",
@@ -91,7 +102,6 @@ def test_a_digest_turned_off_stays_off(
     admin_user: User,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setitem(app.config, "SITE_NAME", app.config.get("SITE_NAME"))
     monkeypatch.setitem(app.config, "SCHEDULE_SEND_DAILY_SOCIAL_DIGEST", "")
     form = {"action": "save", "SITE_NAME": "x", "MAIL_SENDER": "x"}
 

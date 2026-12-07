@@ -115,13 +115,6 @@ def test_a_rejected_message_is_set_aside_not_read_again(maildir: Path) -> None:
 # Posts mailed to members
 
 
-@pytest.fixture
-def broker(app: Flask) -> StubBroker:
-    broker = batch_send_post_to_users.broker
-    broker.flush_all()
-    return broker
-
-
 def queued(broker: StubBroker, queue_name: str) -> list[Message]:
     return [Message.decode(data) for data in broker.queues[queue_name].queue]
 

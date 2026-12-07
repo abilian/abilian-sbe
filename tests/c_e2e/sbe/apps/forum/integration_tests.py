@@ -104,13 +104,6 @@ def test_forum_home(client, community1, login_admin) -> None:
     assert response.status_code == 200
 
 
-@pytest.fixture
-def broker(app) -> StubBroker:
-    broker = send_post_by_email.broker
-    broker.flush_all()
-    return broker
-
-
 def queued_mailings(broker: StubBroker) -> list[tuple]:
     """The posts queued to be mailed to the community's members."""
     queue = broker.queues[send_post_by_email.queue_name].queue
@@ -257,8 +250,7 @@ def test_a_reply_by_email_from_a_member_is_posted(app, db, community1) -> None:
     community1.set_membership(user, MEMBER)
     thread = started_thread(db, community1, user, "Budget 2027")
 
-    with mock.patch("abilian.sbe.apps.forum.tasks.send_post_by_email"):
-        assert _reply_by_email(app, thread, user) is True
+    assert _reply_by_email(app, thread, user) is True
 
     db.session.expire_all()
     assert len(thread.posts) == 2

@@ -38,6 +38,13 @@ def test_the_sign_in_page_has_no_bar_and_says_where_accounts_come_from(
     assert "The managers of your communities invite you" in html
 
 
+def test_the_forgotten_password_page_asks_for_an_address(client: FlaskClient) -> None:
+    response = client.get(url_for("login.forgotten_pw_form"))
+
+    assert response.status_code == 200
+    assert 'type="email"' in response.get_data(as_text=True)
+
+
 @pytest.mark.parametrize(
     ("email", "password"),
     [("user@domain.tld", "wrong"), ("nobody@domain.tld", SECRET)],

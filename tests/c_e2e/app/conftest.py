@@ -21,23 +21,6 @@ if TYPE_CHECKING:
 
     from abilian.app import Application
 
-PUBLIC_ENDPOINTS = [
-    "login.forgotten_pw_form",
-    "login.login_form",
-    # 'calendar.calendar_ics',
-    # 'calendar.index',
-    # 'home.public',
-    # 'home.legal',
-    # 'evenement_public.list_view',
-    # 'debug.index',
-    # 'calendar.events_feed',
-    # 'api.adherents',
-    # 'api.amis',
-    # 'api.calendar',
-    # 'api.manifestations',
-    # 'api.projets',
-]
-
 ENDPOINTS_TO_IGNORE = {
     "login.logout",  # would end the session the sweep runs in
 }

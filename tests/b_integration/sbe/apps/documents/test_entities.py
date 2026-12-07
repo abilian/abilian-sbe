@@ -19,12 +19,6 @@ def app(config: type) -> Flask:
     return create_app(config=config)
 
 
-def check_editable(object: Document | Folder) -> None:
-    if hasattr(object, "__editable__"):
-        for k in object.__editable__:
-            assert hasattr(object, k)
-
-
 def test_title_prevails() -> None:
     f = Folder(name="name", title="title")
     assert f.title == "title"
@@ -37,11 +31,6 @@ def test_title_prevails() -> None:
     f = Folder(name="name")
     assert f.title == "name"
     assert f.name == "name"
-
-
-def test_folder_editables() -> None:
-    root = Folder(title="/")
-    check_editable(root)
 
 
 def test_folder_can_create_documents() -> None:
@@ -93,11 +82,6 @@ def test_folder_is_clonable() -> None:
 
     assert clone.title == root.title
     assert clone.path == root.path
-
-
-def test_document_editables() -> None:
-    doc = Document()
-    check_editable(doc)
 
 
 def test_content_length(session: Session) -> None:

@@ -32,11 +32,6 @@ def open_file(filename: str) -> IO[bytes]:
     return path.open("rb")
 
 
-@pytest.fixture
-def broker(app: Application) -> StubBroker:
-    return process_document.broker
-
-
 def test_an_unscanned_document_is_queued_for_the_antivirus(
     app: Application,
     session: Session,

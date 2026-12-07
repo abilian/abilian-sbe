@@ -8,12 +8,13 @@ which is everywhere else.
 
 from __future__ import annotations
 
-from abilian.core.dramatiq.scheduler import Job, crontab_from_config
+from abilian.core.dramatiq.scheduler import _actor_registry, crontab_from_config
 from abilian.sbe.app import create_app
 from abilian.sbe.apps.forum.tasks import check_maildir
 from abilian.testing.conftest import TestConfig
 
-MAILDIR_JOB = Job(actor=check_maildir, key="SCHEDULE_CHECK_MAILDIR")
+#: As the forum registered it: a key spelled here could differ from its own.
+(MAILDIR_JOB,) = (job for job in _actor_registry if job.actor is check_maildir)
 
 
 class MaildirConfig(TestConfig):

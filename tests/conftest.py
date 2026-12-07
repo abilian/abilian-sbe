@@ -10,12 +10,14 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from babel.messages.frontend import CommandLineInterface
 from loguru import logger
 
+from abilian.core.dramatiq.singleton import dramatiq
+from abilian.core.models.subjects import ClearPasswordStrategy, User
 from abilian.setup.logging import InterceptHandler
 from abilian.testing.conftest import *  # noqa: F403
 from abilian.testing.conftest import TestConfig
@@ -23,6 +25,10 @@ from abilian.testing.util import NotATestDatabaseError, check_test_database
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+
+    from dramatiq.brokers.stub import StubBroker
+
+    from abilian.app import Application
 
 #: The browser tests run in their own containers, with Playwright and without
 #: SBE: see tests/d_browser/README.md.
@@ -52,6 +58,22 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 #: The root logger as the tests found it, before any app set it up.
 ROOT_LOGGING = (tuple(logging.getLogger().handlers), logging.getLogger().level)
+
+
+@pytest.fixture
+def broker(app: Application) -> StubBroker:
+    """The in-memory broker every actor sends to, emptied."""
+    broker = cast("StubBroker", dramatiq.broker)
+    broker.flush_all()
+    return broker
+
+
+@pytest.fixture(autouse=True)
+def clear_passwords(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Store the tests' passwords in clear: bcrypt is slow by design, about a
+    quarter of a second for each user made. Bcrypt's own tests build a
+    `BcryptPasswordStrategy`."""
+    monkeypatch.setattr(User, "__password_strategy__", ClearPasswordStrategy())
 
 
 @pytest.fixture(autouse=True)

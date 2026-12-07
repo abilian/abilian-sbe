@@ -11,6 +11,7 @@ from pytest import raises
 from abilian.services.blob_store import blob_store
 
 if TYPE_CHECKING:
+    from flask import Flask
     from sqlalchemy.orm import Session
 
 UUID_STR = "4f80f02f-52e3-4fe2-b9f2-2c3e99449ce9"
@@ -24,14 +25,12 @@ def test_rel_path(session: Session) -> None:
     assert p == expected
 
 
-def test_abs_path(session: Session) -> None:
+def test_abs_path(app: Flask, session: Session) -> None:
     p = blob_store.abs_path(UUID)
-    assert isinstance(p, Path)
 
-    # FIXME: fails on a Mac due to symlinks /var@ -> /private/var
-    # expected = Path(self.app.instance_path, 'data', 'files',
-    #                 '4f', '80', '4f80f02f-52e3-4fe2-b9f2-2c3e99449ce9')
-    # self.assertEquals(p, expected)
+    # Resolved: on a Mac, the instance's /var is a link to /private/var.
+    files = (app.data_dir / "files").resolve()
+    assert p == files / "4f" / "80" / "4f80f02f-52e3-4fe2-b9f2-2c3e99449ce9"
 
 
 def test_get_with_some_content(session: Session) -> None:

@@ -93,32 +93,6 @@ def test_group() -> None:
     assert len(user.groups) == 0
 
 
-def test_private_message() -> None:
-    pm = PrivateMessage(creator_id=0, recipient_id=0)
-    check_editable(pm)
-
-
-# TODO: implement status updates (aka messages)
-# def test_status_update(db):
-#     user = User(
-#         first_name="John",
-#         last_name="Test User",
-#         email="test@example.com",
-#         password="toto",
-#     )
-#     db.session.commit()
-#     assert len(user.messages) == 0
-#
-#     message = Message()
-#     message.author = user
-#     check_editable(message)
-#
-#     db.session.commit()
-#     assert len(user.messages) == 1
-#     assert user.messages[0] == message
-#     assert message.author_id == user.uid
-
-
 def test_tags() -> None:
     m = Message(content="abc #123 #cde #voilà_l_été #789")
     assert m.tags == ["123", "cde", "voilà_l_été", "789"]
