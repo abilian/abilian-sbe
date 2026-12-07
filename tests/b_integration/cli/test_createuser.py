@@ -59,6 +59,19 @@ def test_an_administrator_is_created_with_the_admin_role(
     assert security_service.has_role(created(db), ADMIN)
 
 
+def test_an_address_taken_otherwise_written_is_refused(
+    app: Application, db: SQLAlchemy
+) -> None:
+    runner = app.test_cli_runner()
+    runner.invoke(createuser, ["--password", "s3cr3t", EMAIL])
+
+    result = runner.invoke(createuser, ["--password", "s3cr3t", EMAIL.upper()])
+
+    assert result.exit_code == 1
+    assert "already exists" in result.output
+    assert User.query.count() == 1
+
+
 def test_a_role_that_cannot_be_given_is_refused(
     app: Application, db: SQLAlchemy
 ) -> None:

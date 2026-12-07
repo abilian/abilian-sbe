@@ -96,7 +96,8 @@ def createuser(
     first_name: str | None = None,
 ) -> None:
     """Create a user who can sign in with EMAIL."""
-    if User.query.filter(User.email == email).count() > 0:
+    # Case-insensitive: the unique index that says so exists on PostgreSQL only.
+    if User.query.filter(sa.func.lower(User.email) == email.lower()).count() > 0:
         msg = f"A user with email '{email}' already exists"
         raise click.ClickException(msg)
 
