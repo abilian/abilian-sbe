@@ -47,6 +47,28 @@ def has_libreoffice() -> bool:
 HAS_PDFTOTEXT = has_pdftotext()
 HAS_LIBREOFFICE = has_libreoffice()
 
+#: How long a conversion tool may run, in seconds: it holds a lock every
+#: process waits on.
+TOOL_TIMEOUT = 60
+
+
+def run_tool(cmd: list[str], timeout: int = TOOL_TIMEOUT, **kwargs: Any) -> None:
+    """Run a conversion tool; a ConversionError, with what it said, if it fails.
+
+    `run` kills the tool when the timeout expires.
+    """
+    try:
+        subprocess.run(cmd, timeout=timeout, check=True, capture_output=True, **kwargs)
+    except subprocess.TimeoutExpired as e:
+        msg = f"{cmd[0]} timed out ({timeout}s)"
+        raise ConversionError(msg) from e
+    except subprocess.CalledProcessError as e:
+        msg = f"{cmd[0]} failed ({e.returncode}): {e.stderr!r}"
+        raise ConversionError(msg) from e
+    except OSError as e:
+        msg = f"{cmd[0]} failed: {e}"
+        raise ConversionError(msg) from e
+
 
 class Handler(ABC):
     """Abstract base class for handlers."""
@@ -100,12 +122,7 @@ class PdfToTextHandler(Handler):
     def convert(self, blob: bytes, **kw: Any) -> str:
         with make_temp_file(blob) as in_fn, make_temp_file() as out_fn:
             pdftotext = poppler_bin_util("pdftotext") or "pdftotext"
-            try:
-                subprocess.check_call([pdftotext, in_fn, out_fn])
-            except Exception as e:
-                msg = "pdftotext failed"
-                raise ConversionError(msg) from e
-
+            run_tool([pdftotext, in_fn, out_fn])
             # pdftotext writes UTF-8 by default.
             return Path(out_fn).read_bytes().decode("utf-8", errors="replace")
 
@@ -117,13 +134,8 @@ class ImageMagickHandler(Handler):
     @acquire_lock("ImageMagickHandler")
     def convert(self, blob: bytes, **kw) -> bytes:
         with make_temp_file(blob) as in_fn, make_temp_file() as out_fn:
-            try:
-                subprocess.check_call(["convert", in_fn, f"pdf:{out_fn}"])
-                converted = open(out_fn, "rb").read()
-                return converted
-            except Exception as e:
-                msg = "convert failed"
-                raise ConversionError(msg) from e
+            run_tool(["convert", in_fn, f"pdf:{out_fn}"])
+            return Path(out_fn).read_bytes()
 
 
 class PdfToPpmHandler(Handler):
@@ -137,18 +149,9 @@ class PdfToPpmHandler(Handler):
         with make_temp_file(blob) as in_fn, make_temp_file() as out_fn:
             pdftoppm = poppler_bin_util("pdftoppm") or "pdftoppm"
             try:
-                subprocess.check_call([pdftoppm, "-jpeg", in_fn, out_fn])
+                run_tool([pdftoppm, "-jpeg", in_fn, out_fn])
                 file_list = sorted(glob.glob(f"{out_fn}-*.jpg"))
-
-                converted_images = []
-                for fn in file_list:
-                    converted = resize(open(fn, "rb").read(), size, size)
-                    converted_images.append(converted)
-            except Exception as e:
-                msg = "pdftoppm failed"
-                raise ConversionError(msg) from e
-            else:
-                return converted_images
+                return [resize(Path(fn).read_bytes(), size, size) for fn in file_list]
             finally:
                 for fn in file_list:
                     with contextlib.suppress(OSError):
@@ -174,7 +177,7 @@ class LibreOfficePdfHandler(Handler):
         "text/rtf",
     ]
     produces_mime_types = ["application/pdf"]
-    run_timeout = 60
+    run_timeout = TOOL_TIMEOUT
     soffice: str | None = "soffice"
 
     def init_app(self, app: Flask) -> None:
@@ -226,25 +229,11 @@ class LibreOfficePdfHandler(Handler):
                 in_fn,
             ]
             try:
-                # run() kills soffice when the timeout expires.
-                subprocess.run(
-                    cmd,
-                    cwd=self.tmp_dir,
-                    timeout=self.run_timeout,
-                    check=True,
-                    capture_output=True,
-                )
-                # soffice may exit 0 without writing anything: reading the
-                # missing file then fails like any other conversion failure.
+                run_tool(cmd, timeout=self.run_timeout, cwd=self.tmp_dir)
+                # soffice may exit 0 without writing anything.
+                if not out_path.exists():
+                    msg = "soffice wrote no PDF"
+                    raise ConversionError(msg)
                 return out_path.read_bytes()
-            except subprocess.TimeoutExpired as e:
-                msg = f"Conversion timeout ({self.run_timeout}s)"
-                raise ConversionError(msg) from e
-            except subprocess.CalledProcessError as e:
-                msg = f"soffice failed ({e.returncode}): {e.stderr!r}"
-                raise ConversionError(msg) from e
-            except OSError as e:
-                msg = f"soffice failed: {e}"
-                raise ConversionError(msg) from e
             finally:
                 out_path.unlink(missing_ok=True)
