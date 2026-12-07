@@ -227,6 +227,37 @@ def test_nothing_is_moved_to_another_communitys_folder(
     assert doc.parent == community1.folder
 
 
+@pytest.mark.parametrize("action", ["delete", "change-owner"])
+def test_a_selected_subfolder_gives_its_own_rights_not_its_parents(
+    community1: Community, client: FlaskClient, db: SQLAlchemy, action: str
+) -> None:
+    """Someone who manages the community's folder, but only reads a subfolder
+    that does not inherit, cannot delete it, nor give it away, from the parent."""
+    member = _member(db, community1)
+    security_service.grant_role(member, "manager", community1.folder)
+    sub = community1.folder.create_subfolder("Board")
+    sub.inherit_security = False
+    security_service.grant_role(member, "reader", sub)
+    db.session.commit()
+    sub_id = sub.id
+
+    with client_login(client, member):
+        response = client.post(
+            _folder_url(community1.folder),
+            data={
+                "action": action,
+                "object-selected": f"cmis:folder:{sub_id}",
+                "new_owner": member.id,
+            },
+        )
+
+    assert response.status_code == 403
+    db.session.expire_all()
+    remaining = db.session.get(type(sub), sub_id)
+    assert remaining is not None
+    assert remaining.owner != member
+
+
 def test_a_selection_outside_the_folder_is_a_bad_request(
     community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
 ) -> None:

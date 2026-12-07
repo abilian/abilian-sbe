@@ -750,7 +750,7 @@ def upload_new(user: User, folder: Folder) -> Response:
 
 
 def download_multiple(user: User, folder: Folder) -> Response:
-    folders, docs = get_selected_objects(user, folder)
+    folders, docs = get_selected_objects(user, folder, check_read_access)
     if not folders:
         folders = [folder]
 
@@ -804,7 +804,7 @@ def download_multiple(user: User, folder: Folder) -> Response:
 def delete_multiple(user: User, folder):
     check_write_access(user, folder)
 
-    folders, docs = get_selected_objects(user, folder)
+    folders, docs = get_selected_objects(user, folder, check_write_access)
 
     for obj in docs + folders:
         app = unwrap(current_app)
@@ -841,7 +841,7 @@ def delete_multiple(user: User, folder):
 
 
 def move_multiple(user: User, folder: Folder) -> Response:
-    folders, docs = get_selected_objects(user, folder)
+    folders, docs = get_selected_objects(user, folder, check_write_access)
     objects = folders + docs
 
     count_f = len(folders)
@@ -884,10 +884,6 @@ def move_multiple(user: User, folder: Folder) -> Response:
             "error",
         )
         return redirect(current_folder_url)
-
-    for item in objects:
-        # FIXME: maybe too brutal
-        check_write_access(user, item)
 
     # verify we are not trying to move a folder inside itself or one of its
     # descendants
@@ -959,7 +955,7 @@ def create_subfolder(user: User, folder: Folder) -> Response:
 
 def change_owner(user: User, folder):
     check_manage_access(user, folder)
-    items = itertools.chain(*get_selected_objects(user, folder))
+    items = itertools.chain(*get_selected_objects(user, folder, check_manage_access))
 
     user_id = request.form.get("new_owner", type=int)
     if user_id is None:

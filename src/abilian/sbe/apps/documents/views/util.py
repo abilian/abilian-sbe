@@ -16,6 +16,8 @@ from abilian.services.security import MANAGE, WRITE, is_site_admin
 from abilian.web import url_for
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from werkzeug.datastructures import FileStorage
 
     from abilian.core.models.subjects import User
@@ -149,10 +151,14 @@ def edit_object(obj):
 
 
 def get_selected_objects(
-    user: User, folder: Folder
+    user: User, folder: Folder, check: Callable[[User, CmisObject], None]
 ) -> tuple[list[Folder], list[Document]]:
     """Returns a tuple, (folders, docs), of folders and docs in the specified
-    folder that have been selected from the UI."""
+    folder that have been selected from the UI.
+
+    `check` is called on each of them: what the action needs on the items
+    themselves, since a subfolder can give less than its parent.
+    """
     selected_ids = request.form.getlist("object-selected")
 
     doc_ids = [
@@ -169,6 +175,7 @@ def get_selected_objects(
         if obj.parent != folder:
             msg = f"Not in folder {folder.id}: {obj.id}"
             raise BadRequest(msg)
+        check(user, obj)
 
     return folders, docs
 
