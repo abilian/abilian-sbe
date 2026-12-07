@@ -7,6 +7,7 @@ from __future__ import annotations
 import io
 import os
 import pathlib
+from functools import cache
 
 from loguru import logger
 
@@ -24,42 +25,35 @@ except ImportError:
 #: How long ClamAV has to say it answers, in seconds.
 PING_TIMEOUT = 2
 
-CLAMD_CONF = {"StreamMaxLength": "25M", "MaxFileSize": "25M"}
-CLAMD_STREAMMAXLENGTH = 26214400
-CLAMD_MAXFILESIZE = 26214400
+CLAMD_CONF_PATH = pathlib.Path("/etc", "clamav", "clamd.conf")
+#: ClamAV's own default for `StreamMaxLength`.
+DEFAULT_STREAM_MAX_LENGTH = 25 * 1024 * 1024
+SIZE_UNITS = {"k": 1024, "m": 1024**2, "g": 1024**3}
 
-if clamd:
-    conf_path = pathlib.Path("/etc", "clamav", "clamd.conf")
-    if conf_path.exists():
-        conf_lines = [line.strip() for line in conf_path.open("rt").readlines()]
-        CLAMD_CONF = dict(
-            line.split(" ", 1) for line in conf_lines if not line.startswith("#")
-        )
 
-        def _size_to_int(size_str):
-            multiplier = 0
-            if not size_str:
-                return 0
+def stream_max_length(conf: str) -> int:
+    """The largest stream `clamd.conf` lets ClamAV scan, in bytes."""
+    for line in conf.splitlines():
+        key, _sep, value = line.strip().partition(" ")
+        if key == "StreamMaxLength":
+            return parse_size(value.strip())
+    return DEFAULT_STREAM_MAX_LENGTH
 
-            unit = size_str[-1].lower()
-            if unit in ("k", "m"):
-                size_str = size_str[:-1]
-                multiplier = 1024
-                if unit == "m":
-                    multiplier *= 1024
 
-            if not size_str:
-                return 0
+def parse_size(value: str) -> int:
+    """A size as ClamAV writes it: "26214400", "25M", "1G"..."""
+    multiplier = SIZE_UNITS.get(value[-1:].lower(), 1)
+    digits = value[:-1] if multiplier > 1 else value
+    return int(digits) * multiplier
 
-            size = int(size_str)
-            if multiplier:
-                size *= multiplier
 
-            return size
-
-        CLAMD_STREAMMAXLENGTH = _size_to_int(CLAMD_CONF["StreamMaxLength"])
-        CLAMD_MAXFILESIZE = _size_to_int(CLAMD_CONF["MaxFileSize"])
-        del conf_path, conf_lines, _size_to_int
+@cache
+def _stream_max_length() -> int:
+    """Read when a file is first scanned: ClamAV is optional, and its
+    configuration must not stop the app from starting."""
+    if not CLAMD_CONF_PATH.exists():
+        return DEFAULT_STREAM_MAX_LENGTH
+    return stream_max_length(CLAMD_CONF_PATH.read_text())
 
 
 class AntiVirusService(Service):
@@ -121,15 +115,13 @@ class AntiVirusService(Service):
             size = content.tell()
             content.seek(pos)
 
-            if size > CLAMD_STREAMMAXLENGTH:
+            limit = _stream_max_length()
+            if size > limit:
                 logger.error(
                     "Content size exceed antivirus size limit, "
-                    "size={size}, limit={limit} "
-                    "({max_length})",
+                    "size={size}, limit={limit}",
                     size=size,
-                    limit=CLAMD_STREAMMAXLENGTH,
-                    max_length=CLAMD_CONF["StreamMaxLength"].encode("utf8"),
-                    extra={"stack": True},
+                    limit=limit,
                 )
                 return None
 
@@ -146,8 +138,8 @@ class AntiVirusService(Service):
             return None
 
         if "stream" not in res:
-            # may happen if file doesn't exists
-            return False
+            # Not scanned: an answer without a verdict is no virus found.
+            return None
 
         res = res["stream"]
         return res[0] == "OK"
