@@ -34,7 +34,9 @@ class ViewTracker(Service):
                     db.session.add(view)
             except IntegrityError:
                 # Another request added it since: one view per (entity, user).
-                view = views.one()
+                # A locking read sees it on MariaDB too, whose plain reads keep
+                # to the transaction's first snapshot.
+                view = views.with_for_update().one()
         db.session.add(Hit(view=view))
         db.session.flush()
 
