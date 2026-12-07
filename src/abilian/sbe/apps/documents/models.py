@@ -426,6 +426,8 @@ class BaseContent(CmisObject):
 
     __tablename__ = "base_content"
     _content_id: Mapped[int | None] = mapped_column(Integer, db.ForeignKey(Blob.id))
+    # Without delete-orphan: a new version leaves the old content, which the
+    # document's history names.
     content_blob = relationship(Blob, cascade="all, delete", foreign_keys=[_content_id])
 
     #: md5 digest (BTW: not sure they should be part of the public API).
@@ -550,12 +552,16 @@ class Document(BaseContent, PathAndSecurityIndexable):
     _text_id: Mapped[int | None] = mapped_column(
         Integer, db.ForeignKey(Blob.id), info=NOT_AUDITABLE
     )
-    text_blob = relationship(Blob, cascade="all, delete", foreign_keys=[_text_id])
+    text_blob = relationship(
+        Blob, cascade="all, delete-orphan", single_parent=True, foreign_keys=[_text_id]
+    )
 
     _pdf_id: Mapped[int | None] = mapped_column(
         Integer, db.ForeignKey(Blob.id), info=NOT_AUDITABLE
     )
-    pdf_blob = relationship(Blob, cascade="all, delete", foreign_keys=[_pdf_id])
+    pdf_blob = relationship(
+        Blob, cascade="all, delete-orphan", single_parent=True, foreign_keys=[_pdf_id]
+    )
 
     _preview_id: Mapped[int | None] = mapped_column(
         Integer, db.ForeignKey(Blob.id), info=NOT_AUDITABLE

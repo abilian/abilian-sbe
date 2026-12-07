@@ -8,6 +8,7 @@ import pytest
 from dramatiq import Message
 from sqlalchemy import update
 
+from abilian.core.models.blob import Blob
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.documents.models import Document, Folder
 from abilian.sbe.apps.documents.tasks import (
@@ -128,6 +129,25 @@ def test_a_conversion_of_a_replaced_version_is_dropped(
     doc = session.get(Document, doc_id)
     assert doc.text != "the older version's text"
     assert doc.pdf is None
+
+
+def test_a_new_version_keeps_the_old_content_and_drops_its_conversions(
+    app: Application, session: Session
+) -> None:
+    """An old version stays, for its history; its text and PDF come from it."""
+    doc = session.get(Document, _pdf_document(session))
+    doc.text = "the first version's text"
+    doc.pdf = b"the first version's PDF"
+    session.commit()
+    old_blobs = (doc._content_id, doc._text_id, doc._pdf_id)
+
+    doc.set_content(b"the second version", "text/plain")
+    session.commit()
+
+    old_content, old_text, old_pdf = (session.get(Blob, i) for i in old_blobs)
+    assert old_content is not None
+    assert old_text is None
+    assert old_pdf is None
 
 
 def test_antivirus_properties(
