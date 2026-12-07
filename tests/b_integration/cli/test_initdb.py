@@ -56,6 +56,19 @@ def test_preparedb_migrates_an_existing_database(
     assert current_revision(db) == head_revision()
 
 
+def test_preparedb_refuses_tables_without_a_revision(
+    app: Application, db: SQLAlchemy
+) -> None:
+    db.create_all()
+    with db.engine.begin() as connection:
+        connection.execute(sa.text("DROP TABLE IF EXISTS alembic_version"))
+
+    result = app.test_cli_runner().invoke(preparedb)
+
+    assert result.exit_code == 1
+    assert "flask db stamp" in result.output
+
+
 def current_revision(db: SQLAlchemy) -> str | None:
     with db.engine.connect() as connection:
         return MigrationContext.configure(connection).get_current_revision()

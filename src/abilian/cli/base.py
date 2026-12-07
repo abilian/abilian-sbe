@@ -35,10 +35,20 @@ def preparedb() -> None:
 
     What a deployment runs before each start, the first included.
     """
-    if sa.inspect(db.engine).get_table_names():
-        upgrade()
-    else:
+    tables = sa.inspect(db.engine).get_table_names()
+    if not tables:
         initdb.callback()
+        return
+    # Tables but no revision: made by `initdb` before it stamped. Replaying
+    # every migration on them would fail on the first table there is.
+    if "alembic_version" not in tables:
+        msg = (
+            "The database has tables but no migration revision. Find the "
+            "revision its schema is at, mark it with `flask db stamp <revision>`, "
+            "then run this again."
+        )
+        raise click.ClickException(msg)
+    upgrade()
 
 
 @command()
