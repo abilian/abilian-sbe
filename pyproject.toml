@@ -125,7 +125,6 @@ dev = [
     # development runs against PostgreSQL, so the dev group asks for it.
     "abilian-sbe[postgres]",
     "abilian-devtools",
-    # "flask-debugtoolbar",
     # "sqlparse>=0.4.4,<0.5.0",
     # Dev server
     "honcho",
@@ -206,9 +205,6 @@ DEP001 = [
     # Optional: antivirus scanning no-ops when clamd is absent, and the package
     # is useless without a clamav daemon listening on the host's unix socket.
     'clamd',
-    # Optional too: the toolbar panels are orphaned and setup/debug.py guards
-    # its import, so it is not declared as a dependency at all.
-    'flask_debugtoolbar',
 ]
 
 # X imported but declared as a dev dependency

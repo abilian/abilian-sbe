@@ -65,9 +65,6 @@ class DefaultConfig:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_recycle": 1800, "pool_pre_ping": True}
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Debug settings (override default)
-    DEBUG_TB_INTERCEPT_REDIRECTS = False
-
     # Abilian-specific
     PRIVATE_SITE = False
     PLUGINS = ()

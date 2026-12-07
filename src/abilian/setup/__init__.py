@@ -125,7 +125,6 @@ def load_stored_settings(app: Flask) -> None:
 
 
 def connect_signals() -> None:
-    appcontext_pushed.connect(install_id_generator)
     request_started.connect(setup_nav_and_breadcrumbs)
 
 
@@ -144,11 +143,6 @@ def content_security_policy(config: Mapping[str, Any]) -> dict[str, str]:
     return policy
 
 
-# TODO: remove
-def install_id_generator(sender: Flask, **kwargs: Any) -> None:
-    g.id_generator = count(start=1)
-
-
 def init_access_controllers(app: Application) -> None:
     app.add_access_controller(
         "static", allow_access_for_roles(ANONYMOUS), endpoint=True
@@ -156,16 +150,4 @@ def init_access_controllers(app: Application) -> None:
     # For the platform that checks the app is up, which does not sign in.
     app.add_access_controller(
         "health.health", allow_access_for_roles(ANONYMOUS), endpoint=True
-    )
-    # debugtoolbar: this is needed to have it when not authenticated
-    # on a private site. We cannot do this in init_debug_toolbar,
-    # since auth service is not yet installed.
-    app.add_access_controller(
-        "debugtoolbar",
-        allow_access_for_roles(ANONYMOUS),
-    )
-    app.add_access_controller(
-        "_debug_toolbar.static",
-        allow_access_for_roles(ANONYMOUS),
-        endpoint=True,
     )
