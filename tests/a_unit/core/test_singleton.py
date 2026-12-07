@@ -34,3 +34,11 @@ def test_namespaces() -> None:
     assert ns1_val is not ns2_val
     # equality works because of string compat
     assert ns1_val == ns2_val
+
+
+def test_a_name_written_otherwise_is_the_same_instance() -> None:
+    val = NS1("written")
+
+    assert NS1("Written") is val
+    assert NS1(" written ") is val
+    assert NS1("written") is val

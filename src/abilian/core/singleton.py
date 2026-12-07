@@ -13,8 +13,6 @@ if TYPE_CHECKING:
 class ValueSingletonMeta(type):
     __instances__: dict[str, Any]
 
-    attr: str
-
     def __new__(
         mcs: type[ValueSingletonMeta],
         name: str,
@@ -30,11 +28,15 @@ class ValueSingletonMeta(type):
         if isinstance(value, cls):
             return value
 
-        if value not in cls.__instances__:
-            value_instance = super().__call__(value, *args, **kwargs)
-            cls.__instances__[getattr(value_instance, cls.attr)] = value_instance
+        # Looked up by the name the instance will have: "Admin" is "admin".
+        key = normalize_name(value)
+        if key not in cls.__instances__:
+            cls.__instances__[key] = super().__call__(value, *args, **kwargs)
+        return cls.__instances__[key]
 
-        return cls.__instances__[value.lower()]
+
+def normalize_name(value: Any) -> str:
+    return str(value).strip().lower()
 
 
 class UniqueName(metaclass=ValueSingletonMeta):
@@ -44,10 +46,9 @@ class UniqueName(metaclass=ValueSingletonMeta):
     """
 
     __slots__ = ("__name", "_hash")
-    attr = "name"
 
     def __init__(self, name: str) -> None:
-        self.__name = str(name).strip().lower()
+        self.__name = normalize_name(name)
         self._hash = hash(self.__name)
 
     @property
