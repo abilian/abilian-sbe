@@ -222,6 +222,14 @@ class SessionBlobStoreState(ServiceState):
 
         transaction.begin()
 
+    def before_commit(self, session: Session) -> None:
+        if not self.running:
+            return
+
+        transaction = self.get_transaction(session)
+        if transaction is not None:
+            transaction.write_new_files()
+
     def commit(self, session: Session) -> None:
         if not self.running:
             return
@@ -282,6 +290,7 @@ class SessionBlobStoreService(Service):
         listen(Session, "after_transaction_create", self.create_transaction)
         listen(Session, "after_transaction_end", self.end_transaction)
         listen(Session, "after_begin", self.begin)
+        listen(Session, "before_commit", self.before_commit)
         listen(Session, "after_commit", self.commit)
         listen(Session, "after_flush", self.flush)
         listen(Session, "after_rollback", self.rollback)
@@ -325,7 +334,8 @@ class SessionBlobStoreService(Service):
         session = self._session_for(session)
         transaction = self.app_state.get_transaction(session)
         if transaction is None:
-            return default
+            # Outside a transaction nothing is pending: the store has it.
+            return blob_store.get(uuid, default)
         try:
             val = transaction.get(uuid)
         except KeyError:
@@ -345,9 +355,13 @@ class SessionBlobStoreService(Service):
     ) -> None:
         _assert_uuid(uuid)
         session = self._session_for(session)
+        if not session.in_transaction():
+            # The file is written when the session commits: it needs the
+            # transaction its rows will be in.
+            session.begin()
         transaction = self.app_state.get_transaction(session)
         if transaction is None:
-            msg = "transaction is None in blob store service"
+            msg = "The session blob store is not running"
             raise RuntimeError(msg)
         transaction.set(uuid, content, encoding)
 
@@ -380,6 +394,10 @@ class SessionBlobStoreService(Service):
         _connection: Connection,
     ) -> None:
         self.app_state.begin(session)
+
+    @Service.if_running
+    def before_commit(self, session: Session) -> None:
+        self.app_state.before_commit(session)
 
     @Service.if_running
     def commit(self, session: Session) -> None:
@@ -422,6 +440,8 @@ class BlobStoreTransaction:
         self._parent = parent
         self._deleted: set[UUID] = set()
         self._set: set[UUID] = set()
+        #: New files already in the store, before the commit.
+        self._written: set[UUID] = set()
         self._cleared: bool = False
 
     @property
@@ -443,13 +463,33 @@ class BlobStoreTransaction:
         del self.tmp_folder
         del self._deleted
         del self._set
+        del self._written
         self._cleared = True
 
     def begin(self) -> None:
         self.tmp_folder.mkdir(0o700, exist_ok=True)
 
     def rollback(self) -> None:
+        if self._cleared:
+            return
+        for uuid in self._written:
+            with contextlib.suppress(KeyError):
+                blob_store.delete(uuid)
         self._clear()
+
+    def write_new_files(self) -> None:
+        """Put the new files in the store before their rows are committed.
+
+        A process stopped between the two then leaves a file no row names,
+        not a row without its file. Only new ones: a file replaced must keep
+        its content until the commit succeeds, so it is replaced after.
+        """
+        if self._cleared or self._parent:
+            return
+        for uuid in self._set - self._written:
+            if blob_store.get(uuid) is None:
+                blob_store.set(uuid, self.uuid_path(uuid).read_bytes())
+                self._written.add(uuid)
 
     def commit(self) -> None:
         """Merge modified objects into parent transaction.
@@ -477,7 +517,7 @@ class BlobStoreTransaction:
             with contextlib.suppress(KeyError):
                 blob_store.delete(uuid)
 
-        for uuid in self._set:
+        for uuid in self._set - self._written:
             blob_store.set(uuid, self.uuid_path(uuid).read_bytes())
 
     def uuid_path(self, uuid: UUID) -> Path:
