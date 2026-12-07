@@ -48,11 +48,21 @@ def send_daily_social_digest_task() -> None:
         if not config.get("PRODUCTION") or config.get("DEMO"):
             return
 
-        send_daily_social_digest()
+        send_daily_social_digest(local_day(datetime.now(UTC)))
 
 
-def send_daily_social_digest() -> None:
-    """Mail each subscribed user their digest, at most once a day.
+def local_day(moment: datetime) -> date:
+    """The day of `moment` on the scheduler's clock, the host's local time.
+
+    In UTC, a run just before midnight UTC and the next day's run just after a
+    change of summer time would fall on the same day, and the second would mail
+    nobody.
+    """
+    return moment.astimezone().date()
+
+
+def send_daily_social_digest(today: date) -> None:
+    """Mail each subscribed user their digest of `today`, at most once a day.
 
     The task can run more than once a day: Dramatiq delivers again the message
     of a worker that died, and retries a task that failed. So each user is
@@ -61,10 +71,6 @@ def send_daily_social_digest() -> None:
     others are mailed, for a retry to mail them. A crash between the claim and
     the mail loses that user's digest for the day.
     """
-    # The day on the scheduler's clock, the host's local time: in UTC, a run
-    # just before midnight UTC and the next day's run just after a change of
-    # summer time would fall on the same day, and the second would mail nobody.
-    today = datetime.now(UTC).astimezone().date()
     preferences = get_service("preferences")
     failed = []
     for user in User.query.filter(User.can_login == True).all():

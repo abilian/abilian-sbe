@@ -8,6 +8,8 @@ a task that failed: both run the digest a second time on the same day.
 
 from __future__ import annotations
 
+import time
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -52,9 +54,12 @@ def subscribers(db: SQLAlchemy, community1: Community) -> list[User]:
     return users
 
 
-def run_digest(app: Application) -> list[str | tuple[str, str]]:
+DAY = date(2026, 12, 7)
+
+
+def run_digest(app: Application, day: date = DAY) -> list[str | tuple[str, str]]:
     with app.test_request_context(), mail.record_messages() as outbox:
-        social.send_daily_social_digest()
+        social.send_daily_social_digest(day)
     return sorted(message.recipients[0] for message in outbox)
 
 
@@ -64,6 +69,27 @@ def test_a_second_run_on_the_same_day_mails_nobody(
     assert run_digest(app) == [user.email for user in subscribers]
 
     assert run_digest(app) == []
+
+
+def test_the_next_day_mails_everyone_again(
+    app: Application, subscribers: list[User]
+) -> None:
+    run_digest(app)
+
+    assert run_digest(app, DAY + timedelta(days=1)) == [u.email for u in subscribers]
+
+
+def test_the_day_is_the_hosts_not_utcs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A run at 23:30 UTC is on the next day in Paris, where the host is."""
+    monkeypatch.setenv("TZ", "Europe/Paris")
+    time.tzset()
+    try:
+        day = social.local_day(datetime(2026, 12, 7, 23, 30, tzinfo=UTC))
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+    assert day == date(2026, 12, 8)
 
 
 def test_a_failed_query_neither_stops_the_run_nor_resends_on_retry(
@@ -92,7 +118,7 @@ def test_a_failed_query_neither_stops_the_run_nor_resends_on_retry(
         mail.record_messages() as outbox,
         pytest.raises(social.DigestNotSentError),
     ):
-        social.send_daily_social_digest()
+        social.send_daily_social_digest(DAY)
     monkeypatch.undo()
 
     assert sorted(m.recipients[0] for m in outbox) == [
