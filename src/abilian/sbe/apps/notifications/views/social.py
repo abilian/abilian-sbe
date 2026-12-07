@@ -10,15 +10,8 @@ from flask import request
 from werkzeug.exceptions import MethodNotAllowed
 
 from abilian.core.extensions import csrf, db
-from abilian.core.extensions.login import authenticated
-from abilian.core.models.subjects import User
 from abilian.i18n import render_template_i18n
-from abilian.sbe.apps.communities.decorators import is_site_admin
 from abilian.sbe.apps.notifications import TOKEN_SERIALIZER_NAME
-from abilian.sbe.apps.notifications.tasks.social import (
-    make_message,
-    send_daily_social_digest_to,
-)
 from abilian.services import get_service
 from abilian.services.auth.views import get_token_status
 
@@ -30,26 +23,6 @@ if TYPE_CHECKING:
 __all__ = ()
 
 route = notifications.route
-
-
-@route("/debug/social/")
-@is_site_admin
-@authenticated
-def debug_social(user: User):
-    """Send a digest to `user`, or to the user with the given email.
-
-    Also displays the email in the browser as a result.
-    """
-    email = request.args.get("email")
-    recipient = User.query.filter(User.email == email).one() if email else user
-
-    msg = make_message(recipient)
-
-    status = send_daily_social_digest_to(recipient)
-
-    if status:
-        return msg.html
-    return "No message sent."
 
 
 @route("/unsubscribe_sbe/<token>/", methods=["GET", "POST"])
