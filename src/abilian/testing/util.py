@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DatabaseError
 
+from abilian.core.extensions import db
 from abilian.services import get_service
 from abilian.web import url_for
 
@@ -44,6 +45,12 @@ def path_from_url(url) -> str:
 
 
 def client_login(client: FlaskClient, user: User) -> AbstractContextManager:
+    """Log `user` in, and out at the end of the block.
+
+    The test and the requests share one session. What a request changed and
+    did not commit is rolled back before logging out, whose own commit would
+    otherwise save it: a test then sees only what the app really committed.
+    """
     data = {"email": user.email, "password": user._password}
     response = client.post(url_for("login.login_post"), data=data)
     assert response.status_code == 302
@@ -55,6 +62,7 @@ def client_login(client: FlaskClient, user: User) -> AbstractContextManager:
             return None
 
         def __exit__(self, type, value, traceback):
+            db.session.rollback()
             response = client.post(url_for("login.logout"))
             assert response.status_code == 302
             # assert current_user.is_anonymous
