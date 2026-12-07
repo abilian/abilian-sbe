@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, cast
 
 from flask import current_app, g, redirect, request, url_for
-from flask_login import login_user, user_logged_in, user_logged_out
+from flask_login import user_logged_in, user_logged_out
 from werkzeug.exceptions import Forbidden
 
 from abilian.core.extensions import db, login_manager
@@ -205,18 +205,8 @@ class AuthService(Service):
         login page."""
         from abilian.services import security_service
 
-        if current_app.testing and current_app.config.get("NO_LOGIN"):
-            # Special case for tests
-            user = User.query.get(0)
-            login_user(user, force=True)
-            return None
-
         state = self.app_state
         user = unwrap(current_user)
-
-        # Another special case for tests
-        if current_app.testing and getattr(user, "is_admin", False):
-            return None
 
         user_roles = frozenset(security_service.get_roles(user))
         endpoint = request.endpoint
