@@ -184,7 +184,9 @@ def test_a_reply_to_a_closed_thread_is_refused(
     )
 
     with client_login(client, author):
-        response = client.post(url, data={"message": "<p>late</p>", "__action": "create"})
+        response = client.post(
+            url, data={"message": "<p>late</p>", "__action": "create"}
+        )
 
     assert response.status_code == 403
     db.session.expire_all()
