@@ -92,6 +92,22 @@ def test_auto_slug_1(session: Session) -> None:
     session.flush()
     assert contact3.slug == "pacome-hegesippe-adelard-ladislas-1"
 
+    contact4 = DummyContact(name="Pacôme Hégésippe Adélard Ladislas")
+    session.add(contact4)
+    session.flush()
+    assert contact4.slug == "pacome-hegesippe-adelard-ladislas-2"
+
+
+def test_a_longer_slug_does_not_number_a_shorter_one(session: Session) -> None:
+    session.add(DummyContact(name="Pacôme Hégésippe"))
+    session.flush()
+
+    contact = DummyContact(name="Pacôme")
+    session.add(contact)
+    session.flush()
+
+    assert contact.slug == "pacome"
+
 
 def test_auto_slug_2(session: Session) -> None:
     # test when name is None

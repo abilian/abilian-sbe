@@ -408,10 +408,11 @@ class Entity(Indexable, BaseMixin, Model, metaclass=EntityMeta):
         )
         if self.id is not None:
             query = query.filter(Entity.id != self.id)
-        slug_re = re.compile(f"{re.escape(slug)}-?(-\\d+)?")
+        # The slug itself, or the slug and a number: "foo", "foo-2", not "foobar".
+        slug_re = re.compile(f"{re.escape(slug)}(?:-(\\d+))?")
         same_slug_ids = [
             int(m.group(1) or 0)  # 0: for the unnumbered slug
-            for m in (slug_re.match(s.slug) for s in query.all() if s.slug)
+            for m in (slug_re.fullmatch(s.slug) for s in query.all() if s.slug)
             if m
         ]
 
