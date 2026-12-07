@@ -505,28 +505,57 @@ def process_email(message: str | email.message.Message) -> bool:
                 thread_id=thread_id,
             )
             return False
-        post = thread.create_post(body_html=newpost, creator=user, owner=user)
-        obj_meta = post.meta.setdefault("abilian.sbe.forum", {})
-        obj_meta["origin"] = "email"
-        obj_meta["send_by_email"] = True
-        activity.send(app, actor=user, verb="post", object=post, target=community)
-
-        for desc in attachments:
-            filename = desc["filename"]
-            content_type = desc["content_type"]
-            data = desc["data"]
-            if isinstance(data, str):
-                data = data.encode("utf8")
-            attachment = PostAttachment(name=filename)
-            attachment.post = post
-            attachment.set_content(data, content_type=content_type)
-            db.session.add(attachment)
-
-        db.session.commit()
+        # A message queued again (a retry, a redelivery) is posted once; its
+        # mailing is sent again, which skips whoever got it already.
+        post = _posted_from(thread, message["Message-ID"])
+        if post is None:
+            post = _post_reply(
+                thread, user, newpost, attachments, message["Message-ID"]
+            )
+            activity.send(app, actor=user, verb="post", object=post, target=community)
+            db.session.commit()
 
     # Notify all parties involved
     send_post_by_email.send(post.id)
     return True
+
+
+def _posted_from(thread: Thread, message_id: str | None) -> Post | None:
+    """The post a mailed message made in the thread already, if any."""
+    if not message_id:
+        return None
+    return next(
+        (
+            p
+            for p in thread.posts
+            if p.meta.get("abilian.sbe.forum", {}).get("message_id") == message_id
+        ),
+        None,
+    )
+
+
+def _post_reply(
+    thread: Thread,
+    user: User,
+    body_html: str,
+    attachments: list[dict],
+    message_id: str | None,
+) -> Post:
+    post = thread.create_post(body_html=body_html, creator=user, owner=user)
+    obj_meta = post.meta.setdefault("abilian.sbe.forum", {})
+    obj_meta["origin"] = "email"
+    obj_meta["send_by_email"] = True
+    obj_meta["message_id"] = message_id
+
+    for desc in attachments:
+        data = desc["data"]
+        if isinstance(data, str):
+            data = data.encode("utf8")
+        attachment = PostAttachment(name=desc["filename"])
+        attachment.post = post
+        attachment.set_content(data, content_type=desc["content_type"])
+        db.session.add(attachment)
+    return post
 
 
 @crontab("SCHEDULE_CHECK_MAILDIR")

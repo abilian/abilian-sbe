@@ -248,6 +248,26 @@ def test_a_reply_queued_as_text_is_posted_by_its_author(
     assert reply.creator_id == user_id
 
 
+def test_a_reply_delivered_twice_is_posted_once_and_mailed_again(
+    app: Flask, db: SQLAlchemy, community1: Community, broker: StubBroker
+) -> None:
+    """A retry, or a redelivery, after the post was committed."""
+    user = community1.test_user
+    community1.set_membership(user, MEMBER)
+    thread = started_thread(db, community1, user, "Budget 2027")
+    thread_id = thread.id
+    reply = reply_to(app, thread, user)
+
+    process_email(reply)
+    process_email(reply)
+
+    db.session.expire_all()
+    posts = db.session.get(tasks.Thread, thread_id).posts
+    mailings = queued(broker, "default")
+    assert len(posts) == 2
+    assert [m.args for m in mailings] == [(posts[-1].id,), (posts[-1].id,)]
+
+
 def test_inject_email_queues_the_message_as_text(
     app: Flask, db: SQLAlchemy, broker: StubBroker
 ) -> None:
