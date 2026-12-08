@@ -10,7 +10,6 @@ from __future__ import annotations
 import itertools
 import mimetypes
 import threading
-import uuid
 from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 import sqlalchemy as sa
@@ -587,11 +586,9 @@ class Document(BaseContent, PathAndSecurityIndexable):
         if not self.antivirus_required:
             return
 
-        # task_id = self.content_blob.meta.get("antivirus_task_id")
-        task_id = self.id
-        if task_id is not None:
+        if self.id is not None:
             # if it fails, the task will we tried again 20 times
-            tasks.process_document.send(task_id)
+            tasks.process_document.send(self.id)
 
     @property
     def antivirus_scanned(self) -> bool:
@@ -629,7 +626,6 @@ class Document(BaseContent, PathAndSecurityIndexable):
     @BaseContent.content.setter
     def content(self, value: bytes) -> None:
         BaseContent.content.fset(self, value)
-        self.content_blob.meta["antivirus_task_id"] = str(uuid.uuid4())
         self.pdf_blob = None
         self.text_blob = None
 
@@ -744,10 +740,7 @@ def _get_documents_queue() -> list[tuple[Document, str]]:
 
 
 def async_conversion(document: Document) -> None:
-    _get_documents_queue().append(
-        # (document, document.content_blob.meta.get("antivirus_task_id"))
-        (document, document.id)
-    )
+    _get_documents_queue().append((document, document.id))
 
 
 def _trigger_conversion_tasks(session: Session) -> None:

@@ -27,7 +27,7 @@ def antivirus() -> None:
     for d in documents.yield_per(1000):
         total += 1
         meta = d.content_blob.meta
-        if "antivirus" not in meta and "antivirus_task" not in meta:
+        if "antivirus" not in meta:
             tasks.antivirus_scan.send(d.id)
             count += 1
 

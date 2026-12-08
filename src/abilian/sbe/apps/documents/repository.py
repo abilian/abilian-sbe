@@ -152,21 +152,6 @@ class ContentRepository:
         collection.remove(obj)
 
     #
-    # Locking (TODO)
-    #
-    def is_locked(self, obj) -> bool:
-        return False
-
-    def can_unlock(self, obj) -> bool:
-        return True
-
-    def lock(self, obj) -> str:
-        return "???"
-
-    def unlock(self, obj) -> None:
-        pass
-
-    #
     # Security / access rights
     #
     def has_permission(
