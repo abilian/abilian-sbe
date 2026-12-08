@@ -583,7 +583,9 @@ a.sbe-quiet:hover { text-decoration: underline; }
   background: var(--ads-sunken);
 }
 .sbe-editor__sep { width: var(--ads-border-width); height: 1.25rem; margin-inline: var(--ads-space-1); background: var(--ads-line); }
-.sbe-editor__body { min-height: 10rem; padding: var(--ads-space-3); }
+/* The editor's text fills its frame: the reading measure of `.ads-prose` left a wide
+   empty band on the right of the box. */
+.sbe-editor__body { min-height: 10rem; max-width: none; padding: var(--ads-space-3); }
 .sbe-editor__body:focus { outline: none; }
 /* Tiptap's own box: the editor's frame shows the focus already (`.ads-editor:focus-within`). */
 .sbe-editor__body .ProseMirror { min-height: 8rem; outline: none; }
