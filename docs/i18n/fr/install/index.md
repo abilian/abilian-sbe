@@ -20,4 +20,4 @@ Quel que soit votre choix, [Configuration](configuration.md) liste les paramètr
 
 ## Déplacer un site existant
 
-Un site conserve deux choses : sa **base de données** et ses **fichiers**, le dossier `data/files` de son instance. Pour déplacer un site vers un nouveau serveur, restaurez une sauvegarde de la base de données, copiez les fichiers, puis lancez `flask db upgrade` pour mettre le schéma à jour et `flask reindex` pour reconstruire l'index de recherche à partir de la base de données.
+Un site conserve deux choses : sa **base de données** et ses **fichiers**, le dossier `data/files` de son instance. Pour déplacer un site vers un nouveau serveur, restaurez une sauvegarde de la base de données, copiez les fichiers, puis lancez `flask preparedb` pour mettre le schéma à jour et `flask reindex` pour reconstruire l'index de recherche à partir de la base de données. Une base créée par un ancien `flask initdb` n'enregistre aucune révision de migration : `flask preparedb` s'arrête alors et le dit, et `flask db stamp <révision>` marque la révision où en est son schéma (`1f4631da751b` pour le schéma de la 1.2).

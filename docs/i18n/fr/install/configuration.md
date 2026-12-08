@@ -52,7 +52,7 @@ Un message du forum envoyé par e-mail peut recevoir une réponse par e-mail : e
 | `FLASK_SENTRY_DSN` | Envoie les erreurs à Sentry. |
 | `FLASK_ENABLE_CALENDAR` | `false` retire l'agenda de toutes les communautés. `true` par défaut. |
 | `FLASK_WHOOSH_BASE` | L'emplacement de l'index de recherche : `whoosh` par défaut, dans le dossier de l'instance quand le chemin est relatif. |
-| `FLASK_ANTIVIRUS_CHECK_REQUIRED` | `true` retient le contenu d'un document (téléchargement, aperçu, envoi) tant que l'antivirus ne l'a pas trouvé sain. `false` par défaut : seul un document trouvé infecté est retenu. |
+| `FLASK_ANTIVIRUS_CHECK_REQUIRED` | `true` retient le contenu d'un document (téléchargement, aperçu, envoi) tant que l'antivirus ne l'a pas trouvé sain. `false` par défaut : seul un document trouvé infecté est retenu. ClamAV n'analyse pas un fichier plus gros que son `StreamMaxLength` (`clamd.conf`, 25 Mo par défaut) : avec `true`, un tel fichier reste retenu ; portez cette limite à la taille du plus gros dépôt. |
 | `FLASK_SBE_LOCK_LIFETIME` | La durée, en secondes, pendant laquelle un document reste verrouillé par la personne qui le modifie : 3600 par défaut. |
 | `FLASK_WTF_CSRF_TIME_LIMIT` | La durée, en secondes, pendant laquelle un formulaire affiché reste valable : 3600 par défaut. Envoyé plus tard, il est refusé. |
 | `FLASK_FILE_UPLOADS__DELETE_STALLED_AFTER` | La durée, en secondes, de conservation d'un fichier déposé dans un formulaire jamais envoyé : un jour par défaut. |

@@ -20,4 +20,4 @@ Whichever you choose, [Configuration](configuration.md) lists the settings.
 
 ## Moving an existing site
 
-A site keeps two things: its **database** and its **files**, the folder `data/files` of its instance. To move a site to a new server, restore a dump of the database, copy the files, then run `flask db upgrade`, which brings the schema up to date, and `flask reindex`, which rebuilds the search index from the database.
+A site keeps two things: its **database** and its **files**, the folder `data/files` of its instance. To move a site to a new server, restore a dump of the database, copy the files, then run `flask preparedb`, which brings the schema up to date, and `flask reindex`, which rebuilds the search index from the database. A database made by an old `flask initdb` records no migration revision: `flask preparedb` then stops and says so, and `flask db stamp <revision>` marks the revision its schema is at (`1f4631da751b` for the 1.2 schema).

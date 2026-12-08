@@ -52,7 +52,7 @@ A forum post sent by e-mail can be answered by e-mail: the reply is posted in th
 | `FLASK_SENTRY_DSN` | Reports errors to Sentry. |
 | `FLASK_ENABLE_CALENDAR` | `false` takes the calendar out of every community. `true` by default. |
 | `FLASK_WHOOSH_BASE` | Where the search index is kept: `whoosh` by default, in the instance folder when the path is relative. |
-| `FLASK_ANTIVIRUS_CHECK_REQUIRED` | `true` holds back a document's content (download, preview, sending) until the antivirus has found it clean. `false` by default: only a document found infected is held back. |
+| `FLASK_ANTIVIRUS_CHECK_REQUIRED` | `true` holds back a document's content (download, preview, sending) until the antivirus has found it clean. `false` by default: only a document found infected is held back. ClamAV does not scan a file larger than its `StreamMaxLength` (`clamd.conf`, 25 MB by default): with `true`, such a file stays held back, so raise that limit to the largest upload. |
 | `FLASK_SBE_LOCK_LIFETIME` | How long, in seconds, a document stays locked by whoever is editing it: 3600 by default. |
 | `FLASK_WTF_CSRF_TIME_LIMIT` | How long, in seconds, a form stays valid once shown: 3600 by default. A form sent later is refused. |
 | `FLASK_FILE_UPLOADS__DELETE_STALLED_AFTER` | How long, in seconds, a file uploaded with a form that was never sent is kept: a day by default. |

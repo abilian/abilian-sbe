@@ -78,7 +78,7 @@ flask createuser --role admin --name "Ada Lovelace" ada@example.org
 
 `flask createuser` demande le mot de passe, ou le lit dans `SBE_PASSWORD` depuis un script.
 
-Pour un site venu d'un autre serveur, restaurez plutôt sa base de données, copiez ses fichiers dans `src/instance/data/files` (ou dans le `FLASK_INSTANCE_PATH` que vous avez défini), puis lancez `flask db upgrade` et `flask reindex`.
+Pour un site venu d'un autre serveur, restaurez plutôt sa base de données, copiez ses fichiers dans `src/instance/data/files` (ou dans le `FLASK_INSTANCE_PATH` que vous avez défini), puis lancez `flask preparedb` et `flask reindex`. Une base créée par un ancien `flask initdb` n'enregistre aucune révision de migration : `flask preparedb` s'arrête alors et le dit, et `flask db stamp <révision>` marque la révision où en est son schéma (`1f4631da751b` pour le schéma de la 1.2).
 
 ## Exécution
 
