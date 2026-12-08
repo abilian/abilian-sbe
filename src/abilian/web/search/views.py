@@ -60,10 +60,7 @@ def friendly_fqcn(fqcn):
 @search.url_value_preprocessor
 def init_search(endpoint, values) -> None:
     q = request.args.get("q", "")
-    try:
-        page = max(int(request.args.get("page", 1)), 1)
-    except Exception:
-        page = 1
+    page = max(request.args.get("page", 1, type=int), 1)
 
     g.breadcrumb.append(
         BreadcrumbItem(

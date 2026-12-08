@@ -621,8 +621,7 @@ def members_excel_export():
     for membership_info in _members_query().all():
         cells = []
         for col, getter in enumerate(attributes):
-            with contextlib.suppress(AttributeError):
-                value = getter(membership_info)
+            value = getter(membership_info)
 
             if isinstance(value, (BaseModel, Role)):
                 value = str(value)

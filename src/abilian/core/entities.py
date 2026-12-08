@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from flask import current_app
 from sqlalchemy import event
 from sqlalchemy.ext.declarative import declared_attr
-from sqlalchemy.orm import Mapped, Mapper, Session, mapped_column, mapper
+from sqlalchemy.orm import Mapped, Mapper, Session, mapped_column
 from sqlalchemy.orm.decl_api import DeclarativeAttributeIntercept
 from sqlalchemy.schema import Column, ForeignKey
 from sqlalchemy.types import Integer, String, UnicodeText
@@ -56,8 +56,8 @@ def validation_listener(mapper: Mapper, connection: Connection, target: Any) -> 
         target._validate()
 
 
-event.listen(mapper, "before_insert", validation_listener)
-event.listen(mapper, "before_update", validation_listener)
+event.listen(Mapper, "before_insert", validation_listener)
+event.listen(Mapper, "before_update", validation_listener)
 
 
 #
@@ -78,9 +78,9 @@ def before_delete_listener(mapper: Mapper, connection: Connection, target: Any) 
         target._before_delete()
 
 
-event.listen(mapper, "before_insert", before_insert_listener)
-event.listen(mapper, "before_update", before_update_listener)
-event.listen(mapper, "before_delete", before_delete_listener)
+event.listen(Mapper, "before_insert", before_insert_listener)
+event.listen(Mapper, "before_update", before_update_listener)
+event.listen(Mapper, "before_delete", before_delete_listener)
 
 
 def auto_slug_on_insert(mapper: Mapper, connection: Connection, target: Any) -> None:

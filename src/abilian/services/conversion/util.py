@@ -12,14 +12,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-# Hack for Mac OS + homebrew
-os.environ["PATH"] += ":/usr/local/bin"
-# Used on SlapOS
+# SlapOS installs LibreOffice outside the PATH.
 if os.environ.get("LIBREOFFICEPATH"):
     os.environ["PATH"] += ":" + os.environ["LIBREOFFICEPATH"]
-
-TMP_DIR = "tmp"
-CACHE_DIR = "cache"
 
 
 def get_tmp_dir() -> Path:
