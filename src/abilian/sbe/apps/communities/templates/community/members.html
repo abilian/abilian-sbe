@@ -9,34 +9,34 @@
 {% block page_title %}{{ _("Members") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
 {% if can_manage_community and requests %}
-<section class="ads-card" aria-labelledby="asking">
-  <div class="ads-card__head"><h2 class="ads-card__title" id="asking">{{ _("Asking to join") }} ({{ requests | length }})</h2></div>
-  <ul class="ads-list">
+<section class="abl-card" aria-labelledby="asking">
+  <div class="abl-card__head"><h2 class="abl-card__title" id="asking">{{ _("Asking to join") }} ({{ requests | length }})</h2></div>
+  <ul class="abl-list">
     {% for asking in requests %}
     <li>
-      <span class="ads-media ads-gap-sm ads-fill">{{ m.avatar(asking.user) }}<span class="sbe-lines"><strong>{{ asking.user.name }}</strong><span class="ads-muted">{{ asking.user.email }} · {{ m.time(asking.created_at) }}</span></span></span>
-      <form class="ads-cluster ads-gap-sm" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
+      <span class="abl-media abl-gap-sm abl-fill">{{ m.avatar(asking.user) }}<span class="sbe-lines"><strong>{{ asking.user.name }}</strong><span class="abl-muted">{{ asking.user.email }} · {{ m.time(asking.created_at) }}</span></span></span>
+      <form class="abl-cluster abl-gap-sm" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
         {{ csrf.field() }}
         <input type="hidden" name="request" value="{{ asking.id }}">
-        <button class="ads-btn ads-btn--primary ads-btn--sm" type="submit" name="action" value="accept-request" aria-label="{{ _('Accept %(name)s', name=asking.user.name) }}">{{ icon("check") }}{{ _("Accept") }}</button>
-        <button class="ads-btn ads-btn--ghost ads-btn--sm" type="submit" name="action" value="refuse-request" aria-label="{{ _('Refuse %(name)s', name=asking.user.name) }}">{{ _("Refuse") }}</button>
+        <button class="abl-btn abl-btn--primary abl-btn--sm" type="submit" name="action" value="accept-request" aria-label="{{ _('Accept %(name)s', name=asking.user.name) }}">{{ icon("check") }}{{ _("Accept") }}</button>
+        <button class="abl-btn abl-btn--ghost abl-btn--sm" type="submit" name="action" value="refuse-request" aria-label="{{ _('Refuse %(name)s', name=asking.user.name) }}">{{ _("Refuse") }}</button>
       </form>
     </li>
     {% endfor %}
   </ul>
 </section>
 {% endif %}
-<div class="ads-card ads-datatable">
-  <div class="ads-card__head ads-spread">
-    <ul class="ads-pills" aria-label="{{ _('Whom to list') }}">
-      <li><a class="ads-pill" href="{{ url_for('.members', community_id=g.community.slug, q=listing.search or none) }}" {{ 'aria-current="page"' | safe if not only_managers }}>{{ _("All") }} ({{ counts.all }})</a></li>
-      <li><a class="ads-pill" href="{{ url_for('.members', community_id=g.community.slug, role='manager', q=listing.search or none) }}" {{ 'aria-current="page"' | safe if only_managers }}>{{ _("Managers") }} ({{ counts.managers }})</a></li>
+<div class="abl-card abl-datatable">
+  <div class="abl-card__head abl-spread">
+    <ul class="abl-pills" aria-label="{{ _('Whom to list') }}">
+      <li><a class="abl-pill" href="{{ url_for('.members', community_id=g.community.slug, q=listing.search or none) }}" {{ 'aria-current="page"' | safe if not only_managers }}>{{ _("All") }} ({{ counts.all }})</a></li>
+      <li><a class="abl-pill" href="{{ url_for('.members', community_id=g.community.slug, role='manager', q=listing.search or none) }}" {{ 'aria-current="page"' | safe if only_managers }}>{{ _("Managers") }} ({{ counts.managers }})</a></li>
     </ul>
     {% if can_manage_community %}
-    <details class="ads-dropdown">
-      <summary class="ads-btn ads-btn--ghost" aria-label="{{ _('More actions on the members') }}">{{ icon("dots-vertical") }}</summary>
-      <div class="ads-menu">
-        <a class="ads-menu__item" href="{{ url_for('.members_excel_export', community_id=g.community.slug) }}">{{ icon("file-spreadsheet") }}{{ _("Export the list (spreadsheet)") }}</a>
+    <details class="abl-dropdown">
+      <summary class="abl-btn abl-btn--ghost" aria-label="{{ _('More actions on the members') }}">{{ icon("dots-vertical") }}</summary>
+      <div class="abl-menu">
+        <a class="abl-menu__item" href="{{ url_for('.members_excel_export', community_id=g.community.slug) }}">{{ icon("file-spreadsheet") }}{{ _("Export the list (spreadsheet)") }}</a>
       </div>
     </details>
     {% endif %}
@@ -44,60 +44,60 @@
 
   {% if can_manage_community %}
   {#- Someone who has an account already; new people go through the invitation. -#}
-  <form class="ads-card__body sbe-toolbar sbe-toolbar--wrap" id="add-user-role" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
+  <form class="abl-card__body sbe-toolbar sbe-toolbar--wrap" id="add-user-role" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
     {{ csrf.field() }}
     {#- No icon beside it: the picker wraps the field in its own box. -#}
-    <input class="ads-input sbe-grow" id="user-select" type="text" name="user" required placeholder="{{ _('Add someone who has an account') }}" aria-label="{{ _('Add someone who has an account') }}"
+    <input class="abl-input sbe-grow" id="user-select" type="text" name="user" required placeholder="{{ _('Add someone who has an account') }}" aria-label="{{ _('Add someone who has an account') }}"
            data-picker="{{ url_for('social.users_json', with_membership=g.community.id) }}">
-    <select class="ads-select" id="role-select" name="role" aria-label="{{ _('Role') }}">
+    <select class="abl-select" id="role-select" name="role" aria-label="{{ _('Role') }}">
       <option value="member" selected>{{ _("Member") }}</option>
       <option value="manager">{{ _("Community manager") }}</option>
     </select>
-    <button class="ads-btn" type="submit" name="action" value="add-user-role">{{ _("Add") }}</button>
+    <button class="abl-btn" type="submit" name="action" value="add-user-role">{{ _("Add") }}</button>
   </form>
   {% endif %}
 
-  <form class="ads-datatable__idle sbe-toolbar" method="get" action="{{ url_for('.members', community_id=g.community.slug) }}">
-    <span class="ads-input-icon">
-      <span class="ads-input-icon__addon">{{ icon("filter") }}</span>
-      <input class="ads-input" type="search" name="{{ listing.param('q') }}" value="{{ listing.search }}" placeholder="{{ _('Filter the members') }}" aria-label="{{ _('Filter the members by name or address') }}">
+  <form class="abl-datatable__idle sbe-toolbar" method="get" action="{{ url_for('.members', community_id=g.community.slug) }}">
+    <span class="abl-input-icon">
+      <span class="abl-input-icon__addon">{{ icon("filter") }}</span>
+      <input class="abl-input" type="search" name="{{ listing.param('q') }}" value="{{ listing.search }}" placeholder="{{ _('Filter the members') }}" aria-label="{{ _('Filter the members by name or address') }}">
     </span>
     {% for name, value in listing.filter_fields() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-    <span class="ads-muted">{{ ngettext("%(num)d member", "%(num)d members", listing.total) }}</span>
+    <span class="abl-muted">{{ ngettext("%(num)d member", "%(num)d members", listing.total) }}</span>
     {% if listing.search %}<a href="{{ url_for('.members', community_id=g.community.slug, role=request.args.get('role')) }}">{{ _("Show all") }}</a>{% endif %}
   </form>
   {% if can_manage_community %}
   {#- The rows' boxes belong to this form (`form="members-selection"`): each row has a
       form of its own, for its role, and forms do not nest. -#}
-  <form class="ads-bulkbar" id="members-selection" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
+  <form class="abl-bulkbar" id="members-selection" method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
     {{ csrf.field() }}
     <strong>{{ _("Selection") }}</strong>
-    <button class="ads-btn ads-btn--sm" type="submit" name="action" value="selection-managers">{{ icon("users") }}{{ _("Make community managers") }}</button>
-    <button class="ads-btn ads-btn--sm" type="submit" name="action" value="selection-members">{{ icon("user") }}{{ _("Make members") }}</button>
-    <button class="ads-btn ads-btn--sm ads-btn--danger" type="button" data-modal-open="#modal-remove-selection">{{ icon("trash") }}{{ _("Remove from the community") }}</button>
+    <button class="abl-btn abl-btn--sm" type="submit" name="action" value="selection-managers">{{ icon("users") }}{{ _("Make community managers") }}</button>
+    <button class="abl-btn abl-btn--sm" type="submit" name="action" value="selection-members">{{ icon("user") }}{{ _("Make members") }}</button>
+    <button class="abl-btn abl-btn--sm abl-btn--danger" type="button" data-modal-open="#modal-remove-selection">{{ icon("trash") }}{{ _("Remove from the community") }}</button>
   </form>
   {% endif %}
 
-  <div class="ads-table-scroll">
-    <table class="ads-table ads-table--vcenter ads-table--hover" id="members-table">
+  <div class="abl-table-scroll">
+    <table class="abl-table abl-table--vcenter abl-table--hover" id="members-table">
       <thead><tr>
-        {% if can_manage_community %}<th class="ads-table__select"><input class="ads-check" type="checkbox" data-select-all="selected" aria-label="{{ _('Select all') }}"></th>{% endif %}
+        {% if can_manage_community %}<th class="abl-table__select"><input class="abl-check" type="checkbox" data-select-all="selected" aria-label="{{ _('Select all') }}"></th>{% endif %}
         {{ m.sort_th(listing, "name", _("Name")) }}
         {{ m.sort_th(listing, "role", _("Role")) }}
-        {{ m.sort_th(listing, "posts", _("Discussions started"), "ads-end ads-col--secondary") }}
-        {{ m.sort_th(listing, "activity", _("Last active here"), "ads-end ads-col--secondary") }}
+        {{ m.sort_th(listing, "posts", _("Discussions started"), "abl-end abl-col--secondary") }}
+        {{ m.sort_th(listing, "activity", _("Last active here"), "abl-end abl-col--secondary") }}
         {% if can_manage_community %}<th scope="col"><span class="sbe-sr-only">{{ _("Actions") }}</span></th>{% endif %}
       </tr></thead>
       <tbody>
         {% for user, m_id, role, last_activity_date in memberships %}
         <tr>
-          {% if can_manage_community %}<td class="ads-table__select"><input class="ads-check" type="checkbox" form="members-selection" name="selected" value="{{ user.id }}" aria-label="{{ _('Select %(name)s', name=user.name) }}"></td>{% endif %}
-          <td class="ads-full sbe-cell-person">
-            <span class="ads-media ads-gap-sm">{{ m.avatar(user) }}
+          {% if can_manage_community %}<td class="abl-table__select"><input class="abl-check" type="checkbox" form="members-selection" name="selected" value="{{ user.id }}" aria-label="{{ _('Select %(name)s', name=user.name) }}"></td>{% endif %}
+          <td class="abl-full sbe-cell-person">
+            <span class="abl-media abl-gap-sm">{{ m.avatar(user) }}
               <span class="sbe-lines">
-                <span class="ads-cluster ads-gap-sm"><a class="sbe-quiet" href="{{ url_for('social.user', user_id=user.id) }}"><strong>{{ user.name }}</strong></a></span>
-                {% if m.job(user) %}<span class="ads-truncate">{{ m.job(user) }}</span>{% endif %}
-                <span class="ads-muted ads-truncate">{{ user.email }}</span>
+                <span class="abl-cluster abl-gap-sm"><a class="sbe-quiet" href="{{ url_for('social.user', user_id=user.id) }}"><strong>{{ user.name }}</strong></a></span>
+                {% if m.job(user) %}<span class="abl-truncate">{{ m.job(user) }}</span>{% endif %}
+                <span class="abl-muted abl-truncate">{{ user.email }}</span>
               </span>
             </span>
           </td>
@@ -107,31 +107,31 @@
               {{ csrf.field() }}
               <input type="hidden" name="user" value="{{ user.id }}">
               <input type="hidden" name="action" value="set-user-role">
-              <select class="ads-select sbe-select--sm" name="role" data-autosubmit aria-label="{{ _('Role of %(name)s', name=user.name) }}">
+              <select class="abl-select sbe-select--sm" name="role" data-autosubmit aria-label="{{ _('Role of %(name)s', name=user.name) }}">
                 <option value="member" {{ "selected" if role == "member" }}>{{ _("Member") }}</option>
                 <option value="manager" {{ "selected" if role == "manager" }}>{{ _("Community manager") }}</option>
               </select>
             </form>
-            {% elif role == "manager" %}<span class="ads-badge ads-tone-brand">{{ _("Community manager") }}</span>
-            {% else %}<span class="ads-muted">{{ _("Member") }}</span>{% endif %}
+            {% elif role == "manager" %}<span class="abl-badge abl-tone-brand">{{ _("Community manager") }}</span>
+            {% else %}<span class="abl-muted">{{ _("Member") }}</span>{% endif %}
           </td>
-          <td class="ads-end ads-col--secondary">{{ threads_count[user] }}</td>
-          <td class="ads-end ads-col--secondary ads-muted">{% if last_activity_date %}{{ m.time(last_activity_date) }}{% else %}{{ _("never") }}{% endif %}</td>
+          <td class="abl-end abl-col--secondary">{{ threads_count[user] }}</td>
+          <td class="abl-end abl-col--secondary abl-muted">{% if last_activity_date %}{{ m.time(last_activity_date) }}{% else %}{{ _("never") }}{% endif %}</td>
           {% if can_manage_community %}
-          <td class="ads-end">
-            <details class="ads-dropdown">
-              <summary class="ads-btn ads-btn--ghost ads-btn--sm" aria-label="{{ _('Actions on %(name)s', name=user.name) }}">{{ icon("dots") }}</summary>
-              <div class="ads-menu">
-                <a class="ads-menu__item" href="mailto:{{ user.email }}">{{ icon("mail") }}{{ _("Write") }}</a>
-                <div class="ads-menu__sep"></div>
-                <button class="ads-menu__item ads-menu__item--danger" type="button" data-modal-open="#modal-remove-{{ m_id }}">{{ icon("trash") }}{{ _("Remove from the community") }}</button>
+          <td class="abl-end">
+            <details class="abl-dropdown">
+              <summary class="abl-btn abl-btn--ghost abl-btn--sm" aria-label="{{ _('Actions on %(name)s', name=user.name) }}">{{ icon("dots") }}</summary>
+              <div class="abl-menu">
+                <a class="abl-menu__item" href="mailto:{{ user.email }}">{{ icon("mail") }}{{ _("Write") }}</a>
+                <div class="abl-menu__sep"></div>
+                <button class="abl-menu__item abl-menu__item--danger" type="button" data-modal-open="#modal-remove-{{ m_id }}">{{ icon("trash") }}{{ _("Remove from the community") }}</button>
               </div>
             </details>
           </td>
           {% endif %}
         </tr>
         {% else %}
-        <tr><td colspan="6" class="ads-muted">{{ _("No matching records found") }}</td></tr>
+        <tr><td colspan="6" class="abl-muted">{{ _("No matching records found") }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -144,26 +144,26 @@
 {% if can_manage_community %}
 {#- One per member shown, filled by the server: no script needed. -#}
 {% for user, m_id, role, last_activity_date in memberships %}
-<dialog class="ads-modal__panel sbe-dialog" id="modal-remove-{{ m_id }}" aria-labelledby="modal-remove-{{ m_id }}-title">
+<dialog class="abl-modal__panel sbe-dialog" id="modal-remove-{{ m_id }}" aria-labelledby="modal-remove-{{ m_id }}-title">
   <form method="post" action="{{ url_for('.members_post', community_id=g.community.slug) }}">
     {{ csrf.field() }}
     <input type="hidden" name="user" value="{{ user.id }}">
     <input type="hidden" name="membership" value="{{ m_id }}">
-    <div class="ads-modal__head"><h2 class="ads-modal__title" id="modal-remove-{{ m_id }}-title">{{ _("Remove %(name)s from the community?", name=user.name) }}</h2></div>
-    <div class="ads-modal__body">{{ _("They will no longer see its discussions and documents. What they wrote stays.") }}</div>
-    <div class="ads-modal__foot">
-      <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-      <button class="ads-btn ads-btn--danger" type="submit" name="action" value="delete">{{ icon("trash") }}{{ _("Remove") }}</button>
+    <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-remove-{{ m_id }}-title">{{ _("Remove %(name)s from the community?", name=user.name) }}</h2></div>
+    <div class="abl-modal__body">{{ _("They will no longer see its discussions and documents. What they wrote stays.") }}</div>
+    <div class="abl-modal__foot">
+      <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+      <button class="abl-btn abl-btn--danger" type="submit" name="action" value="delete">{{ icon("trash") }}{{ _("Remove") }}</button>
     </div>
   </form>
 </dialog>
 {% endfor %}
-<dialog class="ads-modal__panel sbe-dialog" id="modal-remove-selection" aria-labelledby="modal-remove-selection-title">
-  <div class="ads-modal__head"><h2 class="ads-modal__title" id="modal-remove-selection-title">{{ _("Remove the selected members from the community?") }}</h2></div>
-  <div class="ads-modal__body">{{ _("They will no longer see its discussions and documents. What they wrote stays.") }}</div>
-  <div class="ads-modal__foot">
-    <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-    <button class="ads-btn ads-btn--danger" type="submit" form="members-selection" name="action" value="selection-remove">{{ icon("trash") }}{{ _("Remove") }}</button>
+<dialog class="abl-modal__panel sbe-dialog" id="modal-remove-selection" aria-labelledby="modal-remove-selection-title">
+  <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-remove-selection-title">{{ _("Remove the selected members from the community?") }}</h2></div>
+  <div class="abl-modal__body">{{ _("They will no longer see its discussions and documents. What they wrote stays.") }}</div>
+  <div class="abl-modal__foot">
+    <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+    <button class="abl-btn abl-btn--danger" type="submit" form="members-selection" name="action" value="selection-remove">{{ icon("trash") }}{{ _("Remove") }}</button>
   </div>
 </dialog>
 {% endif %}

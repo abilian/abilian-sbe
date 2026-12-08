@@ -62,7 +62,7 @@ def test_an_inheriting_folder_is_open_to_the_communitys_members(
     assert "The community's members, as on the folder above" in html
     assert 'id="deactivate_inheritance"' in html
     assert "Through the folder above" in html
-    assert "group" not in html.lower().replace("ads-btn-group", "")
+    assert "group" not in html.lower().replace("abl-btn-group", "")
 
 
 def test_a_folder_kept_to_its_people_says_so(
@@ -132,5 +132,5 @@ def test_the_permissions_lead_back_to_their_folder(
 ) -> None:
     html = _page(client, manager, folder)
 
-    crumbs = html.split('<ol class="ads-breadcrumb">')[1].split("</ol>")[0]
+    crumbs = html.split('<ol class="abl-breadcrumb">')[1].split("</ol>")[0]
     assert f'<a href="{url_for(folder)}">{folder.title}</a>' in crumbs

@@ -6,26 +6,26 @@
 {% import "wiki/macros.html" as w with context %}
 {% block wiki_title %}{{ _("History") }} · {{ page.title }}{% endblock %}
 {% block wiki_content %}
-<form class="ads-card" method="get" action="{{ url_for('.page_compare', community_id=g.community.slug) }}" aria-labelledby="page-title">
+<form class="abl-card" method="get" action="{{ url_for('.page_compare', community_id=g.community.slug) }}" aria-labelledby="page-title">
   <input type="hidden" name="title" value="{{ page.title }}">
-  <div class="ads-card__head ads-spread">
-    <div class="ads-stack ads-gap-sm">{{ w.page_head(page, _("History")) }}</div>
-    {% if revisions | length > 1 %}<button class="ads-btn ads-btn--primary" type="submit" name="action" value="compare">{{ icon("git-compare") }}{{ _("Compare two revisions") }}</button>{% endif %}
+  <div class="abl-card__head abl-spread">
+    <div class="abl-stack abl-gap-sm">{{ w.page_head(page, _("History")) }}</div>
+    {% if revisions | length > 1 %}<button class="abl-btn abl-btn--primary" type="submit" name="action" value="compare">{{ icon("git-compare") }}{{ _("Compare two revisions") }}</button>{% endif %}
   </div>
-  <div class="ads-table-scroll">
-    <table class="ads-table ads-table--vcenter ads-table--hover">
+  <div class="abl-table-scroll">
+    <table class="abl-table abl-table--vcenter abl-table--hover">
       <thead><tr>
         {% if revisions | length > 1 %}<th scope="col"><span class="sbe-sr-only">{{ _("Compare") }}</span></th>{% endif %}
-        <th scope="col">{{ _("Revision") }}</th><th scope="col">{{ _("By") }}</th><th scope="col" class="ads-full">{{ _("What changed") }}</th><th scope="col" class="ads-end">{{ _("When") }}</th>
+        <th scope="col">{{ _("Revision") }}</th><th scope="col">{{ _("By") }}</th><th scope="col" class="abl-full">{{ _("What changed") }}</th><th scope="col" class="abl-end">{{ _("When") }}</th>
       </tr></thead>
       <tbody>
         {% for rev in revisions %}
         <tr>
-          {% if revisions | length > 1 %}<td><input class="ads-check" type="checkbox" name="rev{{ rev.number }}" {{ "checked" if loop.index <= 2 }} aria-label="{{ _('Compare revision %(num)d', num=rev.number) }}"></td>{% endif %}
-          <td>{{ rev.number }}{% if loop.first %} <span class="ads-badge ads-tone-success">{{ _("current") }}</span>{% endif %}</td>
-          <td>{% if rev.author %}<span class="ads-media ads-gap-sm">{{ m.avatar(rev.author, "ads-avatar--xs") }}<span class="ads-truncate">{{ rev.author.name }}</span></span>{% endif %}</td>
-          <td class="ads-full">{% if rev.message %}{{ rev.message }}{% else %}<span class="ads-muted">—</span>{% endif %}</td>
-          <td class="ads-end ads-muted">{{ m.time(rev.created_at) }}</td>
+          {% if revisions | length > 1 %}<td><input class="abl-check" type="checkbox" name="rev{{ rev.number }}" {{ "checked" if loop.index <= 2 }} aria-label="{{ _('Compare revision %(num)d', num=rev.number) }}"></td>{% endif %}
+          <td>{{ rev.number }}{% if loop.first %} <span class="abl-badge abl-tone-success">{{ _("current") }}</span>{% endif %}</td>
+          <td>{% if rev.author %}<span class="abl-media abl-gap-sm">{{ m.avatar(rev.author, "abl-avatar--xs") }}<span class="abl-truncate">{{ rev.author.name }}</span></span>{% endif %}</td>
+          <td class="abl-full">{% if rev.message %}{{ rev.message }}{% else %}<span class="abl-muted">—</span>{% endif %}</td>
+          <td class="abl-end abl-muted">{{ m.time(rev.created_at) }}</td>
         </tr>
         {% endfor %}
       </tbody>

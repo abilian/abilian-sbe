@@ -3,23 +3,23 @@
 {% extends "ads_community.html" %}
 {% block page_title %}{{ _("Readers list") }} · {{ doc.title }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<section class="ads-card" aria-labelledby="doc-title">
-  <div class="ads-card__head">
-    <div class="ads-stack ads-gap-sm">
-      <ol class="ads-breadcrumb">
+<section class="abl-card" aria-labelledby="doc-title">
+  <div class="abl-card__head">
+    <div class="abl-stack abl-gap-sm">
+      <ol class="abl-breadcrumb">
         {% for crumb in breadcrumbs %}<li><a href="{{ crumb.path }}">{{ crumb.label }}</a></li>{% endfor %}
       </ol>
-      <h2 class="ads-card__title" id="doc-title">{{ ngettext("Read by %(num)d member", "Read by %(num)d members", viewers | length) }}</h2>
+      <h2 class="abl-card__title" id="doc-title">{{ ngettext("Read by %(num)d member", "Read by %(num)d members", viewers | length) }}</h2>
     </div>
   </div>
   {% if viewers %}
-  <ul class="ads-list">
+  <ul class="abl-list">
     {% for v in viewers | sort(attribute="viewed_at", reverse=true) %}
-    <li><span class="ads-media ads-gap-sm ads-fill">{{ m.avatar(v.user, "ads-avatar--xs") }}<a class="sbe-quiet" href="{{ url_for('social.user', user_id=v.user.id) }}">{{ v.user.name }}</a></span><span class="ads-muted">{{ m.time(v.viewed_at) }}</span></li>
+    <li><span class="abl-media abl-gap-sm abl-fill">{{ m.avatar(v.user, "abl-avatar--xs") }}<a class="sbe-quiet" href="{{ url_for('social.user', user_id=v.user.id) }}">{{ v.user.name }}</a></span><span class="abl-muted">{{ m.time(v.viewed_at) }}</span></li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("Nobody has read it yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("Nobody has read it yet.") }}</p>
   {% endif %}
 </section>
 {% endblock %}

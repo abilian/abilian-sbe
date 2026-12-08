@@ -55,7 +55,7 @@ document.addEventListener("click", (event) => {
   if (dismiss) {
     // The focus was on the button that goes: the next message's, or else the page's
     // content, takes it, rather than the start of the page.
-    const alert = dismiss.closest(".ads-alert");
+    const alert = dismiss.closest(".abl-alert");
     const next = alert.nextElementSibling?.querySelector("[data-dismiss]");
     alert.remove();
     if (next) {

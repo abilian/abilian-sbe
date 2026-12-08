@@ -6,9 +6,9 @@
 {% extends "ads_base.html" %}
 {% block pretitle %}{{ _("Administration") }}{% endblock %}
 {% block body %}
-<ul class="ads-tabs">
+<ul class="abl-tabs">
   {% for tab in actions.for_category("navigation:admin:panel") if tab.name not in ("impersonate", "groups", "vocabularies", "tags") %}
-  <li><a class="ads-tab" href="{{ tab.url() }}" {{ 'aria-current="page"' | safe if tab.status == "active" }}>{{ tab.title }}</a></li>
+  <li><a class="abl-tab" href="{{ tab.url() }}" {{ 'aria-current="page"' | safe if tab.status == "active" }}>{{ tab.title }}</a></li>
   {% endfor %}
 </ul>
 {% block content %}{% endblock %}

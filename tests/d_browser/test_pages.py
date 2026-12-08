@@ -158,10 +158,10 @@ def test_a_reply_is_written_in_the_editor_and_posted(
     page.get_by_role("button", name="Send").click()
     page.wait_for_load_state("networkidle")
 
-    expect(page.locator('[id^="post_"] .ads-prose strong').last).to_have_text(
+    expect(page.locator('[id^="post_"] .abl-prose strong').last).to_have_text(
         "A bold reply"
     )
-    expect(page.locator(".ads-file__name", has_text="minutes.txt")).to_be_visible()
+    expect(page.locator(".abl-file__name", has_text="minutes.txt")).to_be_visible()
     js_errors.assert_clean("replying in a thread")
 
 
@@ -443,10 +443,10 @@ def test_a_folded_sidebar_remembered_leaves_the_bar_alone(
     into a rail's width and the search lay over the navigation."""
     page = logged_in
     page.goto(f"{base_url}/", wait_until="networkidle")
-    page.evaluate("localStorage.setItem('ads-sidebar-folded', '1')")
+    page.evaluate("localStorage.setItem('abl-sidebar-folded', '1')")
     page.reload(wait_until="networkidle")
 
-    expect(page.locator(".ads-app")).not_to_have_class(re.compile("ads-app--folded"))
+    expect(page.locator(".abl-app")).not_to_have_class(re.compile("abl-app--folded"))
     nav = page.locator(".sbe-primary").bounding_box()
     search = page.locator(".sbe-search").bounding_box()
     assert nav
@@ -466,7 +466,7 @@ def test_the_search_looks_in_the_community_first_unless_told_otherwise(
     field.press("Enter")
     page.wait_for_load_state("networkidle")
     assert f"community={COMMUNITY}" in page.url
-    expect(page.locator(".ads-chip", has_text="E2E Community")).to_be_visible()
+    expect(page.locator(".abl-chip", has_text="E2E Community")).to_be_visible()
 
     page.goto(f"{base_url}/communities/{COMMUNITY}/forum/", wait_until="networkidle")
     page.locator(".sbe-scope").click()

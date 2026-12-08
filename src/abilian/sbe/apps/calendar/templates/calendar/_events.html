@@ -22,9 +22,9 @@
 {% macro event_row(e) %}
 <li>
   {{ date_tile(e.start) }}
-  <span class="ads-fill sbe-lines">
+  <span class="abl-fill sbe-lines">
     <a class="sbe-quiet" href="{{ url_for(e) }}"><strong>{{ e.title }}</strong></a>
-    <span class="ads-muted"><span class="sbe-sr-only">{{ e.start | dateformat("full", rebase=false) }}, </span><span aria-hidden="true">{{ e.start | dateformat("EEE", rebase=false) }}</span> {{ hours(e) }}{% if e.location %} · {{ e.location }}{% endif %}</span>
+    <span class="abl-muted"><span class="sbe-sr-only">{{ e.start | dateformat("full", rebase=false) }}, </span><span aria-hidden="true">{{ e.start | dateformat("EEE", rebase=false) }}</span> {{ hours(e) }}{% if e.location %} · {{ e.location }}{% endif %}</span>
   </span>
 </li>
 {% endmacro %}

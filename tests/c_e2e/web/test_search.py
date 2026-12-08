@@ -145,8 +145,8 @@ def test_results_say_their_kind_and_their_community(
     assert "Documents (1)" in html
     assert len(_links(html)) == 3
     by_community = html.split('id="elsewhere"')[1]
-    assert f'{community1.name}</span><span class="ads-muted">2' in by_community
-    assert f'{community2.name}</span><span class="ads-muted">1' in by_community
+    assert f'{community1.name}</span><span class="abl-muted">2' in by_community
+    assert f'{community2.name}</span><span class="abl-muted">1' in by_community
 
 
 def test_a_search_in_a_community_says_what_is_elsewhere(
@@ -172,8 +172,8 @@ def test_a_kind_narrows_the_results_and_keeps_its_count(
     assert "Discussions (2)" in html
     # The communities count what is of that kind, as the results do.
     by_community = html.split('id="elsewhere"')[1].split("</section>")[0]
-    assert '<span class="ads-muted">1</span>' in by_community
-    assert '<span class="ads-muted">2</span>' not in by_community
+    assert '<span class="abl-muted">1</span>' in by_community
+    assert '<span class="abl-muted">2</span>' not in by_community
 
 
 def test_a_period_leaves_out_what_changed_before_it(
@@ -189,7 +189,7 @@ def test_a_period_leaves_out_what_changed_before_it(
     recent = _results(client, indexed, since="30d")
 
     assert "2019" in everything
-    assert "2019" not in recent.split('class="ads-list sbe-results"')[1]
+    assert "2019" not in recent.split('class="abl-list sbe-results"')[1]
 
 
 def test_a_search_with_nothing_in_its_community_still_says_where_it_looked(
@@ -202,7 +202,7 @@ def test_a_search_with_nothing_in_its_community_still_says_where_it_looked(
 
     html = unescape(response.get_data(as_text=True))
     assert "0 results in" in html
-    assert community1.name in html.split('class="ads-chip')[1]
+    assert community1.name in html.split('class="abl-chip')[1]
 
 
 def test_a_search_in_a_community_one_is_not_in_does_not_name_it(

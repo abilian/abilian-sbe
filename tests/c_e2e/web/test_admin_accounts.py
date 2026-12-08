@@ -99,7 +99,7 @@ def test_each_state_says_how_many_accounts_it_has(
 ) -> None:
     html = _page(client, admin_user, url_for("admin.users"))
 
-    pills = html.split('class="ads-pills"')[1].split("</ul>")[0]
+    pills = html.split('class="abl-pills"')[1].split("</ul>")[0]
     # The administrator signing in counts too, among the administrators.
     assert "Never signed in (1)" in pills
     assert "Disabled (1)" in pills
@@ -111,7 +111,7 @@ def test_a_search_counts_and_keeps_what_it_found_in_each_state(
 ) -> None:
     html = _page(client, admin_user, url_for("admin.users", q="dis"))
 
-    pills = html.split('class="ads-pills"')[1].split("</ul>")[0]
+    pills = html.split('class="abl-pills"')[1].split("</ul>")[0]
     assert "All (1)" in pills
     assert "Never signed in (0)" in pills
     assert "Disabled (1)" in pills
@@ -242,7 +242,7 @@ def test_the_overview_counts_the_accounts_and_the_communities(
     html = _page(client, admin_user, url_for("admin.dashboard"))
 
     tiles = re.findall(
-        r'<span class="ads-metric">([^<]+)</span><span>([^<]+)</span>', html
+        r'<span class="abl-metric">([^<]+)</span><span>([^<]+)</span>', html
     )
     figures = {label: value for value, label in tiles}
     everyone = User.query.filter(User.id != 0)
@@ -260,7 +260,7 @@ def test_the_administration_shows_no_groups_vocabularies_or_tags(
     """People see communities, never groups; SBE uses no vocabularies and no tags."""
     html = _page(client, admin_user, url_for("admin.dashboard"))
 
-    tabs = html.split('class="ads-tabs"')[1].split("</ul>")[0]
+    tabs = html.split('class="abl-tabs"')[1].split("</ul>")[0]
     assert url_for("admin.users") in tabs
     for hidden in ("admin.groups", "admin.vocabularies", "admin.tags"):
         assert url_for(hidden) not in tabs

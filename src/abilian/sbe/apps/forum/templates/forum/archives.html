@@ -3,20 +3,20 @@
 {% import "forum/_head.html" as f with context %}
 {% block page_title %}{{ _("By month") }} · {{ _("Discussions") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<div class="ads-card">
+<div class="abl-card">
   {{ f.head("archives") }}
   {% for month, threads in grouped_threads %}
   <section aria-labelledby="month-{{ loop.index }}">
-    <h2 class="ads-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h2>
-    <div class="ads-table-scroll">
-      <table class="ads-table ads-table--vcenter">
-        <thead><tr><th scope="col">{{ _("Subject") }}</th><th scope="col" class="ads-end ads-col--secondary">{{ _("Replies") }}</th><th scope="col" class="ads-end ads-col--secondary">{{ _("Last post") }}</th></tr></thead>
+    <h2 class="abl-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h2>
+    <div class="abl-table-scroll">
+      <table class="abl-table abl-table--vcenter">
+        <thead><tr><th scope="col">{{ _("Subject") }}</th><th scope="col" class="abl-end abl-col--secondary">{{ _("Replies") }}</th><th scope="col" class="abl-end abl-col--secondary">{{ _("Last post") }}</th></tr></thead>
         <tbody>{% for thread in threads %}{{ m.thread_row(thread) }}{% endfor %}</tbody>
       </table>
     </div>
   </section>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("No discussion has been started in this community yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("No discussion has been started in this community yet.") }}</p>
   {% endfor %}
 </div>
 {% endblock %}

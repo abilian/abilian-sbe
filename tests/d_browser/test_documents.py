@@ -124,7 +124,7 @@ def test_selection_shows_and_hides_the_actions(
 ) -> None:
     page = logged_in
     _open_folder(page, base_url)
-    menu = page.locator(".ads-bulkbar")
+    menu = page.locator(".abl-bulkbar")
     rows = page.locator('input[name="object-selected"]')
 
     page.locator(".doc-check-all").check()
@@ -145,7 +145,7 @@ def test_the_download_button_zips_the_selection(logged_in: Page, base_url: str) 
 
     page.locator(".doc-check-all").check()
     with page.expect_download() as download:
-        page.locator('.ads-bulkbar button[value="download"]').click()
+        page.locator('.abl-bulkbar button[value="download"]').click()
 
     with ZipFile(download.value.path()) as archive:
         assert "E2E Sample.png" in archive.namelist()
@@ -186,9 +186,9 @@ def test_the_gallery_selects_and_acts_like_the_table(
     page.wait_for_load_state("networkidle")
 
     tile = page.locator(".sbe-gallery__item", has_text="E2E Sample")
-    expect(page.locator(".ads-bulkbar")).to_be_hidden()
+    expect(page.locator(".abl-bulkbar")).to_be_hidden()
     tile.locator('input[name="object-selected"]').check()
-    expect(page.locator(".ads-bulkbar")).to_be_visible()
+    expect(page.locator(".abl-bulkbar")).to_be_visible()
 
     tile.locator("summary").click()
     tile.get_by_role("button", name="Edit").click()

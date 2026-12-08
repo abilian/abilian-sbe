@@ -152,7 +152,7 @@ def test_the_tabs_stay_put_the_homes_description_comes_under_them(
             as_text=True
         )
 
-    assert html.index('class="ads-tabs') < html.index("What the community is for.")
+    assert html.index('class="abl-tabs') < html.index("What the community is for.")
 
 
 def test_a_manager_finds_the_settings_in_the_header(
@@ -302,7 +302,7 @@ def test_my_feed_starts_a_discussion_in_one_of_my_communities(
     with client_login(client, community1.test_user):
         html = client.get(url_for("main.home")).get_data(as_text=True)
 
-    composer = html.split('class="ads-card__body sbe-composer"')[1].split("</details>")[
+    composer = html.split('class="abl-card__body sbe-composer"')[1].split("</details>")[
         0
     ]
     new_thread = url_for("forum.new_thread", community_id=community1.slug)
@@ -318,7 +318,7 @@ def test_a_communitys_home_starts_a_discussion_or_an_event_in_it(
     with client_login(client, member):
         html = client.get(url_for("wall.index", **here)).get_data(as_text=True)
 
-    composer = html.split('class="ads-card__body sbe-composer"')[1].split("</div>")[0]
+    composer = html.split('class="abl-card__body sbe-composer"')[1].split("</div>")[0]
     assert f'href="{url_for("forum.new_thread", **here)}"' in composer
     assert f'href="{url_for("calendar.new_event", **here)}"' in composer
 
@@ -333,12 +333,12 @@ def test_my_communities_say_how_much_is_new_in_each(
 
     mine = html.split('id="mine"')[1].split("</section>")[0]
     assert f"<strong>{community1.name}</strong>" in mine
-    assert '<span class="ads-badge ads-tone-info" aria-hidden="true">1</span>' in mine
+    assert '<span class="abl-badge abl-tone-info" aria-hidden="true">1</span>' in mine
     assert '<span class="sbe-sr-only">1 new</span>' in mine
 
 
 def _bar_menu(html: str) -> str:
-    menu = html.partition('class="ads-menu sbe-menu-wide"')[2]
+    menu = html.partition('class="abl-menu sbe-menu-wide"')[2]
     return menu.partition("All my communities")[0]
 
 

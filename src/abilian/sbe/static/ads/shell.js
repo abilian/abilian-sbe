@@ -2,7 +2,7 @@
  *
  * Five things, none of which a component can do with CSS alone: a dropdown that closes when
  * you click away, a drawer that opens and traps nothing, the theme toggle, a sidebar that
- * remembers which groups you left open, and the menu button that folds it or opens it. `.ads-dropdown` and `.ads-drawer` are not usable
+ * remembers which groups you left open, and the menu button that folds it or opens it. `.abl-dropdown` and `.abl-drawer` are not usable
  * without this, which is why it ships rather than being left as an exercise.
  *
  * No framework, no build step, no globals but the two functions the drawer needs. Everything
@@ -13,7 +13,7 @@
   "use strict";
 
   var MENUS =
-    "details.ads-dropdown[open], .ads-app--horizontal .ads-nav__group details[open]";
+    "details.abl-dropdown[open], .abl-app--horizontal .abl-nav__group details[open]";
 
   function closeMenus(except) {
     document.querySelectorAll(MENUS).forEach(function (menu) {
@@ -21,22 +21,34 @@
     });
   }
 
+  // The control that opened the drawer gets focus back when it closes, so a keyboard reader
+  // is not dropped at the top of the page.
+  var returnTo = null;
+
   function toggleDrawer(id, on) {
     var panel = document.getElementById(id);
     if (!panel) return;
     panel.classList.toggle("is-open", on);
     var backdrop = document.querySelector('[data-drawer-for="' + id + '"]');
     if (backdrop) backdrop.classList.toggle("is-open", on);
+    // Open or closed is something a screen reader announces, so each trigger carries it.
+    document.querySelectorAll("[data-drawer]").forEach(function (trigger) {
+      if (trigger.getAttribute("data-drawer") === id) {
+        trigger.setAttribute("aria-expanded", on ? "true" : "false");
+      }
+    });
     // the drawer is off-screen and `visibility: hidden` when closed, so focus has to be moved
     // in deliberately — otherwise the first Tab lands on something behind the panel
     if (on) {
       var first = panel.querySelector("button, [href], input, select, textarea");
       if (first) first.focus();
+    } else if (returnTo && panel.contains(document.activeElement)) {
+      returnTo.focus();
     }
   }
 
   function closeDrawers() {
-    document.querySelectorAll(".ads-drawer.is-open").forEach(function (panel) {
+    document.querySelectorAll(".abl-drawer.is-open").forEach(function (panel) {
       toggleDrawer(panel.id, false);
     });
   }
@@ -66,6 +78,7 @@
     var opener = event.target.closest("[data-drawer]");
     if (opener) {
       closeDrawers();
+      returnTo = opener;
       toggleDrawer(opener.getAttribute("data-drawer"), true);
     }
     if (
@@ -75,12 +88,16 @@
       closeDrawers();
     }
 
-    if (event.target.closest("[data-ads-theme]")) {
+    if (event.target.closest("[data-abl-theme]")) {
       var root = document.documentElement;
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      remember("ads-theme", next);
+      remember("abl-theme", next);
     }
+  });
+
+  document.querySelectorAll("[data-drawer]").forEach(function (trigger) {
+    if (!trigger.hasAttribute("aria-expanded")) trigger.setAttribute("aria-expanded", "false");
   });
 
   document.addEventListener("keydown", function (event) {
@@ -94,13 +111,13 @@
   // layout this same markup is a row of dropdown MENUS, and a menu that reopens itself on the
   // next page is a bug rather than a preference.
   (function () {
-    if (document.querySelector(".ads-app--horizontal")) return;
-    var groups = document.querySelectorAll(".ads-sidebar [data-nav-group]");
+    if (document.querySelector(".abl-app--horizontal")) return;
+    var groups = document.querySelectorAll(".abl-sidebar [data-nav-group]");
     if (!groups.length) return;
 
     var open = null;
     try {
-      open = JSON.parse(recall("ads-nav-open") || "null");
+      open = JSON.parse(recall("abl-nav-open") || "null");
     } catch (error) {
       open = null;
     }
@@ -118,7 +135,7 @@
         groups.forEach(function (each) {
           state[each.getAttribute("data-nav-group")] = each.open;
         });
-        remember("ads-nav-open", JSON.stringify(state));
+        remember("abl-nav-open", JSON.stringify(state));
       });
     });
   })();
@@ -128,14 +145,14 @@
   // before first paint by the shell); narrow, it opens the sidebar as a panel over the page.
   // `aria-expanded` says which state the reader is in, and the stylesheet keys off it.
   (function () {
-    var button = document.querySelector("[data-ads-sidebar]");
-    var app = document.querySelector(".ads-app");
-    var sidebar = document.getElementById("ads-sidebar");
+    var button = document.querySelector("[data-abl-sidebar]");
+    var app = document.querySelector(".abl-app");
+    var sidebar = document.getElementById("abl-sidebar");
     if (!button || !app || !sidebar) return;
     var narrow = window.matchMedia("(max-width: 47.99em)");
 
     function sync() {
-      var open = !narrow.matches && !app.classList.contains("ads-app--folded");
+      var open = !narrow.matches && !app.classList.contains("abl-app--folded");
       button.setAttribute("aria-expanded", open ? "true" : "false");
     }
 
@@ -155,8 +172,8 @@
         }
         return;
       }
-      var folded = app.classList.toggle("ads-app--folded");
-      remember("ads-sidebar-folded", folded ? "1" : "0");
+      var folded = app.classList.toggle("abl-app--folded");
+      remember("abl-sidebar-folded", folded ? "1" : "0");
       sync();
     });
 
@@ -172,10 +189,10 @@
 
   // The lightbox. ONE dialog for the page, because a dialog per thumbnail is a hundred
   // elements that are `display: none` and still in the accessibility tree's way. The page
-  // supplies `#ads-lightbox`; a trigger carries `data-lightbox` (the image), and optionally
+  // supplies `#abl-lightbox`; a trigger carries `data-lightbox` (the image), and optionally
   // `data-lightbox-alt` and `data-lightbox-title`.
   (function () {
-    var box = document.getElementById("ads-lightbox");
+    var box = document.getElementById("abl-lightbox");
     if (!box) return;
     var image = box.querySelector("img");
     var title = box.querySelector("strong");

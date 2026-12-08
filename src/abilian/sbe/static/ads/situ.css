@@ -22,43 +22,43 @@
    * card; `-2` (#f7f8fa) and `-3` (#eef0f3) are progressively greyer, so they are
    * RECESSED strips inside a card, not further elevations — this file mapped them
    * to our card and overlay for a year on the strength of the numbering. */
-  --ui-bg:           var(--ads-page);
-  --ui-surface:      var(--ads-surface);
-  --ui-surface-2:    var(--ads-sunken);
-  --ui-surface-3:    var(--ads-sunken-strong);
+  --ui-bg:           var(--abl-page);
+  --ui-surface:      var(--abl-surface);
+  --ui-surface-2:    var(--abl-sunken);
+  --ui-surface-3:    var(--abl-sunken-strong);
 
-  --ui-border:        var(--ads-line);
-  --ui-border-strong: var(--ads-line-strong);
+  --ui-border:        var(--abl-line);
+  --ui-border-strong: var(--abl-line-strong);
 
   /* situ_ui has three text levels and we have four. Matched on value, which lands
      each one on its own: #1b2733 is our heading ink, #44515f our body, #6b7785 our
-     muted. `--ads-ink-soft` is translucent and stays out of it — a bridge must not
+     muted. `--abl-ink-soft` is translucent and stays out of it — a bridge must not
      put a widget's label below the contrast floor. */
-  --ui-text:       var(--ads-ink-strong);
-  --ui-text-2:     var(--ads-ink);
-  --ui-text-muted: var(--ads-ink-muted);
+  --ui-text:       var(--abl-ink-strong);
+  --ui-text-2:     var(--abl-ink);
+  --ui-text-muted: var(--abl-ink-muted);
 
   /* ---- intent ----------------------------------------------------------
    * --ui-ring derives from --ui-primary in ui.css, so it follows for free. */
-  --ui-primary:        var(--ads-brand);
-  --ui-primary-hover:  var(--ads-brand-hover);
-  --ui-primary-active: var(--ads-brand-active);
-  --ui-primary-fg:     var(--ads-brand-fg);
-  --ui-primary-soft:   var(--ads-brand-tint);
-  --ui-primary-border: var(--ads-brand-line);
+  --ui-primary:        var(--abl-brand);
+  --ui-primary-hover:  var(--abl-brand-hover);
+  --ui-primary-active: var(--abl-brand-active);
+  --ui-primary-fg:     var(--abl-brand-fg);
+  --ui-primary-soft:   var(--abl-brand-tint);
+  --ui-primary-border: var(--abl-brand-line);
 
   /* The `-ink` shade, not the knob: situ_ui paints these as TEXT as well as fill,
      and the knob's own value is the one that fails on a dark surface (notes/18). */
-  --ui-success: var(--ads-success-ink);  --ui-success-soft: var(--ads-success-tint);
-  --ui-warn:    var(--ads-warning-ink);  --ui-warn-soft:    var(--ads-warning-tint);
-  --ui-danger:  var(--ads-danger-ink);   --ui-danger-soft:  var(--ads-danger-tint);
-  --ui-info:    var(--ads-info-ink);     --ui-info-soft:    var(--ads-info-tint);
+  --ui-success: var(--abl-success-ink);  --ui-success-soft: var(--abl-success-tint);
+  --ui-warn:    var(--abl-warning-ink);  --ui-warn-soft:    var(--abl-warning-tint);
+  --ui-danger:  var(--abl-danger-ink);   --ui-danger-soft:  var(--abl-danger-tint);
+  --ui-info:    var(--abl-info-ink);     --ui-info-soft:    var(--abl-info-tint);
 
-  --ui-on-accent: var(--ads-brand-fg);
+  --ui-on-accent: var(--abl-brand-fg);
 
   /* ---- families --------------------------------------------------------- */
-  --ui-font: var(--ads-font);
-  --ui-mono: var(--ads-font-mono);
+  --ui-font: var(--abl-font);
+  --ui-mono: var(--abl-font-mono);
 
   /* ---- elevation --------------------------------------------------------
    * `ui.css` composes `--ui-shadow: var(--ui-shadow-1), var(--ui-shadow-2)`, because
@@ -66,18 +66,18 @@
    * already, so aliasing both halves would hand that composition six layers and
    * paint the shadow twice. `--ui-shadow` is therefore set directly, and the two
    * halves are aliased only for whatever reads them on their own. */
-  --ui-shadow-sm: var(--ads-shadow-xs);
-  --ui-shadow-1:  var(--ads-shadow-sm);
-  --ui-shadow-2:  var(--ads-shadow-md);
-  --ui-shadow:    var(--ads-shadow-md);
-  --ui-shadow-lg: var(--ads-shadow-lg);
+  --ui-shadow-sm: var(--abl-shadow-xs);
+  --ui-shadow-1:  var(--abl-shadow-sm);
+  --ui-shadow-2:  var(--abl-shadow-md);
+  --ui-shadow:    var(--abl-shadow-md);
+  --ui-shadow-lg: var(--abl-shadow-lg);
 }
 
 /* ---- deliberately not mapped -------------------------------------------
  *
  * situ_ui is dense enterprise on purpose: 13px base type, 32px control heights,
  * 4-6px radii. Ours is 14px, and it now HAS the metrics this block used to say it
- * lacked — `--ads-control-md` is 32px exactly, and `--ads-radius`/`--ads-radius-sm`
+ * lacked — `--abl-control-md` is 32px exactly, and `--abl-radius`/`--abl-radius-sm`
  * are real tokens. What is left is a product decision rather than a gap, so this
  * file still does not overwrite it quietly. Left at situ_ui's values:
  *
@@ -92,17 +92,17 @@
  * tokens before reaching for them.
  *
  *   :root {
- *     --ui-fs:          var(--ads-text);
- *     --ui-fs-sm:       var(--ads-text-sm);
- *     --ui-fs-lg:       var(--ads-text-md);
- *     --ui-fs-title:    var(--ads-text-lg);
- *     --ui-h:           var(--ads-control-md);
- *     --ui-h-sm:        var(--ads-control-sm);
- *     --ui-h-lg:        var(--ads-control);
- *     --ui-radius:      var(--ads-radius);
- *     --ui-radius-sm:   var(--ads-radius-sm);
- *     --ui-radius-pill: var(--ads-radius-pill);
- *     --ui-border-w:    var(--ads-border-width);
- *     --ui-gap:         var(--ads-space-2);
+ *     --ui-fs:          var(--abl-text);
+ *     --ui-fs-sm:       var(--abl-text-sm);
+ *     --ui-fs-lg:       var(--abl-text-md);
+ *     --ui-fs-title:    var(--abl-text-lg);
+ *     --ui-h:           var(--abl-control-md);
+ *     --ui-h-sm:        var(--abl-control-sm);
+ *     --ui-h-lg:        var(--abl-control);
+ *     --ui-radius:      var(--abl-radius);
+ *     --ui-radius-sm:   var(--abl-radius-sm);
+ *     --ui-radius-pill: var(--abl-radius-pill);
+ *     --ui-border-w:    var(--abl-border-width);
+ *     --ui-gap:         var(--abl-space-2);
  *   }
  */

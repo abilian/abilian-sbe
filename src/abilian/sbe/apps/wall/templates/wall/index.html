@@ -4,31 +4,31 @@
 {% extends "ads_community.html" %}
 {% block page_title %}{{ g.community.name }}{% endblock %}
 {% block content %}
-{% if g.community.description %}<p class="ads-muted">{{ g.community.description }}</p>{% endif %}
-<div class="ads-with-aside">
-  <section class="ads-stack" aria-label="{{ _('News of the community') }}">
+{% if g.community.description %}<p class="abl-muted">{{ g.community.description }}</p>{% endif %}
+<div class="abl-with-aside">
+  <section class="abl-stack" aria-label="{{ _('News of the community') }}">
     {{ m.composer(community=g.community) }}
     {% for item in items %}
     {{ m.feed_entry(item, show_community=false) }}
     {% else %}
-    <div class="ads-card"><div class="ads-card__body ads-muted">{{ _("Nothing has happened in this community yet.") }}</div></div>
+    <div class="abl-card"><div class="abl-card__body abl-muted">{{ _("Nothing has happened in this community yet.") }}</div></div>
     {% endfor %}
   </section>
 
-  <aside class="ads-stack" aria-label="{{ _('The community') }}">
+  <aside class="abl-stack" aria-label="{{ _('The community') }}">
     {% if documents %}
-    <section class="ads-card" aria-labelledby="docs">
-      <div class="ads-card__head ads-spread">
-        <h2 class="ads-card__title" id="docs">{{ _("Recent documents") }}</h2>
+    <section class="abl-card" aria-labelledby="docs">
+      <div class="abl-card__head abl-spread">
+        <h2 class="abl-card__title" id="docs">{{ _("Recent documents") }}</h2>
         <a href="{{ url_for('wall.files', community_id=g.community.slug) }}">{{ _("All") }}</a>
       </div>
-      <ul class="ads-list">
+      <ul class="abl-list">
         {% for d in documents %}
         <li>
           {{ file_icon(d.name) }}
-          <span class="ads-fill sbe-lines">
+          <span class="abl-fill sbe-lines">
             <a class="sbe-clamp sbe-quiet" href="{{ url_for(d) }}" title="{{ d.name }}">{{ d.name }}</a>
-            <span class="ads-muted ads-cluster ads-gap-sm">{% if d.owner %}{{ m.avatar(d.owner, "ads-avatar--xs") }}{% endif %}<span>{{ m.time(d.updated_at) }} · {{ d.content_length | filesize }}</span></span>
+            <span class="abl-muted abl-cluster abl-gap-sm">{% if d.owner %}{{ m.avatar(d.owner, "abl-avatar--xs") }}{% endif %}<span>{{ m.time(d.updated_at) }} · {{ d.content_length | filesize }}</span></span>
           </span>
         </li>
         {% endfor %}
@@ -36,14 +36,14 @@
     </section>
     {% endif %}
 
-    <section class="ads-card" aria-labelledby="people">
-      <div class="ads-card__head ads-spread">
-        <h2 class="ads-card__title" id="people">{{ _("Members") }}</h2>
+    <section class="abl-card" aria-labelledby="people">
+      <div class="abl-card__head abl-spread">
+        <h2 class="abl-card__title" id="people">{{ _("Members") }}</h2>
         <a href="{{ url_for('communities.members', community_id=g.community.slug) }}">{{ ngettext("%(num)d member", "%(num)d members", g.community.membership_count) }}</a>
       </div>
-      <div class="ads-card__body ads-stack ads-gap-sm">
-        <span class="ads-avatars">{% for user in members %}{{ m.avatar(user) }}{% endfor %}</span>
-        {% if managers %}<span class="ads-muted">{{ _("Run by %(names)s", names=managers | map(attribute="name") | join(", ")) }}</span>{% endif %}
+      <div class="abl-card__body abl-stack abl-gap-sm">
+        <span class="abl-avatars">{% for user in members %}{{ m.avatar(user) }}{% endfor %}</span>
+        {% if managers %}<span class="abl-muted">{{ _("Run by %(names)s", names=managers | map(attribute="name") | join(", ")) }}</span>{% endif %}
       </div>
     </section>
   </aside>

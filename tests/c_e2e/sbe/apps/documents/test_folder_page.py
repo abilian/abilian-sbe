@@ -144,7 +144,7 @@ def test_the_gallery_shows_the_same_items_as_tiles(
     html = _page(client, community1.test_user, year)
 
     assert 'id="objects-table"' not in html
-    tiles = html.split('class="ads-grid sbe-gallery"')[1].split("</ul>")[0]
+    tiles = html.split('class="abl-grid sbe-gallery"')[1].split("</ul>")[0]
     assert "budget.pdf" in tiles
     assert 'name="object-selected"' in tiles
     assert 'value="gallery_view" aria-pressed="true"' in html

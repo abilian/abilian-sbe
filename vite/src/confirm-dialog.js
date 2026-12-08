@@ -22,7 +22,7 @@ export function confirmDialog(options) {
 
   // Named by its title, or else by its message: a screen reader says what it asks.
   const dialog = document.createElement("dialog");
-  dialog.className = "ads-modal__panel sbe-dialog";
+  dialog.className = "abl-modal__panel sbe-dialog";
   const id = `confirm-${Date.now()}`;
   dialog.setAttribute(
     "aria-labelledby",
@@ -30,21 +30,21 @@ export function confirmDialog(options) {
   );
   if (opts.title) dialog.setAttribute("aria-describedby", `${id}-message`);
 
-  const okClass = opts.danger ? "ads-btn--danger" : "ads-btn--primary";
+  const okClass = opts.danger ? "abl-btn--danger" : "abl-btn--primary";
 
   dialog.innerHTML = `
     <form method="dialog">
       ${
         opts.title
-          ? `<div class="ads-modal__head">
-               <h2 class="ads-modal__title" id="${id}-title">${opts.title}</h2>
+          ? `<div class="abl-modal__head">
+               <h2 class="abl-modal__title" id="${id}-title">${opts.title}</h2>
              </div>`
           : ""
       }
-      <div class="js-confirm-message ads-modal__body" id="${id}-message"></div>
-      <div class="ads-modal__foot">
-        <button value="cancel" class="ads-btn ads-btn--ghost">${opts.cancelLabel}</button>
-        <button value="confirm" class="ads-btn ${okClass}">${opts.okLabel}</button>
+      <div class="js-confirm-message abl-modal__body" id="${id}-message"></div>
+      <div class="abl-modal__foot">
+        <button value="cancel" class="abl-btn abl-btn--ghost">${opts.cancelLabel}</button>
+        <button value="confirm" class="abl-btn ${okClass}">${opts.okLabel}</button>
       </div>
     </form>
   `;

@@ -1,9 +1,9 @@
 {#- Under a page's text, when someone saved it while it was being edited: the text is
     now theirs, and here is what each of the two changed. -#}
 {% import "wiki/macros.html" as w with context %}
-<div class="ads-stack ads-gap-sm">
+<div class="abl-stack abl-gap-sm">
   <p>{{ _("Last edit by: %(user)s", user=current.author.name) }}, {{ current.created_at | datetimeformat }}. {{ _("Text has been replaced by last version.") }} {{ _("Here is a comparison of your edits and new version edits") }}</p>
-  <div class="ads-grid ads-col-lg">
+  <div class="abl-grid abl-col-lg">
     <section aria-label="{{ _('Your version') }}"><h3 class="sbe-section-title">{{ _("Your version") }}</h3>{{ w.diff_lines(edited_diff, _("Your version")) }}</section>
     <section aria-label="{{ _('Last version') }}"><h3 class="sbe-section-title">{{ _("Last version") }}</h3>{{ w.diff_lines(current_diff, _("Last version")) }}</section>
   </div>

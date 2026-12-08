@@ -99,7 +99,7 @@ export class FileInput {
 
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "ads-close js-remove";
+    remove.className = "abl-close js-remove";
     remove.textContent = "×";
     // Named after the file it takes away, as the page's own buttons are.
     remove.setAttribute("aria-label", `${this.removeLabel} ${name}`);

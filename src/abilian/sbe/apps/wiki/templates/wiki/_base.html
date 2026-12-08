@@ -5,22 +5,22 @@
 {% block page_title %}{% block wiki_title %}{% endblock %} · {{ _("Wiki") }} · {{ g.community.name }}{% endblock %}
 
 {% block content %}
-<div class="ads-with-aside">
-  <div class="ads-stack">{% block wiki_content %}{% endblock %}</div>
-  <aside class="ads-stack" aria-label="{{ _('The wiki') }}">
-    <nav class="ads-card" aria-labelledby="wiki-pages">
-      <div class="ads-card__head ads-spread">
-        <h2 class="ads-card__title" id="wiki-pages">{{ _("Pages") }} ({{ wiki_titles | length }})</h2>
-        <a class="ads-btn ads-btn--sm" href="{{ url_for('.page_new', community_id=g.community.slug) }}">{{ icon("plus") }}{{ _("New page") }}</a>
+<div class="abl-with-aside">
+  <div class="abl-stack">{% block wiki_content %}{% endblock %}</div>
+  <aside class="abl-stack" aria-label="{{ _('The wiki') }}">
+    <nav class="abl-card" aria-labelledby="wiki-pages">
+      <div class="abl-card__head abl-spread">
+        <h2 class="abl-card__title" id="wiki-pages">{{ _("Pages") }} ({{ wiki_titles | length }})</h2>
+        <a class="abl-btn abl-btn--sm" href="{{ url_for('.page_new', community_id=g.community.slug) }}">{{ icon("plus") }}{{ _("New page") }}</a>
       </div>
-      <div class="ads-card__body">
-        <ul class="ads-tree sbe-tree">
+      <div class="abl-card__body">
+        <ul class="abl-tree sbe-tree">
           {% for title in wiki_titles %}
-          <li class="ads-tree__node"><a class="ads-tree__label" href="{{ url_for('.page', community_id=g.community.slug, title=title) }}" {{ 'aria-current="page"' | safe if page is defined and page and page.title == title }}>{{ icon("file-text") }}<span class="ads-truncate">{{ title }}</span></a></li>
+          <li class="abl-tree__node"><a class="abl-tree__label" href="{{ url_for('.page', community_id=g.community.slug, title=title) }}" {{ 'aria-current="page"' | safe if page is defined and page and page.title == title }}>{{ icon("file-text") }}<span class="abl-truncate">{{ title }}</span></a></li>
           {% endfor %}
         </ul>
       </div>
-      <div class="ads-card__foot ads-cluster ads-gap-sm">
+      <div class="abl-card__foot abl-cluster abl-gap-sm">
         <a href="{{ url_for('.wiki_help', community_id=g.community.slug) }}">{{ _("Syntax help") }}</a>
       </div>
     </nav>

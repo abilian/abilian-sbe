@@ -209,7 +209,7 @@ def test_the_admin_table_counts_communities_and_says_the_accounts_state(
     db.session.commit()
 
     html = _get(client, admin_user, url_for("admin.users", q="young"))
-    counts = re.findall(r'<td class="ads-end ads-col--secondary">(\d+)</td>', html)
+    counts = re.findall(r'<td class="abl-end abl-col--secondary">(\d+)</td>', html)
     assert counts == ["1"]
     assert url_for("admin.users_user", user_id=people["ann"].id) in _body(html)
     assert "Active" in _body(html)

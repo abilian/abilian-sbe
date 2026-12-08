@@ -218,7 +218,7 @@ provides-extras = ["postgres"]
 [package.metadata.requires-dev]
 dev = [
     { name = "abilian-devtools" },
-    { name = "abilian-ds", specifier = ">=0.3.0" },
+    { name = "abilian-ds", specifier = ">=0.4.1" },
     { name = "abilian-sbe", extras = ["postgres"] },
     { name = "auto-type-annotate", specifier = ">=1.1.1" },
     { name = "deptry" },

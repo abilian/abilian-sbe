@@ -8,41 +8,41 @@
 {#- The widgets (the uploader) and the rich-text editor; no stylesheet comes with them. -#}
 {% block scripts %}{{ vite_asset("src/main.js") }}{{ vite_asset("src/editor.js") }}{% endblock %}
 {% block content %}
-<div class="ads-with-aside">
-  <form class="ads-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="new-title">
+<div class="abl-with-aside">
+  <form class="abl-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="new-title">
     {{ form.csrf_token }}
     {% if about %}<input type="hidden" name="event" value="{{ about.id }}">{% endif %}
-    <div class="ads-card__head">
+    <div class="abl-card__head">
       <div class="sbe-lines">
-        <ol class="ads-breadcrumb"><li><a href="{{ url_for('forum.index', community_id=g.community.slug) }}">{{ _("Discussions") }}</a></li></ol>
-        <h2 class="ads-card__title" id="new-title">{{ _("New discussion") }}</h2>
-        {% if about %}<span class="ads-muted">{{ _("About the event") }} <a href="{{ url_for(about) }}">{{ about.title }}</a></span>{% endif %}
+        <ol class="abl-breadcrumb"><li><a href="{{ url_for('forum.index', community_id=g.community.slug) }}">{{ _("Discussions") }}</a></li></ol>
+        <h2 class="abl-card__title" id="new-title">{{ _("New discussion") }}</h2>
+        {% if about %}<span class="abl-muted">{{ _("About the event") }} <a href="{{ url_for(about) }}">{{ about.title }}</a></span>{% endif %}
       </div>
     </div>
-    <div class="ads-card__body ads-stack">
-      <div class="ads-field">
-        <label class="ads-label ads-label--required" for="{{ form.title.id }}">{{ _("Subject") }}</label>
-        <input class="ads-input" id="{{ form.title.id }}" name="{{ form.title.name }}" type="text" value="{{ form.title.data or '' }}" maxlength="150" required {{ fields.invalid(form.title, "subject-help") }}>
-        <small class="ads-help" id="subject-help">{{ _("A sentence that says what it is about: the members read it in their feed and in the email.") }}</small>
+    <div class="abl-card__body abl-stack">
+      <div class="abl-field">
+        <label class="abl-label abl-label--required" for="{{ form.title.id }}">{{ _("Subject") }}</label>
+        <input class="abl-input" id="{{ form.title.id }}" name="{{ form.title.name }}" type="text" value="{{ form.title.data or '' }}" maxlength="150" required {{ fields.invalid(form.title, "subject-help") }}>
+        <small class="abl-help" id="subject-help">{{ _("A sentence that says what it is about: the members read it in their feed and in the email.") }}</small>
         {{ fields.errors(form.title) }}
       </div>
       {{ fields.message_field(form.message, _("Message"), rows=10) }}
       {{ fields.attachments_field(form.attachments) }}
       {{ fields.send_by_email(form) }}
     </div>
-    <div class="ads-card__foot ads-cluster ads-gap-sm">
-      <button class="ads-btn ads-btn--primary" type="submit" name="__action" value="create">{{ icon("send") }}{{ _("Publish the discussion") }}</button>
-      <a class="ads-btn ads-btn--ghost" href="{{ url_for('forum.index', community_id=g.community.slug) }}">{{ _("Cancel") }}</a>
-      <span class="ads-muted ads-push">{{ _("You can edit it afterwards.") }}</span>
+    <div class="abl-card__foot abl-cluster abl-gap-sm">
+      <button class="abl-btn abl-btn--primary" type="submit" name="__action" value="create">{{ icon("send") }}{{ _("Publish the discussion") }}</button>
+      <a class="abl-btn abl-btn--ghost" href="{{ url_for('forum.index', community_id=g.community.slug) }}">{{ _("Cancel") }}</a>
+      <span class="abl-muted abl-push">{{ _("You can edit it afterwards.") }}</span>
     </div>
   </form>
 
-  <aside class="ads-stack" aria-label="{{ _('Where it is published') }}">
-    <section class="ads-card" aria-labelledby="where">
-      <div class="ads-card__head"><h2 class="ads-card__title" id="where">{{ _("Where") }}</h2></div>
-      <div class="ads-card__body ads-stack ads-gap-sm">
-        <span class="ads-cluster ads-gap-sm">{{ m.tile(g.community) }}<span class="sbe-lines"><strong>{{ g.community.name }}</strong><span class="ads-muted">{{ _("Discussions") }}</span></span></span>
-        <span class="ads-muted">{{ ngettext("Seen by the community's only member.", "Seen by the %(num)d members of the community, and by them alone.", g.community.membership_count) }}</span>
+  <aside class="abl-stack" aria-label="{{ _('Where it is published') }}">
+    <section class="abl-card" aria-labelledby="where">
+      <div class="abl-card__head"><h2 class="abl-card__title" id="where">{{ _("Where") }}</h2></div>
+      <div class="abl-card__body abl-stack abl-gap-sm">
+        <span class="abl-cluster abl-gap-sm">{{ m.tile(g.community) }}<span class="sbe-lines"><strong>{{ g.community.name }}</strong><span class="abl-muted">{{ _("Discussions") }}</span></span></span>
+        <span class="abl-muted">{{ ngettext("Seen by the community's only member.", "Seen by the %(num)d members of the community, and by them alone.", g.community.membership_count) }}</span>
       </div>
     </section>
   </aside>

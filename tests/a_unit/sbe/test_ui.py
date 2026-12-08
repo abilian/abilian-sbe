@@ -16,10 +16,10 @@ from abilian.sbe.ui import (
 
 
 def test_an_icon_is_decorative_and_carries_its_classes() -> None:
-    svg = icon("bell", "ads-icon sbe-check")
+    svg = icon("bell", "abl-icon sbe-check")
 
     assert svg.startswith("<svg")
-    assert 'class="ads-icon sbe-check"' in svg
+    assert 'class="abl-icon sbe-check"' in svg
     assert 'aria-hidden="true"' in svg
     assert "CLASS_SLOT" not in svg
 

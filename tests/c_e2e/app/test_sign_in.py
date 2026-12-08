@@ -32,7 +32,7 @@ def test_the_sign_in_page_has_no_bar_and_says_where_accounts_come_from(
 
     html = unescape(response.get_data(as_text=True))
     assert response.status_code == 200
-    assert '<body class="ads-centered">' in html
+    assert '<body class="abl-centered">' in html
     assert 'autocomplete="current-password"' in html
     assert url_for("login.forgotten_pw_form") in html
     assert "The managers of your communities invite you" in html
@@ -63,7 +63,7 @@ def test_a_failed_sign_in_comes_back_with_the_error_and_the_address(
 
     html = unescape(response.get_data(as_text=True))
     assert response.status_code == 401
-    alert = html.split('class="ads-alert ads-tone-danger" role="alert"')[1]
+    alert = html.split('class="abl-alert abl-tone-danger" role="alert"')[1]
     assert "Wrong email address or password." in alert.split("</div>")[0]
     assert f'value="{email}"' in html
 

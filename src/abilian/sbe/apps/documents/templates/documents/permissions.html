@@ -11,16 +11,16 @@
 {#- A table of people and their role on the folder, filtered and sorted on its own;
     with `controls`, each role may be taken back. -#}
 {% macro people(listing, rows, controls) %}
-<form class="ads-card__body sbe-toolbar" method="get" action="{{ request.path }}">
-  <span class="ads-input-icon">
-    <span class="ads-input-icon__addon">{{ icon("filter") }}</span>
-    <input class="ads-input" type="search" name="{{ listing.param('q') }}" value="{{ listing.search }}" placeholder="{{ _('Name or address') }}" aria-label="{{ _('Filter by name or address') }}">
+<form class="abl-card__body sbe-toolbar" method="get" action="{{ request.path }}">
+  <span class="abl-input-icon">
+    <span class="abl-input-icon__addon">{{ icon("filter") }}</span>
+    <input class="abl-input" type="search" name="{{ listing.param('q') }}" value="{{ listing.search }}" placeholder="{{ _('Name or address') }}" aria-label="{{ _('Filter by name or address') }}">
   </span>
   {% for name, value in listing.filter_fields() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-  <span class="ads-muted">{{ ngettext("%(num)d person", "%(num)d people", listing.total) }}</span>
+  <span class="abl-muted">{{ ngettext("%(num)d person", "%(num)d people", listing.total) }}</span>
 </form>
-<div class="ads-table-scroll">
-  <table class="ads-table ads-table--vcenter">
+<div class="abl-table-scroll">
+  <table class="abl-table abl-table--vcenter">
     <thead><tr>
       {{ m.sort_th(listing, "name", _("Name")) }}
       {{ m.sort_th(listing, "role", _("Role")) }}
@@ -29,31 +29,31 @@
     <tbody>
       {% for user, role, has_access in rows %}
       <tr>
-        <td class="ads-full">
-          <span class="ads-media ads-gap-sm">{{ m.avatar(user, "ads-avatar--xs") }}
+        <td class="abl-full">
+          <span class="abl-media abl-gap-sm">{{ m.avatar(user, "abl-avatar--xs") }}
             <span class="sbe-lines">
               <a class="sbe-quiet" href="{{ url_for('social.user', user_id=user.id) }}">{{ user.name }}</a>
-              <span class="ads-muted ads-truncate">{{ user.email }}</span>
+              <span class="abl-muted abl-truncate">{{ user.email }}</span>
             </span>
           </span>
         </td>
         <td>
-          <span class="ads-cluster ads-gap-sm">{{ roles.get(role | string, role) }}
-            {%- if not user.can_login %}<span class="ads-status ads-tone-neutral"><span class="ads-status__dot"></span>{{ _("Disabled") }}</span>
-            {%- elif controls and not has_access %}<span class="ads-status ads-tone-warning ads-tip" data-tip="{{ _('They may not open a folder on the way to this one') }}"><span class="ads-status__dot"></span>{{ _("Cannot reach it") }}</span>{% endif %}
+          <span class="abl-cluster abl-gap-sm">{{ roles.get(role | string, role) }}
+            {%- if not user.can_login %}<span class="abl-status abl-tone-neutral"><span class="abl-status__dot"></span>{{ _("Disabled") }}</span>
+            {%- elif controls and not has_access %}<span class="abl-status abl-tone-warning abl-tip" data-tip="{{ _('They may not open a folder on the way to this one') }}"><span class="abl-status__dot"></span>{{ _("Cannot reach it") }}</span>{% endif %}
           </span>
         </td>
         {% if controls %}
-        <td class="ads-end">
+        <td class="abl-end">
           <form method="post" action="{{ url_for('.permissions_update', **kw) }}">
             {{ csrf.field() }}
-            <button class="ads-btn ads-btn--ghost ads-btn--sm" type="submit" name="delete-user-role" value="{{ role }}:{{ user.id }}" aria-label="{{ _('Take the role away from %(name)s', name=user.name) }}">{{ icon("trash") }}</button>
+            <button class="abl-btn abl-btn--ghost abl-btn--sm" type="submit" name="delete-user-role" value="{{ role }}:{{ user.id }}" aria-label="{{ _('Take the role away from %(name)s', name=user.name) }}">{{ icon("trash") }}</button>
           </form>
         </td>
         {% endif %}
       </tr>
       {% else %}
-      <tr><td colspan="3" class="ads-muted">{{ _("No matching records found") }}</td></tr>
+      <tr><td colspan="3" class="abl-muted">{{ _("No matching records found") }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -62,62 +62,62 @@
 {% endmacro %}
 
 {% block content %}
-<div class="ads-with-aside">
-  <div class="ads-stack">
-    <section class="ads-card" aria-labelledby="who">
-      <div class="ads-card__head ads-spread">
-        <div class="ads-stack ads-gap-sm">
-          <ol class="ads-breadcrumb">
+<div class="abl-with-aside">
+  <div class="abl-stack">
+    <section class="abl-card" aria-labelledby="who">
+      <div class="abl-card__head abl-spread">
+        <div class="abl-stack abl-gap-sm">
+          <ol class="abl-breadcrumb">
             {% for crumb in breadcrumbs %}<li><a href="{{ crumb.path }}">{{ crumb.label }}</a></li>{% endfor %}
           </ol>
-          <h2 class="ads-card__title" id="who">{{ _("Who has access") }}</h2>
+          <h2 class="abl-card__title" id="who">{{ _("Who has access") }}</h2>
         </div>
-        <a class="ads-btn" href="{{ url_for('.permissions_export', **kw) }}">{{ icon("file-spreadsheet") }}{{ _("Export (spreadsheet)") }}</a>
+        <a class="abl-btn" href="{{ url_for('.permissions_export', **kw) }}">{{ icon("file-spreadsheet") }}{{ _("Export (spreadsheet)") }}</a>
       </div>
-      <form class="ads-card__body ads-spread" method="post" action="{{ url_for('.permissions_update', **kw) }}">
+      <form class="abl-card__body abl-spread" method="post" action="{{ url_for('.permissions_update', **kw) }}">
         {{ csrf.field() }}
         {% if folder.inherit_security %}
         <span class="sbe-lines">
-          <span class="ads-status ads-status--success"><span class="ads-status__dot"></span>{{ _("The community's members, as on the folder above") }}</span>
-          <span class="ads-muted">{{ _("And the people given a role here.") }}</span>
+          <span class="abl-status abl-status--success"><span class="abl-status__dot"></span>{{ _("The community's members, as on the folder above") }}</span>
+          <span class="abl-muted">{{ _("And the people given a role here.") }}</span>
         </span>
-        <button class="ads-btn" id="deactivate_inheritance" type="submit" name="action" value="deactivate_inheritance">{{ _("Keep it to the people listed here") }}</button>
+        <button class="abl-btn" id="deactivate_inheritance" type="submit" name="action" value="deactivate_inheritance">{{ _("Keep it to the people listed here") }}</button>
         {% else %}
         <span class="sbe-lines">
-          <span class="ads-status ads-tone-warning"><span class="ads-status__dot"></span>{{ _("Only the people given a role here") }}</span>
-          <span class="ads-muted">{{ _("The community's other members do not see it.") }}</span>
+          <span class="abl-status abl-tone-warning"><span class="abl-status__dot"></span>{{ _("Only the people given a role here") }}</span>
+          <span class="abl-muted">{{ _("The community's other members do not see it.") }}</span>
         </span>
-        <button class="ads-btn" id="activate_inheritance" type="submit" name="action" value="activate_inheritance">{{ _("Open it to the community's members") }}</button>
+        <button class="abl-btn" id="activate_inheritance" type="submit" name="action" value="activate_inheritance">{{ _("Open it to the community's members") }}</button>
         {% endif %}
       </form>
     </section>
 
-    <section class="ads-card" aria-labelledby="local">
-      <div class="ads-card__head ads-spread">
-        <h2 class="ads-card__title" id="local">{{ _("People given a role here") }}</h2>
-        <button class="ads-btn ads-btn--primary" type="button" data-modal-open="#modal-add-user-local-role">{{ icon("user-plus") }}{{ _("Give someone a role") }}</button>
+    <section class="abl-card" aria-labelledby="local">
+      <div class="abl-card__head abl-spread">
+        <h2 class="abl-card__title" id="local">{{ _("People given a role here") }}</h2>
+        <button class="abl-btn abl-btn--primary" type="button" data-modal-open="#modal-add-user-local-role">{{ icon("user-plus") }}{{ _("Give someone a role") }}</button>
       </div>
       {% if users_and_local_roles or local_listing.search %}{{ people(local_listing, users_and_local_roles, controls=True) }}
-      {% else %}<p class="ads-card__body ads-muted">{{ _("Nobody yet.") }}</p>{% endif %}
+      {% else %}<p class="abl-card__body abl-muted">{{ _("Nobody yet.") }}</p>{% endif %}
     </section>
 
     {% if folder.inherit_security %}
-    <section class="ads-card" aria-labelledby="inherited">
-      <div class="ads-card__head"><h2 class="ads-card__title" id="inherited">{{ _("Through the folder above") }}</h2></div>
+    <section class="abl-card" aria-labelledby="inherited">
+      <div class="abl-card__head"><h2 class="abl-card__title" id="inherited">{{ _("Through the folder above") }}</h2></div>
       {% if users_and_inherited_roles or inherited_listing.search %}{{ people(inherited_listing, users_and_inherited_roles, controls=False) }}
-      {% else %}<p class="ads-card__body ads-muted">{{ _("Nobody.") }}</p>{% endif %}
+      {% else %}<p class="abl-card__body abl-muted">{{ _("Nobody.") }}</p>{% endif %}
     </section>
     {% endif %}
   </div>
 
-  <aside class="ads-stack" aria-label="{{ _('Changes to the permissions') }}">
-    <section class="ads-card" aria-labelledby="changes">
-      <div class="ads-card__head"><h2 class="ads-card__title" id="changes">{{ _("Changes to the permissions") }}</h2></div>
+  <aside class="abl-stack" aria-label="{{ _('Changes to the permissions') }}">
+    <section class="abl-card" aria-labelledby="changes">
+      <div class="abl-card__head"><h2 class="abl-card__title" id="changes">{{ _("Changes to the permissions") }}</h2></div>
       {% if audit_entries %}
-      <ul class="ads-list">
-        {% for entry in audit_entries %}<li><span class="ads-fill">{{ entry.msg }}</span></li>{% endfor %}
+      <ul class="abl-list">
+        {% for entry in audit_entries %}<li><span class="abl-fill">{{ entry.msg }}</span></li>{% endfor %}
       </ul>
-      {% else %}<p class="ads-card__body ads-muted">{{ _("None yet.") }}</p>{% endif %}
+      {% else %}<p class="abl-card__body abl-muted">{{ _("None yet.") }}</p>{% endif %}
     </section>
   </aside>
 </div>
@@ -125,17 +125,17 @@
 
 {% block overlays %}
 {% call dialogs.form_dialog("modal-add-user-local-role", _("Give someone a role on “%(name)s”", name=folder.title), _("Give the role"), url_for(".permissions_update", **kw), "add-user-role") %}
-<div class="ads-stack">
-  <div class="ads-field">
-    <label class="ads-label" for="user-select">{{ _("Person") }}</label>
-    <input class="ads-input" type="text" id="user-select" name="user" required data-picker="{{ url_for('social.users_json', with_membership=g.community.id) }}">
+<div class="abl-stack">
+  <div class="abl-field">
+    <label class="abl-label" for="user-select">{{ _("Person") }}</label>
+    <input class="abl-input" type="text" id="user-select" name="user" required data-picker="{{ url_for('social.users_json', with_membership=g.community.id) }}">
   </div>
-  <div class="ads-field">
-    <label class="ads-label" for="role-select">{{ _("Role") }}</label>
-    <select class="ads-select" id="role-select" name="role">
+  <div class="abl-field">
+    <label class="abl-label" for="role-select">{{ _("Role") }}</label>
+    <select class="abl-select" id="role-select" name="role">
       {% for name, label in roles.items() %}<option value="{{ name }}">{{ label }}</option>{% endfor %}
     </select>
-    <small class="ads-help">{{ _("A reader sees it; a writer also adds and changes; a manager also decides who has access.") }}</small>
+    <small class="abl-help">{{ _("A reader sees it; a writer also adds and changes; a manager also decides who has access.") }}</small>
   </div>
 </div>
 {% endcall %}

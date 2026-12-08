@@ -92,7 +92,7 @@ def test_a_discussion_without_a_subject_comes_back_with_the_error(
     assert response.status_code == 200
     subject = html.split('name="title"')[1].split(">")[0]
     assert 'aria-invalid="true"' in subject
-    assert 'class="ads-error" id="title-error"' in html
+    assert 'class="abl-error" id="title-error"' in html
     assert Thread.query.count() == 0
 
 

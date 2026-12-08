@@ -13,7 +13,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 3. From a source checkout, build the scripts (`make front`) before building or installing the package; a wheel from PyPI carries them. Without them, pages lose their behaviour and a PDF opens on an empty page.
 4. Remove from deployment recipes any call to `flask assets`: the command is gone.
 5. Remove `SOCIAL_REST_API`, `PERMANENT_SESSION_LIFETIME`, `REDIS_URI` and `DRAMATIQ_ABORT_REDIS_URL` from the configuration (with or without `FLASK_`), if set: the first enabled an API that is gone, the others never took effect or fed nothing that is still used. The task queue's Redis is `DRAMATIQ_BROKER_URL`.
-6. Templates overridden by a site must be redone: every page has a new template, on ADS.
+6. Templates overridden by a site must be redone: every page has a new template, on ADS 0.4, whose classes, tokens and data attributes start with `abl-`. Ad blockers hide elements named `ads-*`, so a site's own templates and stylesheets must not use the old names.
 7. Downstream code: see the API changes below. Most of them are a new first parameter, the user.
 
 ### Added
@@ -59,6 +59,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - People see communities, never groups: the group pages are gone, and neither accounts nor communities pick groups in forms. Abilian Core keeps its groups, for rights.
 - Search needs a login: everything worth finding is members-only.
 - An anonymous visitor reaching a page that needs a user is sent to the login page.
+- The interface is on ADS 0.4, whose names start with `abl-`: ad blockers hide elements named `ads-*`, and left parts of the pages blank (the theme and the folded sidebar each visitor chose reset once).
 
 ### Removed
 

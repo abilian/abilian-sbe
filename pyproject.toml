@@ -165,7 +165,7 @@ dev = [
     "zuban>=0.10.2",
     "watchdog>=7.1.0",
     "twine>=7.0.0",
-    "abilian-ds>=0.3.0",
+    "abilian-ds>=0.4.1",
 ]
 
 [tool.uv]

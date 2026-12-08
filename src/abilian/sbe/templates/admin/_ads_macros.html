@@ -2,13 +2,13 @@
 
 {#- Whether an account may sign in, and whether it ever has. -#}
 {% macro state(user) -%}
-{% if not user.can_login %}<span class="ads-status ads-status--danger"><span class="ads-status__dot"></span>{{ _("Disabled") }}</span>
-{%- elif user.last_active %}<span class="ads-status ads-status--success"><span class="ads-status__dot"></span>{{ _("Active") }}</span>
-{%- else %}<span class="ads-status ads-tone-neutral"><span class="ads-status__dot"></span>{{ _("Never signed in") }}</span>{% endif %}
+{% if not user.can_login %}<span class="abl-status abl-status--danger"><span class="abl-status__dot"></span>{{ _("Disabled") }}</span>
+{%- elif user.last_active %}<span class="abl-status abl-status--success"><span class="abl-status__dot"></span>{{ _("Active") }}</span>
+{%- else %}<span class="abl-status abl-tone-neutral"><span class="abl-status__dot"></span>{{ _("Never signed in") }}</span>{% endif %}
 {%- endmacro %}
 
 {#- Signing in as someone, to see what they see. A POST: it changes who is signed in. -#}
-{% macro sign_in_as(user, class="ads-btn") -%}
+{% macro sign_in_as(user, class="abl-btn") -%}
 <form method="post" action="{{ url_for('admin.impersonate_post') }}">
   {{ csrf.field() }}
   <input type="hidden" name="user" value="{{ user.id }}">
@@ -29,7 +29,7 @@
 {%- if entry.verb == "create" %}{{ _("%(who)s created %(kind)s %(what)s", who=who, kind=kind, what=what) }}
 {%- elif entry.verb == "update" %}{{ _("%(who)s changed %(kind)s %(what)s", who=who, kind=kind, what=what) }}
 {%- else %}{{ _("%(who)s deleted %(kind)s %(what)s", who=who, kind=kind, what=what) }}{% endif %}
-{%- if obj and obj.community is defined and obj.community %} <span class="ads-muted">{{ _("in %(community)s", community=obj.community.name) }}</span>{% endif %}</span>
+{%- if obj and obj.community is defined and obj.community %} <span class="abl-muted">{{ _("in %(community)s", community=obj.community.name) }}</span>{% endif %}</span>
 {% if entry.verb == "update" and e.changes %}{{ field_changes(e.changes) }}{% endif %}
 {%- endmacro %}
 
@@ -39,7 +39,7 @@
 {% macro field_changes(changes) -%}
 {% set keys = changes.shown_columns() %}
 {% if keys or changes.collections %}
-<ul class="sbe-changes ads-muted">
+<ul class="sbe-changes abl-muted">
   {% for key in keys %}
   {% set values = changes.columns[key] %}
   <li><strong>{{ key }}</strong> :

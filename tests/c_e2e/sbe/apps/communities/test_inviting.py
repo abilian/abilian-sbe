@@ -343,7 +343,7 @@ def test_the_steps_say_which_is_current_and_each_row_whose_it_is(
     )
 
     assert html.count('aria-current="step"') == 1
-    assert html.count('class="ads-step sbe-step--done"') == 1
+    assert html.count('class="abl-step sbe-step--done"') == 1
     assert 'aria-label="Role of new@x.org"' in html
     assert 'aria-label="Remove new@x.org"' in html
 

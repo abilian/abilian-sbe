@@ -9,17 +9,17 @@
 {% block page_title %}{{ _("Invite members") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
 {% call wizard.frame(1, _("Invite members")) %}
-<form class="ads-card__body ads-stack" method="post" enctype="multipart/form-data" action="{{ url_for('.wizard_check_data', community_id=g.community.slug) }}">
+<form class="abl-card__body abl-stack" method="post" enctype="multipart/form-data" action="{{ url_for('.wizard_check_data', community_id=g.community.slug) }}">
   {{ csrf.field() }}
   {{ invite.fields(g.community) }}
-  <div class="ads-field">
-    <label class="ads-label" for="csv_file">{{ _("Or a spreadsheet") }}</label>
-    <input class="ads-file-input" id="csv_file" type="file" name="csv_file" accept=".csv" aria-describedby="csv-help">
-    <small class="ads-help" id="csv-help">{{ _("A CSV file, one person per line: address; first name; last name; role (member or manager). The names may be left empty: each one gives theirs on arriving.") }} <a href="{{ url_for('abilian_sbe_static', filename='csv/csv_example.csv') }}">{{ _("Download CSV file model") }}</a></small>
+  <div class="abl-field">
+    <label class="abl-label" for="csv_file">{{ _("Or a spreadsheet") }}</label>
+    <input class="abl-file-input" id="csv_file" type="file" name="csv_file" accept=".csv" aria-describedby="csv-help">
+    <small class="abl-help" id="csv-help">{{ _("A CSV file, one person per line: address; first name; last name; role (member or manager). The names may be left empty: each one gives theirs on arriving.") }} <a href="{{ url_for('abilian_sbe_static', filename='csv/csv_example.csv') }}">{{ _("Download CSV file model") }}</a></small>
   </div>
-  <div class="ads-cluster ads-gap-sm">
-    <button class="ads-btn ads-btn--primary" type="submit">{{ icon("user-plus") }}{{ _("Invite") }}</button>
-    <a class="ads-btn ads-btn--ghost" href="{{ url_for('.members', community_id=g.community.slug) }}">{{ _("Cancel") }}</a>
+  <div class="abl-cluster abl-gap-sm">
+    <button class="abl-btn abl-btn--primary" type="submit">{{ icon("user-plus") }}{{ _("Invite") }}</button>
+    <a class="abl-btn abl-btn--ghost" href="{{ url_for('.members', community_id=g.community.slug) }}">{{ _("Cancel") }}</a>
   </div>
 </form>
 {% endcall %}

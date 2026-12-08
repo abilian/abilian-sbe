@@ -3,16 +3,16 @@
 {% import "wiki/macros.html" as w with context %}
 {% block wiki_title %}{{ _("Readers list") }} · {{ page.title }}{% endblock %}
 {% block wiki_content %}
-<section class="ads-card" aria-labelledby="page-title">
-  <div class="ads-card__head"><div class="ads-stack ads-gap-sm">{{ w.page_head(page, _("Readers list")) }}</div></div>
+<section class="abl-card" aria-labelledby="page-title">
+  <div class="abl-card__head"><div class="abl-stack abl-gap-sm">{{ w.page_head(page, _("Readers list")) }}</div></div>
   {% if viewers %}
-  <ul class="ads-list">
+  <ul class="abl-list">
     {% for v in viewers | sort(attribute="viewed_at", reverse=true) %}
-    <li><span class="ads-media ads-gap-sm ads-fill">{{ m.avatar(v.user, "ads-avatar--xs") }}<a class="sbe-quiet" href="{{ url_for('social.user', user_id=v.user.id) }}">{{ v.user.name }}</a></span><span class="ads-muted">{{ m.time(v.viewed_at) }}</span></li>
+    <li><span class="abl-media abl-gap-sm abl-fill">{{ m.avatar(v.user, "abl-avatar--xs") }}<a class="sbe-quiet" href="{{ url_for('social.user', user_id=v.user.id) }}">{{ v.user.name }}</a></span><span class="abl-muted">{{ m.time(v.viewed_at) }}</span></li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("Nobody has read it yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("Nobody has read it yet.") }}</p>
   {% endif %}
 </section>
 {% endblock %}

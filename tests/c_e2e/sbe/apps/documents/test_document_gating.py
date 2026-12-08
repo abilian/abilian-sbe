@@ -138,7 +138,7 @@ def test_a_reader_can_download_a_selection_from_a_folder(
         )
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    bar = html.split('class="ads-bulkbar"')[1].split("</div>")[0]
+    bar = html.split('class="abl-bulkbar"')[1].split("</div>")[0]
     assert 'value="download"' in bar
     assert 'value="delete"' not in bar
     assert "#modal-move-files" not in bar

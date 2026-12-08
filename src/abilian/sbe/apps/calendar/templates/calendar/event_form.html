@@ -13,46 +13,46 @@
     yet is `suggested` (office hours), the day left to the person. -#}
 {% macro moment(field, label, suggested) %}
 {% set day, _sep, time = field._value().partition(" ") %}
-<fieldset class="ads-field sbe-fieldset">
-  <legend class="ads-label ads-label--required">{{ label }}</legend>
-  <div class="ads-cluster ads-gap-sm">
-    <input class="ads-input sbe-fit" type="date" id="{{ field.id }}" name="{{ field.name }}" value="{{ day }}" required aria-label="{{ _('Day') }}" {{ fields.invalid(field) }}>
-    <input class="ads-input sbe-fit" type="time" id="{{ field.id }}-time" name="{{ field.name }}" value="{{ time or suggested }}" required aria-label="{{ _('Time') }}">
+<fieldset class="abl-field sbe-fieldset">
+  <legend class="abl-label abl-label--required">{{ label }}</legend>
+  <div class="abl-cluster abl-gap-sm">
+    <input class="abl-input sbe-fit" type="date" id="{{ field.id }}" name="{{ field.name }}" value="{{ day }}" required aria-label="{{ _('Day') }}" {{ fields.invalid(field) }}>
+    <input class="abl-input sbe-fit" type="time" id="{{ field.id }}-time" name="{{ field.name }}" value="{{ time or suggested }}" required aria-label="{{ _('Time') }}">
   </div>
   {{ fields.errors(field) }}
 </fieldset>
 {% endmacro %}
 
 {% block content %}
-<form class="ads-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="event-form">
+<form class="abl-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="event-form">
   {{ form.csrf_token }}
-  <div class="ads-card__head"><h2 class="ads-card__title" id="event-form">{{ _("New event") if creating else _("Edit event") }}</h2></div>
-  <div class="ads-card__body ads-stack">
-    <div class="ads-field">
-      <label class="ads-label ads-label--required" for="{{ form.title.id }}">{{ _("Title") }}</label>
-      <input class="ads-input" id="{{ form.title.id }}" name="{{ form.title.name }}" type="text" value="{{ form.title.data or '' }}" required {{ fields.invalid(form.title) }}>
+  <div class="abl-card__head"><h2 class="abl-card__title" id="event-form">{{ _("New event") if creating else _("Edit event") }}</h2></div>
+  <div class="abl-card__body abl-stack">
+    <div class="abl-field">
+      <label class="abl-label abl-label--required" for="{{ form.title.id }}">{{ _("Title") }}</label>
+      <input class="abl-input" id="{{ form.title.id }}" name="{{ form.title.name }}" type="text" value="{{ form.title.data or '' }}" required {{ fields.invalid(form.title) }}>
       {{ fields.errors(form.title) }}
     </div>
-    <div class="ads-grid ads-col-sm">
+    <div class="abl-grid abl-col-sm">
       {{ moment(form.start, _("Starts"), "09:00") }}
       {{ moment(form.end, _("Ends"), "18:00") }}
     </div>
-    <div class="ads-field">
-      <label class="ads-label" for="{{ form.location.id }}">{{ _("Where") }}</label>
-      <input class="ads-input" id="{{ form.location.id }}" name="{{ form.location.name }}" type="text" value="{{ form.location.data or '' }}" {{ fields.invalid(form.location) }}>
+    <div class="abl-field">
+      <label class="abl-label" for="{{ form.location.id }}">{{ _("Where") }}</label>
+      <input class="abl-input" id="{{ form.location.id }}" name="{{ form.location.name }}" type="text" value="{{ form.location.data or '' }}" {{ fields.invalid(form.location) }}>
       {{ fields.errors(form.location) }}
     </div>
-    <div class="ads-field">
-      <label class="ads-label" for="{{ form.url.id }}">{{ _("A link to read more") }}</label>
-      <input class="ads-input" id="{{ form.url.id }}" name="{{ form.url.name }}" type="url" value="{{ form.url.data or '' }}" placeholder="https://" {{ fields.invalid(form.url) }}>
+    <div class="abl-field">
+      <label class="abl-label" for="{{ form.url.id }}">{{ _("A link to read more") }}</label>
+      <input class="abl-input" id="{{ form.url.id }}" name="{{ form.url.name }}" type="url" value="{{ form.url.data or '' }}" placeholder="https://" {{ fields.invalid(form.url) }}>
       {{ fields.errors(form.url) }}
     </div>
     {{ fields.message_field(form.description, _("What it is")) }}
     {{ m.files_field([] if creating else view.obj.attachments) }}
   </div>
-  <div class="ads-card__foot ads-cluster ads-gap-sm">
-    <button class="ads-btn ads-btn--primary" type="submit" name="__action" value="{{ 'create' if creating else 'edit' }}">{{ _("Post this event") if creating else _("Save") }}</button>
-    <a class="ads-btn ads-btn--ghost" href="{{ url_for('.index', **kw) if creating else url_for(view.obj) }}">{{ _("Cancel") }}</a>
+  <div class="abl-card__foot abl-cluster abl-gap-sm">
+    <button class="abl-btn abl-btn--primary" type="submit" name="__action" value="{{ 'create' if creating else 'edit' }}">{{ _("Post this event") if creating else _("Save") }}</button>
+    <a class="abl-btn abl-btn--ghost" href="{{ url_for('.index', **kw) if creating else url_for(view.obj) }}">{{ _("Cancel") }}</a>
   </div>
 </form>
 {% endblock %}

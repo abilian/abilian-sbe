@@ -78,7 +78,7 @@ def test_a_search_counts_what_it_found_under_each_pill(
 ) -> None:
     html = _page(client, people["member"], community1, q="member")
 
-    pills = html.split('class="ads-pills"')[1].split("</ul>")[0]
+    pills = html.split('class="abl-pills"')[1].split("</ul>")[0]
     assert "All (1)" in pills
     assert "Managers (0)" in pills
     assert "role=manager&q=member" in pills

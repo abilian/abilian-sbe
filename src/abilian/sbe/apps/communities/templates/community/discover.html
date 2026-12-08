@@ -6,32 +6,32 @@
 {% block page_title %}{{ _("Communities to discover") }}{% endblock %}
 {% block heading %}{{ _("Communities to discover") }}{% endblock %}
 {% block body %}
-<div class="ads-card">
+<div class="abl-card">
   {% if communities %}
-  <ul class="ads-list">
+  <ul class="abl-list">
     {% for community in communities %}
     {% set its_managers = managers.get(community.id, []) %}
     <li>
       {{ m.tile(community, "sbe-tile--lg", image=false) }}
-      <span class="ads-fill sbe-lines">
+      <span class="abl-fill sbe-lines">
         <strong>{{ community.name }}</strong>
-        {% if community.description %}<span class="ads-muted">{{ community.description }}</span>{% endif %}
-        <span class="ads-muted ads-cluster ads-gap-sm">
+        {% if community.description %}<span class="abl-muted">{{ community.description }}</span>{% endif %}
+        <span class="abl-muted abl-cluster abl-gap-sm">
           {% if its_managers %}<span>{{ _("Managed by %(names)s", names=its_managers | map(attribute="name") | join(", ")) }}</span>{% endif %}
           <span>{{ ngettext("%(num)d member", "%(num)d members", community.membership_count) }}</span>
           <span>{{ _("Active") }} {{ m.time(community.last_active_at) }}</span>
         </span>
       </span>
       {% if community.id in asked %}
-      <span class="ads-badge ads-tone-neutral">{{ _("Asked") }}</span>
+      <span class="abl-badge abl-tone-neutral">{{ _("Asked") }}</span>
       {% else %}
       <form method="post" action="{{ url_for('.discover') }}">
         {{ csrf.field() }}
         <input type="hidden" name="community" value="{{ community.slug }}">
         {% if community.visibility == ON_REQUEST %}
-        <button class="ads-btn" type="submit" name="action" value="ask" aria-label="{{ _('Ask to join %(name)s', name=community.name) }}">{{ _("Ask to join") }}</button>
+        <button class="abl-btn" type="submit" name="action" value="ask" aria-label="{{ _('Ask to join %(name)s', name=community.name) }}">{{ _("Ask to join") }}</button>
         {% else %}
-        <button class="ads-btn ads-btn--primary" type="submit" name="action" value="join" aria-label="{{ _('Join %(name)s', name=community.name) }}">{{ icon("user-plus") }}{{ _("Join") }}</button>
+        <button class="abl-btn abl-btn--primary" type="submit" name="action" value="join" aria-label="{{ _('Join %(name)s', name=community.name) }}">{{ icon("user-plus") }}{{ _("Join") }}</button>
         {% endif %}
       </form>
       {% endif %}
@@ -39,7 +39,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("No other community is open for now.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("No other community is open for now.") }}</p>
   {% endif %}
 </div>
 {% endblock %}

@@ -194,7 +194,7 @@ def test_the_tabs_say_what_each_part_is(client: FlaskClient, admin_user: User) -
     with client_login(client, admin_user):
         html = client.get(url_for("admin.dashboard")).get_data(as_text=True)
 
-    tabs = html.split('<ul class="ads-tabs">')[1].split("</ul>")[0]
+    tabs = html.split('<ul class="abl-tabs">')[1].split("</ul>")[0]
     names = [part.split("</a>")[0].split(">")[-1] for part in tabs.split("<li>")[1:]]
     assert names == [
         "Overview",

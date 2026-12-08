@@ -7,39 +7,39 @@
 {% set kw = {"community_id": g.community.slug, "title": page.title} %}
 {% block wiki_title %}{{ page.title }}{% endblock %}
 {% block wiki_content %}
-<article class="ads-card" aria-labelledby="page-title">
-  <div class="ads-card__head ads-spread">
-    <div class="ads-stack ads-gap-sm">
+<article class="abl-card" aria-labelledby="page-title">
+  <div class="abl-card__head abl-spread">
+    <div class="abl-stack abl-gap-sm">
       {{ w.page_head(page) }}
-      <span class="ads-muted ads-cluster ads-gap-sm">
-        {%- if last.author %}{{ _("Modified by") }} {{ m.avatar(last.author, "ads-avatar--xs") }}{{ last.author.name }},{% else %}{{ _("Modified") }}{% endif %} {{ m.time(last.created_at) }} · <a href="{{ url_for('.page_changes', **kw) }}">{{ ngettext("%(num)d revision", "%(num)d revisions", page.revisions | length) }}</a>
+      <span class="abl-muted abl-cluster abl-gap-sm">
+        {%- if last.author %}{{ _("Modified by") }} {{ m.avatar(last.author, "abl-avatar--xs") }}{{ last.author.name }},{% else %}{{ _("Modified") }}{% endif %} {{ m.time(last.created_at) }} · <a href="{{ url_for('.page_changes', **kw) }}">{{ ngettext("%(num)d revision", "%(num)d revisions", page.revisions | length) }}</a>
       </span>
     </div>
-    <div class="ads-cluster ads-gap-sm">
-      <a class="ads-btn ads-btn--primary" href="{{ url_for('.page_edit', **kw) }}">{{ icon("pencil") }}{{ _("Edit") }}</a>
-      <details class="ads-dropdown">
-        <summary class="ads-btn ads-btn--ghost" aria-label="{{ _('More actions on the page') }}">{{ icon("dots-vertical") }}</summary>
-        <div class="ads-menu">
-          <a class="ads-menu__item" href="{{ url_for('.page_changes', **kw) }}">{{ icon("history") }}{{ _("History") }}</a>
-          <a class="ads-menu__item" href="{{ url_for('.page_source', **kw) }}">{{ icon("file-text") }}{{ _("Source") }}</a>
-          <button class="ads-menu__item" type="button" data-modal-open="#upload-files">{{ icon("paperclip") }}{{ _("Attach files") }}</button>
-          {% if viewers %}<a class="ads-menu__item" href="{{ url_for('.page_viewers', **kw) }}">{{ icon("eye") }}{{ _("Readers list") }}</a>{% endif %}
-          <div class="ads-menu__sep"></div>
-          <button class="ads-menu__item ads-menu__item--danger" type="button" data-modal-open="#modal-delete">{{ icon("trash") }}{{ _("Delete the page") }}</button>
+    <div class="abl-cluster abl-gap-sm">
+      <a class="abl-btn abl-btn--primary" href="{{ url_for('.page_edit', **kw) }}">{{ icon("pencil") }}{{ _("Edit") }}</a>
+      <details class="abl-dropdown">
+        <summary class="abl-btn abl-btn--ghost" aria-label="{{ _('More actions on the page') }}">{{ icon("dots-vertical") }}</summary>
+        <div class="abl-menu">
+          <a class="abl-menu__item" href="{{ url_for('.page_changes', **kw) }}">{{ icon("history") }}{{ _("History") }}</a>
+          <a class="abl-menu__item" href="{{ url_for('.page_source', **kw) }}">{{ icon("file-text") }}{{ _("Source") }}</a>
+          <button class="abl-menu__item" type="button" data-modal-open="#upload-files">{{ icon("paperclip") }}{{ _("Attach files") }}</button>
+          {% if viewers %}<a class="abl-menu__item" href="{{ url_for('.page_viewers', **kw) }}">{{ icon("eye") }}{{ _("Readers list") }}</a>{% endif %}
+          <div class="abl-menu__sep"></div>
+          <button class="abl-menu__item abl-menu__item--danger" type="button" data-modal-open="#modal-delete">{{ icon("trash") }}{{ _("Delete the page") }}</button>
         </div>
       </details>
     </div>
   </div>
-  <div class="ads-card__body ads-prose">{{ page.body_html | safe }}</div>
+  <div class="abl-card__body abl-prose">{{ page.body_html | safe }}</div>
   {% if page.attachments %}
-  <section class="ads-card__body ads-stack ads-gap-sm" id="attachments" aria-labelledby="page-files">
+  <section class="abl-card__body abl-stack abl-gap-sm" id="attachments" aria-labelledby="page-files">
     <h3 class="sbe-section-title" id="page-files">{{ _("Attachments") }}</h3>
-    <ul class="ads-list">
+    <ul class="abl-list">
       {% for attachment in page.attachments %}
       <li>
         {{ file_icon(attachment.name) }}
-        <span class="ads-fill sbe-lines"><a class="sbe-quiet" href="{{ url_for('.attachment_download', attachment=attachment.id, **kw) }}">{{ attachment.name }}</a><span class="ads-muted">{{ attachment.content_length | filesize }}</span></span>
-        <button class="ads-btn ads-btn--ghost ads-btn--sm" type="button" data-modal-open="#modal-delete-attachment-{{ attachment.id }}" aria-label="{{ _('Delete %(name)s', name=attachment.name) }}">{{ icon("trash") }}</button>
+        <span class="abl-fill sbe-lines"><a class="sbe-quiet" href="{{ url_for('.attachment_download', attachment=attachment.id, **kw) }}">{{ attachment.name }}</a><span class="abl-muted">{{ attachment.content_length | filesize }}</span></span>
+        <button class="abl-btn abl-btn--ghost abl-btn--sm" type="button" data-modal-open="#modal-delete-attachment-{{ attachment.id }}" aria-label="{{ _('Delete %(name)s', name=attachment.name) }}">{{ icon("trash") }}</button>
       </li>
       {% endfor %}
     </ul>
@@ -50,7 +50,7 @@
 
 {% block overlays %}
 {% call w.dialog("upload-files", _("Attach files to the page"), url_for(".attachment_upload", **kw), "upload") %}
-<input class="ads-file-input" type="file" name="attachments" multiple required aria-label="{{ _('Files to attach') }}">
+<input class="abl-file-input" type="file" name="attachments" multiple required aria-label="{{ _('Files to attach') }}">
 {% endcall %}
 
 {% call w.dialog("modal-delete", _("Delete the page “%(title)s”?", title=page.title), url_for(".page_delete", community_id=g.community.slug), danger=true) %}

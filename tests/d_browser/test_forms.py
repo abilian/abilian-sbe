@@ -29,7 +29,7 @@ ATTACHMENT_BODY = b"attached through the browser"
 UPLOAD_URL = re.compile(r"/upload/(\?|$)")
 EDITOR = ".richtext-content .ProseMirror"
 #: A post's text on a thread's page.
-POST_BODY = '[id^="post_"] .ads-prose'
+POST_BODY = '[id^="post_"] .abl-prose'
 
 
 def test_a_thread_with_an_attachment(
@@ -203,7 +203,7 @@ def test_a_message_can_be_posted_without_the_editor(
         f"{base_url}/communities/{COMMUNITY}/forum/new_thread/",
         wait_until="networkidle",
     )
-    expect(page.locator(".ads-editor")).to_be_hidden()
+    expect(page.locator(".abl-editor")).to_be_hidden()
 
     page.fill("#title", "Posted through the plain field")
     page.fill("#message", "<p>No editor <em>here</em>.</p>")

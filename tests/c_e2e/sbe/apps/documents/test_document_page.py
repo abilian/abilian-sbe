@@ -327,7 +327,7 @@ def test_what_an_action_says_shows_on_the_page_it_leads_to(
     assert response.status_code == 200
     alerts = [
         part.split("</div>")[0]
-        for part in html.split('class="ads-alert ads-tone-success"')[1:]
+        for part in html.split('class="abl-alert abl-tone-success"')[1:]
     ]
     assert any("Document properties successfully edited." in a for a in alerts)
 
@@ -374,7 +374,7 @@ def test_everything_in_a_folder_is_a_tree(
     html = unescape(response.get_data(as_text=True))
     assert "Everything in it" in html
     nested = html.split(">Minutes</span>")[1].split("</li>")[0]
-    assert 'class="ads-tree ads-tree--nested"' in nested
+    assert 'class="abl-tree abl-tree--nested"' in nested
     assert "2026.txt" in nested
 
 

@@ -4,31 +4,31 @@
 {% extends "ads_community.html" %}
 {% block page_title %}{{ _("Everything in it") }} · {{ folder.title }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<section class="ads-card" aria-labelledby="folder-title">
-  <div class="ads-card__head">
-    <div class="ads-stack ads-gap-sm">
-      <ol class="ads-breadcrumb">
+<section class="abl-card" aria-labelledby="folder-title">
+  <div class="abl-card__head">
+    <div class="abl-stack abl-gap-sm">
+      <ol class="abl-breadcrumb">
         {% for crumb in breadcrumbs %}<li><a href="{{ crumb.path }}">{{ crumb.label }}</a></li>{% endfor %}
       </ol>
-      <h2 class="ads-card__title" id="folder-title">{{ _("Everything in it") }}</h2>
+      <h2 class="abl-card__title" id="folder-title">{{ _("Everything in it") }}</h2>
     </div>
   </div>
-  <div class="ads-card__body">
+  <div class="abl-card__body">
     {% if tree %}
-    <ul class="ads-tree">
+    <ul class="abl-tree">
       {% for hit, kind, children in tree recursive %}
       {% set owner = owners.get(hit.owner) %}
-      <li class="ads-tree__node">
-        <span class="ads-cluster ads-gap-sm">
-          <a class="sbe-quiet ads-cluster ads-gap-sm" href="{{ url_for(hit) }}">{{ folder_icon() if kind == "folder" else file_icon(hit.name) }}<span>{{ hit.name }}</span></a>
-          <span class="ads-muted">{{ m.time(hit.created_at) }}{% if owner %} · {{ owner.name }}{% endif %}</span>
+      <li class="abl-tree__node">
+        <span class="abl-cluster abl-gap-sm">
+          <a class="sbe-quiet abl-cluster abl-gap-sm" href="{{ url_for(hit) }}">{{ folder_icon() if kind == "folder" else file_icon(hit.name) }}<span>{{ hit.name }}</span></a>
+          <span class="abl-muted">{{ m.time(hit.created_at) }}{% if owner %} · {{ owner.name }}{% endif %}</span>
         </span>
-        {% if children %}<ul class="ads-tree ads-tree--nested">{{ loop(children) }}</ul>{% endif %}
+        {% if children %}<ul class="abl-tree abl-tree--nested">{{ loop(children) }}</ul>{% endif %}
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="ads-muted">{{ _("This folder is empty.") }}</p>
+    <p class="abl-muted">{{ _("This folder is empty.") }}</p>
     {% endif %}
   </div>
 </section>

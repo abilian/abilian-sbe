@@ -73,7 +73,7 @@ def test_each_member_s_threads_are_counted_without_loading_them(
     assert response.status_code == 200
     html = unescape(response.get_data(as_text=True))
     (row,) = (row for row in html.split("<tr") if "Ann Member" in row)
-    assert '<td class="ads-end ads-col--secondary">2</td>' in row
+    assert '<td class="abl-end abl-col--secondary">2</td>' in row
     thread_queries = [s for s in statements if "JOIN forum_thread" in s]
     assert thread_queries
     assert all("count(" in s for s in thread_queries)

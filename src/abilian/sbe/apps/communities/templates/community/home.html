@@ -6,33 +6,33 @@
 {% set admin = is_site_admin() %}
 {% block page_title %}{{ _("Communities") if admin else _("My communities") }}{% endblock %}
 {% block heading %}{{ _("Communities") if admin else _("My communities") }}{% endblock %}
-{% block actions %}<a class="ads-btn ads-btn--ghost" href="{{ url_for('.discover') }}">{{ icon("world") }}{{ _("Discover the other communities") }}</a>{% if admin %}<a class="ads-btn ads-btn--primary" href="{{ url_for('.new') }}">{{ icon("plus") }}{{ _("New community") }}</a>{% endif %}{% endblock %}
+{% block actions %}<a class="abl-btn abl-btn--ghost" href="{{ url_for('.discover') }}">{{ icon("world") }}{{ _("Discover the other communities") }}</a>{% if admin %}<a class="abl-btn abl-btn--primary" href="{{ url_for('.new') }}">{{ icon("plus") }}{{ _("New community") }}</a>{% endif %}{% endblock %}
 {% block body %}
-<div class="ads-card">
-  <div class="ads-card__head ads-spread">
-    <ul class="ads-pills" aria-label="{{ _('Order') }}">
-      <li><a class="ads-pill" href="{{ url_for('.index', sort='alpha', q=search or none) }}" {{ 'aria-current="page"' | safe if sort_order != "activity" }}>{{ _("By name") }}</a></li>
-      <li><a class="ads-pill" href="{{ url_for('.index', sort='activity', q=search or none) }}" {{ 'aria-current="page"' | safe if sort_order == "activity" }}>{{ _("By activity") }}</a></li>
+<div class="abl-card">
+  <div class="abl-card__head abl-spread">
+    <ul class="abl-pills" aria-label="{{ _('Order') }}">
+      <li><a class="abl-pill" href="{{ url_for('.index', sort='alpha', q=search or none) }}" {{ 'aria-current="page"' | safe if sort_order != "activity" }}>{{ _("By name") }}</a></li>
+      <li><a class="abl-pill" href="{{ url_for('.index', sort='activity', q=search or none) }}" {{ 'aria-current="page"' | safe if sort_order == "activity" }}>{{ _("By activity") }}</a></li>
     </ul>
-    <span class="ads-cluster ads-gap-sm">
-      <span class="ads-muted">{{ ngettext("%(num)d community", "%(num)d communities", my_communities | length) }}</span>
+    <span class="abl-cluster abl-gap-sm">
+      <span class="abl-muted">{{ ngettext("%(num)d community", "%(num)d communities", my_communities | length) }}</span>
       <form method="get" action="{{ url_for('.index') }}">
-        <span class="ads-input-icon">
-          <span class="ads-input-icon__addon">{{ icon("filter") }}</span>
-          <input class="ads-input" type="search" name="q" value="{{ search }}" placeholder="{{ _('Name') }}" aria-label="{{ _('Filter the communities by name') }}">
+        <span class="abl-input-icon">
+          <span class="abl-input-icon__addon">{{ icon("filter") }}</span>
+          <input class="abl-input" type="search" name="q" value="{{ search }}" placeholder="{{ _('Name') }}" aria-label="{{ _('Filter the communities by name') }}">
         </span>
       </form>
     </span>
   </div>
   {% if my_communities %}
-  <ul class="ads-list">
+  <ul class="abl-list">
     {% for community in my_communities %}
     <li>
       {{ m.tile(community, "sbe-tile--lg") }}
-      <span class="ads-fill sbe-lines">
+      <span class="abl-fill sbe-lines">
         <a class="sbe-quiet" href="{{ url_for(community) }}"><strong>{{ community.name }}</strong></a>
-        {% if community.description %}<span class="ads-muted">{{ community.description }}</span>{% endif %}
-        <span class="ads-muted ads-cluster ads-gap-sm">
+        {% if community.description %}<span class="abl-muted">{{ community.description }}</span>{% endif %}
+        <span class="abl-muted abl-cluster abl-gap-sm">
           <span>{{ ngettext("%(num)d member", "%(num)d members", community.membership_count) }}</span>
           <span>{{ ngettext("%(num)d document", "%(num)d documents", community.document_count) }}</span>
           <span>{{ _("Active") }} {{ m.time(community.last_active_at) }}</span>
@@ -42,9 +42,9 @@
     {% endfor %}
   </ul>
   {% elif search %}
-  <p class="ads-card__body ads-muted">{{ _("No community has “%(search)s” in its name.", search=search) }}</p>
+  <p class="abl-card__body abl-muted">{{ _("No community has “%(search)s” in its name.", search=search) }}</p>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("You're not a member of a community yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("You're not a member of a community yet.") }}</p>
   {% endif %}
 </div>
 {% endblock %}

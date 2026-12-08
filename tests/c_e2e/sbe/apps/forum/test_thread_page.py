@@ -117,5 +117,5 @@ def test_an_empty_reply_comes_back_on_the_thread_with_its_error(
     assert response.status_code == 200
     assert "Budget 2027" in html
     reply = html.split('id="reply"')[1]
-    assert 'class="ads-error" id="message-error"' in reply
+    assert 'class="abl-error" id="message-error"' in reply
     assert len(thread.posts) == 2

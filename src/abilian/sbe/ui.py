@@ -31,7 +31,7 @@ def _icons() -> dict[str, str]:
     return json.loads(ICONS.read_text())
 
 
-def icon(name: str, classes: str = "ads-icon") -> Markup:
+def icon(name: str, classes: str = "abl-icon") -> Markup:
     """An icon, decorative: whatever carries it says what it means.
 
     An unknown name raises `KeyError`, so a misspelt or missing icon fails at

@@ -5,31 +5,31 @@
 {% import "forum/_head.html" as f with context %}
 {% block page_title %}{{ _("Discussions") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<div class="ads-card">
+<div class="abl-card">
   {{ f.head("week" if filter == "week" else "latest") }}
   {#- Narrows the threads to those whose title has the words, across all of the
       community's threads, on the server. -#}
   <div class="sbe-toolbar">
-    <form class="ads-input-icon" method="get" action="{{ request.path }}" role="search">
-      <span class="ads-input-icon__addon">{{ icon("filter") }}</span>
-      <input class="ads-input" type="search" name="q" value="{{ q }}" placeholder="{{ _('Filter discussions') }}" aria-label="{{ _('Filter discussions by title') }}">
+    <form class="abl-input-icon" method="get" action="{{ request.path }}" role="search">
+      <span class="abl-input-icon__addon">{{ icon("filter") }}</span>
+      <input class="abl-input" type="search" name="q" value="{{ q }}" placeholder="{{ _('Filter discussions') }}" aria-label="{{ _('Filter discussions by title') }}">
     </form>
     {% if q %}<a href="{{ request.path }}">{{ _("Show all") }}</a>{% endif %}
   </div>
   {% if threads %}
-  <div class="ads-table-scroll">
-    <table class="ads-table ads-table--vcenter">
-      <thead><tr><th>{{ _("Subject") }}</th><th class="ads-end ads-col--secondary">{{ _("Replies") }}</th><th class="ads-end ads-col--secondary">{{ _("Last post") }}</th></tr></thead>
+  <div class="abl-table-scroll">
+    <table class="abl-table abl-table--vcenter">
+      <thead><tr><th>{{ _("Subject") }}</th><th class="abl-end abl-col--secondary">{{ _("Replies") }}</th><th class="abl-end abl-col--secondary">{{ _("Last post") }}</th></tr></thead>
       <tbody>
         {% for thread in threads %}{{ m.thread_row(thread, unread.get(thread, 0)) }}{% endfor %}
       </tbody>
     </table>
   </div>
   {% else %}
-  <div class="ads-card__body ads-muted">{% if q %}{{ _("No discussion has these words in its title.") }}{% else %}{{ _("No discussion has been started in this community yet.") }}{% endif %}</div>
+  <div class="abl-card__body abl-muted">{% if q %}{{ _("No discussion has these words in its title.") }}{% else %}{{ _("No discussion has been started in this community yet.") }}{% endif %}</div>
   {% endif %}
   {% if has_more %}
-  <div class="ads-card__foot"><a href="{{ url_for('forum.archives', community_id=g.community.slug) }}">{{ _("All the discussions, by month") }}</a></div>
+  <div class="abl-card__foot"><a href="{{ url_for('forum.archives', community_id=g.community.slug) }}">{{ _("All the discussions, by month") }}</a></div>
   {% endif %}
 </div>
 {% endblock %}

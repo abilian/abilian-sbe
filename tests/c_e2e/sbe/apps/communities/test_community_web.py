@@ -48,13 +48,13 @@ def test_my_communities_are_filtered_by_name_from_the_bar(
         found = client.get(url_for("communities.index", q="GARDEN"))
         none = client.get(url_for("communities.index", q="%"))
 
-    menu = html.split('class="ads-menu sbe-menu-wide"')[1]
+    menu = html.split('class="abl-menu sbe-menu-wide"')[1]
     assert f'action="{url_for("communities.index")}"' in menu.split("</form>")[0]
-    listed = found.get_data(as_text=True).split('class="ads-list"')[1]
+    listed = found.get_data(as_text=True).split('class="abl-list"')[1]
     assert "Gardening club" in listed
     assert community1.name not in listed
     assert (
-        "Gardening club" not in none.get_data(as_text=True).split("ads-card__head")[1]
+        "Gardening club" not in none.get_data(as_text=True).split("abl-card__head")[1]
     )
 
 

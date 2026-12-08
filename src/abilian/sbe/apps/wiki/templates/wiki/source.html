@@ -3,8 +3,8 @@
 {% import "wiki/macros.html" as w with context %}
 {% block wiki_title %}{{ _("Source") }} · {{ page.title }}{% endblock %}
 {% block wiki_content %}
-<article class="ads-card" aria-labelledby="page-title">
-  <div class="ads-card__head"><div class="ads-stack ads-gap-sm">{{ w.page_head(page, _("Source")) }}</div></div>
-  <div class="ads-card__body"><pre class="sbe-source">{{ page.body_src }}</pre></div>
+<article class="abl-card" aria-labelledby="page-title">
+  <div class="abl-card__head"><div class="abl-stack abl-gap-sm">{{ w.page_head(page, _("Source")) }}</div></div>
+  <div class="abl-card__body"><pre class="sbe-source">{{ page.body_src }}</pre></div>
 </article>
 {% endblock %}

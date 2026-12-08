@@ -2,7 +2,7 @@
  * folded sidebar.
  *
  * `ads/shell.html` loads this file twice, blocking (a plain <script src>, not `defer`): in
- * <head>, where it sets the theme on <html>, and as the first child of `.ads-app`, where it
+ * <head>, where it sets the theme on <html>, and as the first child of `.abl-app`, where it
  * folds or unfolds that element. Restored after first paint, the theme is a white flash on
  * every navigation for anyone who chose dark, and the fold is the page jumping sideways.
  *
@@ -13,16 +13,16 @@
 (function () {
   try {
     var here = document.currentScript && document.currentScript.parentNode;
-    if (here && here.classList && here.classList.contains("ads-app")) {
+    if (here && here.classList && here.classList.contains("abl-app")) {
       // Only a sidebar folds. The choice is kept per origin, so it may come from
       // another application on the same host; applied to a horizontal bar, the
       // folded layout squeezed it into a rail's width and its parts overlapped.
-      var folded = localStorage.getItem("ads-sidebar-folded");
-      if (folded && !here.classList.contains("ads-app--horizontal")) {
-        here.classList.toggle("ads-app--folded", folded === "1");
+      var folded = localStorage.getItem("abl-sidebar-folded");
+      if (folded && !here.classList.contains("abl-app--horizontal")) {
+        here.classList.toggle("abl-app--folded", folded === "1");
       }
     } else {
-      var theme = localStorage.getItem("ads-theme");
+      var theme = localStorage.getItem("abl-theme");
       if (theme) document.documentElement.setAttribute("data-theme", theme);
     }
   } catch (e) {

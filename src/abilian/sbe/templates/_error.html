@@ -4,12 +4,12 @@
 {% extends "ads_centered.html" %}
 {% block page_title %}{{ self.title() }}{% endblock %}
 {% block content %}
-<div class="ads-card">
-  <div class="ads-empty">
-    <div class="ads-empty__header">{% block code %}{% endblock %}</div>
-    <h1 class="ads-empty__title">{% block title %}{% endblock %}</h1>
-    <p class="ads-empty__subtitle">{% block message %}{% endblock %}</p>
-    <a class="ads-btn ads-btn--primary" href="{{ url_for('main.home') }}">{{ _("Back to my feed") }}</a>
+<div class="abl-card">
+  <div class="abl-empty">
+    <div class="abl-empty__header">{% block code %}{% endblock %}</div>
+    <h1 class="abl-empty__title">{% block title %}{% endblock %}</h1>
+    <p class="abl-empty__subtitle">{% block message %}{% endblock %}</p>
+    <a class="abl-btn abl-btn--primary" href="{{ url_for('main.home') }}">{{ _("Back to my feed") }}</a>
   </div>
 </div>
 {% endblock %}

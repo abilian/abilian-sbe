@@ -8,25 +8,25 @@
 {% set community = g.community %}
 {% block page_title %}{{ _("Settings") }} · {{ community.name }}{% endblock %}
 {% block content %}
-<div class="ads-with-aside">
-  <form class="ads-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="settings">
+<div class="abl-with-aside">
+  <form class="abl-card" id="edit-form" method="post" action="{{ request.path }}" enctype="multipart/form-data" aria-labelledby="settings">
     {{ form.csrf_token }}
-    <div class="ads-card__head"><h2 class="ads-card__title" id="settings">{{ _("The community's settings") }}</h2></div>
-    <div class="ads-card__body ads-stack">
+    <div class="abl-card__head"><h2 class="abl-card__title" id="settings">{{ _("The community's settings") }}</h2></div>
+    <div class="abl-card__body abl-stack">
       {{ c.name(form) }}
       {{ c.description(form) }}
-      <div class="ads-field">
-        <span class="ads-label">{{ _("Its image") }}</span>
-        <div class="ads-media">
+      <div class="abl-field">
+        <span class="abl-label">{{ _("Its image") }}</span>
+        <div class="abl-media">
           {{ m.tile(community) }}
-          <div class="ads-stack ads-gap-sm">
+          <div class="abl-stack abl-gap-sm">
             {#- Sent as soon as it is picked (`widgets/image.js`). -#}
             <div class="js-widget sbe-uploader" data-init-with="imageInput" data-init-params='{"width": 64, "height": 64, "resize_mode": "CROP"}'>
-              <label class="ads-btn js-file-button">{{ icon("photo") }}{{ _("Change the image") }}<input class="sbe-sr-only" type="file" name="{{ form.image.name }}" accept="image/png, image/jpeg"></label>
+              <label class="abl-btn js-file-button">{{ icon("photo") }}{{ _("Change the image") }}<input class="sbe-sr-only" type="file" name="{{ form.image.name }}" accept="image/png, image/jpeg"></label>
               <div class="selected-files sbe-uploader__list"></div>
             </div>
             {#- The field's own marker: the image saved is removed. -#}
-            {% if community.own_image %}<label class="ads-check"><input type="checkbox" name="__{{ form.image.name }}_delete__" value="0"> <span>{{ _("Back to the initial") }}</span></label>{% endif %}
+            {% if community.own_image %}<label class="abl-check"><input type="checkbox" name="__{{ form.image.name }}_delete__" value="0"> <span>{{ _("Back to the initial") }}</span></label>{% endif %}
           </div>
         </div>
         {{ fields.errors(form.image) }}
@@ -35,27 +35,27 @@
       {{ c.tools(form, {"has_forum": form.has_forum.data, "has_documents": form.has_documents.data, "has_wiki": form.has_wiki.data}) }}
       {{ c.joining(form, form.visibility.data) }}
     </div>
-    <div class="ads-card__foot ads-cluster ads-gap-sm">
-      <button class="ads-btn ads-btn--primary" type="submit" name="__action" value="edit">{{ _("Save") }}</button>
-      <a class="ads-btn ads-btn--ghost" href="{{ url_for('wall.index', community_id=community.slug) }}">{{ _("Cancel") }}</a>
+    <div class="abl-card__foot abl-cluster abl-gap-sm">
+      <button class="abl-btn abl-btn--primary" type="submit" name="__action" value="edit">{{ _("Save") }}</button>
+      <a class="abl-btn abl-btn--ghost" href="{{ url_for('wall.index', community_id=community.slug) }}">{{ _("Cancel") }}</a>
     </div>
   </form>
 
-  <aside class="ads-stack" aria-label="{{ _('Its address, and deleting it') }}">
-    <section class="ads-card" aria-labelledby="address">
-      <div class="ads-card__head"><h2 class="ads-card__title" id="address">{{ _("Its address") }}</h2></div>
-      <div class="ads-card__body ads-stack ads-gap-sm">
+  <aside class="abl-stack" aria-label="{{ _('Its address, and deleting it') }}">
+    <section class="abl-card" aria-labelledby="address">
+      <div class="abl-card__head"><h2 class="abl-card__title" id="address">{{ _("Its address") }}</h2></div>
+      <div class="abl-card__body abl-stack abl-gap-sm">
         <code class="sbe-wrap">{{ url_for('wall.index', community_id=community.slug) }}</code>
-        <p class="ads-muted">{{ _("It does not change with the name: the links already sent stay good.") }}</p>
+        <p class="abl-muted">{{ _("It does not change with the name: the links already sent stay good.") }}</p>
       </div>
     </section>
     {#- Deleting a community is the site's administrators' (`CommunityDelete`). -#}
     {% if is_site_admin() %}
-    <section class="ads-card" aria-labelledby="delete">
-      <div class="ads-card__head"><h2 class="ads-card__title" id="delete">{{ _("Delete the community") }}</h2></div>
-      <div class="ads-card__body ads-stack ads-gap-sm">
-        <p class="ads-muted">{{ _("Its discussions, its documents and its wiki go for all its members. This cannot be undone.") }}</p>
-        <button class="ads-btn ads-btn--danger" type="button" data-modal-open="#modal-delete">{{ icon("trash") }}{{ _("Delete “%(name)s”", name=community.name) }}</button>
+    <section class="abl-card" aria-labelledby="delete">
+      <div class="abl-card__head"><h2 class="abl-card__title" id="delete">{{ _("Delete the community") }}</h2></div>
+      <div class="abl-card__body abl-stack abl-gap-sm">
+        <p class="abl-muted">{{ _("Its discussions, its documents and its wiki go for all its members. This cannot be undone.") }}</p>
+        <button class="abl-btn abl-btn--danger" type="button" data-modal-open="#modal-delete">{{ icon("trash") }}{{ _("Delete “%(name)s”", name=community.name) }}</button>
       </div>
     </section>
     {% endif %}
@@ -65,15 +65,15 @@
 
 {% block overlays %}
 {% if is_site_admin() %}
-<dialog class="ads-modal__panel sbe-dialog" id="modal-delete" aria-labelledby="modal-delete-title">
+<dialog class="abl-modal__panel sbe-dialog" id="modal-delete" aria-labelledby="modal-delete-title">
   <form method="post" action="{{ url_for('.delete', community_id=community.slug) }}">
     {{ form.csrf_token }}
     <input type="hidden" name="__action" value="delete">
-    <div class="ads-modal__head"><h2 class="ads-modal__title" id="modal-delete-title">{{ _("Delete “%(name)s”?", name=community.name) }}</h2></div>
-    <div class="ads-modal__body"><p>{{ _("Its discussions, its documents and its wiki go for its %(num)d members. This cannot be undone.", num=community.membership_count) }}</p></div>
-    <div class="ads-modal__foot">
-      <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-      <button class="ads-btn ads-btn--danger" type="submit">{{ _("Delete the community") }}</button>
+    <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-delete-title">{{ _("Delete “%(name)s”?", name=community.name) }}</h2></div>
+    <div class="abl-modal__body"><p>{{ _("Its discussions, its documents and its wiki go for its %(num)d members. This cannot be undone.", num=community.membership_count) }}</p></div>
+    <div class="abl-modal__foot">
+      <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+      <button class="abl-btn abl-btn--danger" type="submit">{{ _("Delete the community") }}</button>
     </div>
   </form>
 </dialog>

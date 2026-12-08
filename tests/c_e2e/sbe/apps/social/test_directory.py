@@ -134,8 +134,8 @@ def test_the_directory_says_what_each_does_and_where_and_finds_them_by_it(
     found = _rows(_directory(client, community1.test_user, q="acme"))
     profile = _directory_page(client, community1.test_user, neighbour)
 
-    assert '<span class="ads-muted">Treasurer</span>' in row
-    assert '<td class="ads-col--secondary">Acme Cooperative</td>' in row
+    assert '<span class="abl-muted">Treasurer</span>' in row
+    assert '<td class="abl-col--secondary">Acme Cooperative</td>' in row
     assert f">{neighbour.name}</strong>" in found
     assert "Treasurer, Acme Cooperative</span>" in profile
 

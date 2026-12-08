@@ -143,7 +143,7 @@ def test_a_page_runs_no_script_its_writer_put_in(
             url_for("wiki.page", community_id=community1.slug, title="Trap")
         ).get_data(as_text=True)
 
-    body = html.split('class="ads-card__body ads-prose">')[1].split("</div>")[0]
+    body = html.split('class="abl-card__body abl-prose">')[1].split("</div>")[0]
     assert "<script" not in body
     assert "onerror" not in body
     assert "javascript:" not in body
@@ -168,7 +168,7 @@ def test_the_text_being_written_shows_as_the_page_will(
 def test_a_page_takes_no_id_or_class_of_the_page_around_it(
     member: User, community1: Community, client: FlaskClient
 ) -> None:
-    text = '## Upload files\n\n<div id="modal-delete" class="ads-btn">Click</div>'
+    text = '## Upload files\n\n<div id="modal-delete" class="abl-btn">Click</div>'
 
     with client_login(client, member):
         html = client.post(

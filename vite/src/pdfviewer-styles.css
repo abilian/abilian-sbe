@@ -8,11 +8,11 @@
   inset: 0 0 auto 0;
   display: flex;
   align-items: center;
-  gap: var(--ads-space-3);
+  gap: var(--abl-space-3);
   height: 3rem;
-  padding-inline: var(--ads-space-4);
-  background: var(--ads-surface);
-  border-bottom: var(--ads-border-width) solid var(--ads-line);
+  padding-inline: var(--abl-space-4);
+  background: var(--abl-surface);
+  border-bottom: var(--abl-border-width) solid var(--abl-line);
 }
 
 /* PDF.js requires its container to be absolutely positioned: it scrolls it. */

@@ -6,14 +6,14 @@
 
 {#- A dialog holding a form: a title, the fields, Cancel and the button that sends it. -#}
 {% macro form_dialog(id, title, submit, action="", value=none, attrs={}, form_id=none) -%}
-<dialog class="ads-modal__panel sbe-dialog" id="{{ id }}" aria-labelledby="{{ id }}-title" {{ attrs | xmlattr }}>
+<dialog class="abl-modal__panel sbe-dialog" id="{{ id }}" aria-labelledby="{{ id }}-title" {{ attrs | xmlattr }}>
   <form method="post" action="{{ action }}" enctype="multipart/form-data" {% if form_id %}id="{{ form_id }}"{% endif %}>
     {{ csrf.field() }}
-    <div class="ads-modal__head"><h2 class="ads-modal__title" id="{{ id }}-title">{{ title }}</h2></div>
-    <div class="ads-modal__body">{{ caller() }}</div>
-    <div class="ads-modal__foot">
-      <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-      <button class="ads-btn ads-btn--primary" type="submit" {% if value %}name="action" value="{{ value }}"{% endif %}>{{ submit }}</button>
+    <div class="abl-modal__head"><h2 class="abl-modal__title" id="{{ id }}-title">{{ title }}</h2></div>
+    <div class="abl-modal__body">{{ caller() }}</div>
+    <div class="abl-modal__foot">
+      <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+      <button class="abl-btn abl-btn--primary" type="submit" {% if value %}name="action" value="{{ value }}"{% endif %}>{{ submit }}</button>
     </div>
   </form>
 </dialog>
@@ -23,14 +23,14 @@
     description. -#}
 {% macro name_fields(prefix, title="", description="", title_class="", description_class="") %}
 {% set check_url = url_for(".check_valid_name", community_id=g.community.slug) %}
-<div class="ads-field">
-  <label class="ads-label" for="{{ prefix }}-title">{{ _("Name") }}</label>
-  <input class="ads-input {{ title_class }}" id="{{ prefix }}-title" type="text" name="title" value="{{ title }}" data-check-url="{{ check_url }}" data-check-failed="{{ _('The name could not be checked: try again.') }}" required aria-describedby="{{ prefix }}-title-error">
-  <span class="ads-error help-block" id="{{ prefix }}-title-error" aria-live="polite" hidden></span>
+<div class="abl-field">
+  <label class="abl-label" for="{{ prefix }}-title">{{ _("Name") }}</label>
+  <input class="abl-input {{ title_class }}" id="{{ prefix }}-title" type="text" name="title" value="{{ title }}" data-check-url="{{ check_url }}" data-check-failed="{{ _('The name could not be checked: try again.') }}" required aria-describedby="{{ prefix }}-title-error">
+  <span class="abl-error help-block" id="{{ prefix }}-title-error" aria-live="polite" hidden></span>
 </div>
-<div class="ads-field">
-  <label class="ads-label" for="{{ prefix }}-description">{{ _("Description") }}</label>
-  <textarea class="ads-textarea {{ description_class }}" id="{{ prefix }}-description" name="description" rows="4">{{ description }}</textarea>
+<div class="abl-field">
+  <label class="abl-label" for="{{ prefix }}-description">{{ _("Description") }}</label>
+  <textarea class="abl-textarea {{ description_class }}" id="{{ prefix }}-description" name="description" rows="4">{{ description }}</textarea>
 </div>
 {% endmacro %}
 
@@ -38,35 +38,35 @@
 {% macro folder_dialogs(folder) %}
 {% set folder_post = url_for(".folder_post", community_id=g.community.slug, folder_id=folder.id) %}
 {#- Files are sent one at a time as soon as "Upload" is pressed (`upload-dialog.js`). -#}
-<dialog class="ads-modal__panel sbe-dialog" id="modal-upload-files" aria-labelledby="modal-upload-files-title"
+<dialog class="abl-modal__panel sbe-dialog" id="modal-upload-files" aria-labelledby="modal-upload-files-title"
         data-error-upload="{{ _('Error - File not uploaded') }}"
         data-error-too-large="{{ _('Error: maximum file size exceeded') }}">
   <form method="post" action="{{ folder_post }}" enctype="multipart/form-data">
     {{ csrf.field() }}
-    <div class="ads-modal__head"><h2 class="ads-modal__title" id="modal-upload-files-title">{{ _("Upload files into “%(name)s”", name=folder.title) }}</h2></div>
-    <div class="ads-modal__body ads-stack">
-      <div><label class="ads-btn">{{ icon("plus") }}{{ _("Add files to selection") }}<input class="sbe-sr-only" type="file" name="file" multiple></label></div>
+    <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-upload-files-title">{{ _("Upload files into “%(name)s”", name=folder.title) }}</h2></div>
+    <div class="abl-modal__body abl-stack">
+      <div><label class="abl-btn">{{ icon("plus") }}{{ _("Add files to selection") }}<input class="sbe-sr-only" type="file" name="file" multiple></label></div>
       <template class="js-file-tpl">
         <li>
           <img class="js-file-preview sbe-upload__preview" alt="" hidden>
-          <span class="ads-fill sbe-lines">
-            <span class="js-file-name ads-truncate"></span>
-            <span class="js-file-size ads-muted"></span>
-            <span class="js-file-error ads-error" hidden></span>
-            <span class="js-file-progress ads-progress" hidden><span class="ads-progress__bar" role="progressbar" aria-label="{{ _('Sent') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></span>
+          <span class="abl-fill sbe-lines">
+            <span class="js-file-name abl-truncate"></span>
+            <span class="js-file-size abl-muted"></span>
+            <span class="js-file-error abl-error" hidden></span>
+            <span class="js-file-progress abl-progress" hidden><span class="abl-progress__bar" role="progressbar" aria-label="{{ _('Sent') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></span>
           </span>
-          <span class="js-file-sent" hidden>{{ icon("circle-check", "ads-icon sbe-ok") }}</span>
-          <span class="js-file-failed ads-error" hidden>{{ icon("alert-triangle") }}</span>
-          <button class="js-file-remove ads-btn ads-btn--ghost ads-btn--sm" type="button" aria-label="{{ _('Remove') }}">{{ icon("x") }}</button>
+          <span class="js-file-sent" hidden>{{ icon("circle-check", "abl-icon sbe-ok") }}</span>
+          <span class="js-file-failed abl-error" hidden>{{ icon("alert-triangle") }}</span>
+          <button class="js-file-remove abl-btn abl-btn--ghost abl-btn--sm" type="button" aria-label="{{ _('Remove') }}">{{ icon("x") }}</button>
         </li>
       </template>
-      <ul class="js-files ads-list sbe-uploads"></ul>
-      <span class="js-total-progress ads-progress" hidden><span class="ads-progress__bar" role="progressbar" aria-label="{{ _('Sent') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></span>
-      <label class="ads-check"><input type="checkbox" name="uncompress_files" value="true"> {{ _("Uncompress ZIP files") }}</label>
+      <ul class="js-files abl-list sbe-uploads"></ul>
+      <span class="js-total-progress abl-progress" hidden><span class="abl-progress__bar" role="progressbar" aria-label="{{ _('Sent') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></span>
+      <label class="abl-check"><input type="checkbox" name="uncompress_files" value="true"> {{ _("Uncompress ZIP files") }}</label>
     </div>
-    <div class="ads-modal__foot">
-      <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-      <button class="js-upload ads-btn ads-btn--primary" type="button" hidden>{{ icon("upload") }}{{ _("Upload") }}</button>
+    <div class="abl-modal__foot">
+      <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+      <button class="js-upload abl-btn abl-btn--primary" type="button" hidden>{{ icon("upload") }}{{ _("Upload") }}</button>
     </div>
   </form>
 </dialog>
@@ -93,17 +93,17 @@
 {% endcall %}
 
 {% call form_dialog("modal-upload-new-version", _("Upload new version"), _("Upload"), url_for(".document_upload", **kw) if doc else "", form_id="modal-replace-form") %}
-<input class="ads-file-input" type="file" name="file" required aria-label="{{ _('The new version') }}">
+<input class="abl-file-input" type="file" name="file" required aria-label="{{ _('The new version') }}">
 {% endcall %}
 
 {% call form_dialog("modal-send-by-email", _("Send by email"), _("Send"), url_for(".document_send", **kw) if doc else "", form_id="modal-email-form") %}
-<div class="ads-field">
-  <label class="ads-label" for="email-recipient">{{ _("Recipient") }}</label>
-  <input class="ads-input" id="email-recipient" type="email" name="recipient" required>
+<div class="abl-field">
+  <label class="abl-label" for="email-recipient">{{ _("Recipient") }}</label>
+  <input class="abl-input" id="email-recipient" type="email" name="recipient" required>
 </div>
-<div class="ads-field">
-  <label class="ads-label" for="email-message">{{ _("Message") }}</label>
-  <textarea class="ads-textarea" id="email-message" name="message" rows="5"></textarea>
+<div class="abl-field">
+  <label class="abl-label" for="email-message">{{ _("Message") }}</label>
+  <textarea class="abl-textarea" id="email-message" name="message" rows="5"></textarea>
 </div>
 {% endcall %}
 {% endmacro %}
@@ -111,19 +111,19 @@
 {#- Lists the folders to move into (`folder.js` fetches them), starting from `folder`,
     and posts the selection to it. -#}
 {% macro move_dialog(folder) %}
-<dialog class="ads-modal__panel sbe-dialog" id="modal-move-files" aria-labelledby="modal-move-files-title"
+<dialog class="abl-modal__panel sbe-dialog" id="modal-move-files" aria-labelledby="modal-move-files-title"
         data-listing-url="{{ url_for('.folder_json', folder_id=folder.id, community_id=g.community.slug) }}">
   <form method="post" action="{{ url_for('.folder_post', community_id=g.community.slug, folder_id=folder.id) }}" id="modal-folder-move">
     {{ csrf.field() }}
-    <div class="ads-modal__head"><h2 class="ads-modal__title" id="modal-move-files-title">{{ _("Move to another folder") }}</h2></div>
-    <div class="ads-modal__body ads-stack" id="modal-move-files-directory-listing">
-      <ol class="ads-breadcrumb breadcrumb"></ol>
-      <ul class="ads-list" data-folders></ul>
+    <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-move-files-title">{{ _("Move to another folder") }}</h2></div>
+    <div class="abl-modal__body abl-stack" id="modal-move-files-directory-listing">
+      <ol class="abl-breadcrumb breadcrumb"></ol>
+      <ul class="abl-list" data-folders></ul>
     </div>
-    <div class="ads-modal__foot">
+    <div class="abl-modal__foot">
       <div id="modal-move-files-inputs" hidden></div>
-      <button class="ads-btn ads-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
-      <button class="ads-btn ads-btn--primary" id="modal-move-button-submit" type="submit" name="action" value="move">{{ _("Move to selected folder") }}</button>
+      <button class="abl-btn abl-btn--ghost" type="button" data-modal-close>{{ _("Cancel") }}</button>
+      <button class="abl-btn abl-btn--primary" id="modal-move-button-submit" type="submit" name="action" value="move">{{ _("Move to selected folder") }}</button>
     </div>
   </form>
 </dialog>
@@ -132,9 +132,9 @@
 {% macro change_owner_dialog(folder) %}
 {% call form_dialog("modal-change-owner", _("Change owner of selected files"), _("Change owner"),
                     url_for(".folder_post", community_id=g.community.slug, folder_id=folder.id), "change-owner") %}
-<div class="ads-field">
-  <label class="ads-label" for="new_owner">{{ _("New owner") }}</label>
-  <input class="ads-input" id="new_owner" type="text" name="new_owner" required
+<div class="abl-field">
+  <label class="abl-label" for="new_owner">{{ _("New owner") }}</label>
+  <input class="abl-input" id="new_owner" type="text" name="new_owner" required
          data-picker="{{ url_for('social.users_json', with_membership=g.community.id) }}">
 </div>
 <div class="selected-items" hidden></div>

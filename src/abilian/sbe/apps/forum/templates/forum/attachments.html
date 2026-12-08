@@ -4,26 +4,26 @@
 {% import "forum/_head.html" as f with context %}
 {% block page_title %}{{ _("Attachments") }} · {{ _("Discussions") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<div class="ads-card">
+<div class="abl-card">
   {{ f.head("attachments") }}
   {% for month, posts in grouped_posts %}
   <section aria-labelledby="month-{{ loop.index }}">
-    <h2 class="ads-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h2>
-    <ul class="ads-list">
+    <h2 class="abl-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h2>
+    <ul class="abl-list">
       {% for post in posts %}{% for attachment in post.attachments %}
       <li>
         {{ file_icon(attachment.name) }}
-        <span class="ads-fill sbe-lines">
-          <span><a class="sbe-quiet" href="{{ url_for(attachment) }}">{{ attachment.name }}</a> <span class="ads-muted">{{ attachment.content_length | filesize }}</span></span>
-          <span class="ads-muted ads-cluster ads-gap-sm">{{ m.avatar(post.creator, "ads-avatar--xs") }}<span>{{ post.creator.name }} · {{ _("in") }} <a href="{{ url_for(post.thread) }}">{{ post.thread.title }}</a></span></span>
+        <span class="abl-fill sbe-lines">
+          <span><a class="sbe-quiet" href="{{ url_for(attachment) }}">{{ attachment.name }}</a> <span class="abl-muted">{{ attachment.content_length | filesize }}</span></span>
+          <span class="abl-muted abl-cluster abl-gap-sm">{{ m.avatar(post.creator, "abl-avatar--xs") }}<span>{{ post.creator.name }} · {{ _("in") }} <a href="{{ url_for(post.thread) }}">{{ post.thread.title }}</a></span></span>
         </span>
-        <span class="ads-muted">{{ m.time(post.created_at) }}</span>
+        <span class="abl-muted">{{ m.time(post.created_at) }}</span>
       </li>
       {% endfor %}{% endfor %}
     </ul>
   </section>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("No file has been attached to a discussion in this community yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("No file has been attached to a discussion in this community yet.") }}</p>
   {% endfor %}
 </div>
 {% endblock %}

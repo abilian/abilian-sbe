@@ -4,26 +4,26 @@
 {% extends "ads_community.html" %}
 {% block page_title %}{{ _("All the files") }} · {{ g.community.name }}{% endblock %}
 {% block content %}
-<div class="ads-card">
-  <div class="ads-card__head"><h2 class="ads-card__title">{{ _("All the files") }}</h2></div>
+<div class="abl-card">
+  <div class="abl-card__head"><h2 class="abl-card__title">{{ _("All the files") }}</h2></div>
   {% for month, docs in grouped_docs %}
   <section aria-labelledby="month-{{ loop.index }}">
-    <h3 class="ads-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h3>
-    <ul class="ads-list">
+    <h3 class="abl-card__body sbe-section-title" id="month-{{ loop.index }}">{{ month }}</h3>
+    <ul class="abl-list">
       {% for doc in docs %}
       <li>
         {{ file_icon(doc.name) }}
-        <span class="ads-fill sbe-lines">
-          <span><a class="sbe-quiet" href="{{ doc.url }}">{{ doc.name }}</a>{% if doc.content_length %} <span class="ads-muted">{{ doc.content_length | filesize }}</span>{% endif %}</span>
-          <span class="ads-muted">{{ doc.owner }}</span>
+        <span class="abl-fill sbe-lines">
+          <span><a class="sbe-quiet" href="{{ doc.url }}">{{ doc.name }}</a>{% if doc.content_length %} <span class="abl-muted">{{ doc.content_length | filesize }}</span>{% endif %}</span>
+          <span class="abl-muted">{{ doc.owner }}</span>
         </span>
-        <span class="ads-muted">{{ m.time(doc.date) }}</span>
+        <span class="abl-muted">{{ m.time(doc.date) }}</span>
       </li>
       {% endfor %}
     </ul>
   </section>
   {% else %}
-  <p class="ads-card__body ads-muted">{{ _("No file in this community yet.") }}</p>
+  <p class="abl-card__body abl-muted">{{ _("No file in this community yet.") }}</p>
   {% endfor %}
 </div>
 {% endblock %}

@@ -20,17 +20,17 @@
         data-vite-url="{{ url_for('abilian_sbe_static', filename='vite/') }}">
     <h1 class="sbe-sr-only">{{ doc.title }}</h1>
     <div class="pdf-bar">
-      <a class="sbe-quiet ads-truncate" href="{{ url_for(doc) }}"><strong>{{ doc.title }}</strong></a>
-      <span class="ads-push ads-cluster ads-gap-sm">
+      <a class="sbe-quiet abl-truncate" href="{{ url_for(doc) }}"><strong>{{ doc.title }}</strong></a>
+      <span class="abl-push abl-cluster abl-gap-sm">
         <label class="sbe-sr-only" for="pdf-page-number">{{ _("Page") }}</label>
-        <input class="ads-input sbe-fit" id="pdf-page-number" type="number" min="1" value="1" data-page-number>
+        <input class="abl-input sbe-fit" id="pdf-page-number" type="number" min="1" value="1" data-page-number>
         <span>/ <span data-page-count></span></span>
       </span>
-      <span class="ads-btn-group">
-        <button class="ads-btn ads-btn--sm" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}">&minus;</button>
-        <button class="ads-btn ads-btn--sm" type="button" data-zoom-in aria-label="{{ _('Zoom in') }}">+</button>
+      <span class="abl-btn-group">
+        <button class="abl-btn abl-btn--sm" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}">&minus;</button>
+        <button class="abl-btn abl-btn--sm" type="button" data-zoom-in aria-label="{{ _('Zoom in') }}">+</button>
       </span>
-      <a class="ads-btn ads-btn--sm" href="{{ pdf_url }}?attach=1">{{ icon("download") }}{{ _("Download") }}</a>
+      <a class="abl-btn abl-btn--sm" href="{{ pdf_url }}?attach=1">{{ icon("download") }}{{ _("Download") }}</a>
     </div>
     <div class="pdf-container">
       <div class="pdfViewer"></div>

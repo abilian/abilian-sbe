@@ -119,7 +119,7 @@ def test_folder_listing_filters_sorts_and_keeps_its_selection_tools(
 
     # The form around the rows still works: picking a row shows its actions.
     rows.first.locator("input[name='object-selected']").check()
-    assert logged_in.locator(".ads-bulkbar").is_visible()
+    assert logged_in.locator(".abl-bulkbar").is_visible()
 
     js_errors.assert_clean("the folder listing")
 
