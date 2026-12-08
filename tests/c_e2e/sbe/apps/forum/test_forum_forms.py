@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from abilian.sbe.apps.communities.models import MEMBER
+from abilian.sbe.apps.communities.models import MANAGER, MEMBER
 from abilian.sbe.apps.forum.models import PostAttachment, Thread
 from abilian.web.util import url_for
 from tests.util import client_login, ensure_services_started
@@ -192,3 +192,16 @@ def test_an_action_the_form_does_not_offer_is_a_bad_request(
         response = client.post(_edit(post), data=data)
 
     assert response.status_code == 400
+
+
+def test_a_new_discussion_is_sent_by_email_unless_unticked(
+    community1: Community, member: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    community1.set_membership(member, MANAGER)
+    db.session.commit()
+
+    with client_login(client, member):
+        response = client.get(_new_thread(community1))
+
+    html = response.get_data(as_text=True)
+    assert '<input type="checkbox" name="send_by_email" checked>' in html

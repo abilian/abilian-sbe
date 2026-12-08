@@ -469,8 +469,9 @@ class ObjectCreate[M: ViewedModel, F: Form](ObjectEdit[M, F]):
 
     def get_form_kwargs(self):
         kw = super().get_form_kwargs()
-        if request.method == "GET":
-            # when GET allow form prefill instead of empty/current object data
+        if request.method == "GET" and request.args:
+            # Query parameters prefill the form. Without any, the fields keep
+            # their defaults: empty form data would turn every checkbox off.
             # FIXME: filter allowed parameters on given a field flags (could be
             # 'allow_from_get'?)
             kw["formdata"] = request.args
