@@ -12,7 +12,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 2. Migrate the database: run `flask preparedb` before starting the new version (it migrates a database that has tables, and makes an empty one at the latest migration). A site still on a version before 1.2 runs 1.2's backfills too, once, after migrating: `flask backfill-community-roles` is required (see 1.2 below). Seven migrations follow the 1.2 schema (`1f4631da751b`): a person's job title and organization, an event's files and discussion, requests to join a community, the event columns' types, one view per user and entity (duplicate views are merged), the day each user's daily digest went out, and the members each forum post was mailed to.
 3. From a source checkout, build the scripts (`make front`) before building or installing the package; a wheel from PyPI carries them. Without them, pages lose their behaviour and a PDF opens on an empty page.
 4. Remove from deployment recipes any call to `flask assets`: the command is gone.
-5. Remove `SOCIAL_REST_API` and `PERMANENT_SESSION_LIFETIME` from the configuration, if set: the first enabled an API that is gone, the second never took effect.
+5. Remove `SOCIAL_REST_API`, `PERMANENT_SESSION_LIFETIME`, `REDIS_URI` and `DRAMATIQ_ABORT_REDIS_URL` from the configuration (with or without `FLASK_`), if set: the first enabled an API that is gone, the others never took effect or fed nothing that is still used. The task queue's Redis is `DRAMATIQ_BROKER_URL`.
 6. Templates overridden by a site must be redone: every page has a new template, on ADS.
 7. Downstream code: see the API changes below. Most of them are a new first parameter, the user.
 
@@ -66,6 +66,8 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - Following someone, and posting to one's own stream: no page offered them, and following ended on a 500.
 - The `flask assets` command, a no-op since Vite builds the scripts, and the session lifetime setting, which nothing applied.
 - The Heroku, Nix, Nixpacks, Vagrant and Nua deployment files, and the old Docker image.
+- The digest debug page (`/notifications/debug/social/`): a GET that mailed a digest.
+- Support for Flask-DebugToolbar, whose panels no longer loaded, and the Dramatiq abort middleware (and the `dramatiq-abort` dependency), which no task used.
 
 ### Breaking — framework API
 
@@ -85,6 +87,14 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 | `LoginSession.new()` | `LoginSession.new(user)` |
 | the document view helpers (`get_document`, `check_read_access`, ...) | the user first |
 | `ScopedSession` | removed; use `db.session()` |
+| `FormPermissions`, forms' `_permissions`, and their `permission=` and `user=` arguments | removed: no form filtered its fields, though the views' `permission` attribute looked like a check |
+| the object views' `permission` attribute | removed: it checked nothing; the views check access themselves |
+| `community.has_member(user)` | `is_member(user, community)` |
+| `documents.views.documents.content_response` | `abilian.web.util.content_response`; a file name is sent in UTF-8 (`filename*=`) |
+| `abilian.core.extensions.redis`, `Model.display_value()`, `g.id_generator` | removed: nothing read them |
+| the auth service's test shortcuts (`NO_LOGIN`, `user.is_admin` under `TESTING`) | removed: tests sign in |
+| the security service's `use_cache` and `needs_db_flush`, `SecurityServiceState` | removed |
+| `Repository.lock()`, `unlock()`, `is_locked()`, `can_unlock()` | removed: stubs that locked nothing; documents have `set_lock` |
 
 `abilian.core.extensions.login` adds `@authenticated`, which hands a view the logged-in user as its first argument, and `authenticated_user()` for class-based views and hooks. Its `current_user` is typed as the `User | AnonymousUser` it stands for. `security.has_permission` and `filter_with_permission` take a `User`; `has_role` still accepts an anonymous visitor.
 
@@ -93,6 +103,19 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 ### Fixed
 
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
+- The forum's, the wiki's and the calendar's attachments were served without `nosniff`: a browser could take an uploaded file for a page. They go through `content_response`, as documents do.
+- The image of a community without one was a 500; it is not found.
+- A new community could take the name of an existing one: names are now checked for new communities too, whatever their case.
+- `flask preparedb` on a database made by an old `flask initdb`, with tables but no migration revision, replayed every migration and failed on the first table. It now stops and says to mark the revision with `flask db stamp`.
+- A `clamd.conf` with a blank line, without `StreamMaxLength`, or with a size in gigabytes stopped the app at startup, though ClamAV is optional. It is read at the first scan now, with ClamAV's defaults. A scan that got no verdict counted as a virus found; it counts as not scanned.
+- pdftotext, ImageMagick and pdftoppm ran with no time limit, under a lock every process waits on: one stuck file stopped every conversion. They are stopped after 60 seconds, like LibreOffice, and a failure says what the tool printed.
+- `SQLALCHEMY_POOL_RECYCLE` did nothing since Flask-SQLAlchemy 3: database connections are renewed after 30 minutes and tested before use through `SQLALCHEMY_ENGINE_OPTIONS`.
+- A new file reached the store only after its row was committed: a process stopped in between left a document without its content. New files are now stored before the commit, and removed if it fails; a replaced file still changes only once the commit succeeds.
+- A blob read outside a transaction read as empty, and one written outside a transaction raised an error.
+- A reply by e-mail queued twice (a retry, a redelivery) was posted twice. It is posted once, by its `Message-ID`, and its mailing sent again, which skips whoever got it already.
+- Two people locking a document at once could both get the lock. The document's row is now held while its lock is checked (on PostgreSQL and MariaDB).
+- On MariaDB, two requests recording the first view of one page at once could end in a 500.
+- `Role("Admin")` made a second role named "admin", which replaced the first; `Role(" manager ")` raised an error.
 - A new version of a document left the old version's extracted text and PDF in the store for good: they are deleted now. The old content itself stays, for the document's history.
 - A community's member and document counts drifted: two people joining at once counted one, deleting a folder did not subtract its documents. Members are now counted when a community is read; documents are counted again from its folders at each upload and deletion, and a migration counts them once.
 - Exporting a folder's permissions as a spreadsheet always failed, and merging tags that one item carried together was a 500.
@@ -119,6 +142,12 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 - A group or user form posted with a missing or unknown action was a 500, not a 400.
 - Uploading or deleting a wiki attachment ended on the page's viewers list instead of the page.
 - With Sentry configured for the browser, the Content Security Policy refused the reports sent to the DSN's host.
+- A role granted in a request could be missing from a permission check later in that request, when another request had checked one in between: the flag that said "flush first" was shared by every request.
+- The query that filters entities by permission joined the user's role assignments with every row of the role table, with no condition: right answers, slowly.
+- `flask reindex` waited forever on an index another process held; it gives up after 30 seconds. It no longer prints each class's banner twice.
+- `flask createuser` accepted an address already taken in other case, on SQLite and MariaDB.
+- A translations directory that could not be read stopped the app with a `TypeError` instead of being skipped.
+- Every SQLAlchemy warning was silenced at import, the sites' own included.
 
 ## [1.2.0] - 2026-11-15
 
