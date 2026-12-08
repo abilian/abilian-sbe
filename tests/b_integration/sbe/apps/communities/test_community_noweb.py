@@ -14,11 +14,13 @@ from abilian.core.entities import Entity
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities import signals, views
 from abilian.sbe.apps.communities.models import (
+    MANAGER,
     MEMBER,
     READER,
     Community,
     CommunityIdColumn,
     community_content,
+    managers_of,
 )
 from abilian.sbe.apps.documents.models import Folder
 from abilian.sbe.apps.documents.repository import content_repository
@@ -331,3 +333,19 @@ def test_the_member_count_is_the_number_of_memberships(
     db.session.refresh(community)
 
     assert (two, community.membership_count) == (2, 1)
+
+
+def test_a_deactivated_member_is_neither_counted_nor_a_manager(
+    community: Community, db: SQLAlchemy
+) -> None:
+    ann = User(email="ann@example.com", first_name="Ann", last_name="A")
+    bob = User(email="bob@example.com", first_name="Bob", last_name="B")
+    community.set_membership(ann, MANAGER)
+    community.set_membership(bob, MANAGER)
+    bob.can_login = False
+    db.session.commit()
+    db.session.refresh(community)
+
+    assert community.membership_count == 1
+    assert [m.user for m in community.get_memberships()] == [ann]
+    assert managers_of([community]) == {community.id: [ann]}

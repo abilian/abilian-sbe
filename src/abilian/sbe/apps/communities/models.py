@@ -196,11 +196,13 @@ class Community(Entity):
 
     @declared_attr
     def membership_count(cls) -> Mapped[int]:
-        """Number of members in this community, counted when it is loaded."""
+        """Number of members in this community who can sign in, counted when it
+        is loaded."""
         return column_property(
             sa.select(sa.func.count(Membership.id))
-            .where(Membership.community_id == cls.id)
-            .correlate_except(Membership)
+            .join(User, Membership.user_id == User.id)
+            .where(Membership.community_id == cls.id, User.can_login.is_(True))
+            .correlate_except(Membership, User)
             .scalar_subquery(),
             info=NOT_AUDITABLE,
         )
@@ -294,8 +296,11 @@ class Community(Entity):
             self.folder.name = name
 
     def get_memberships(self, role: str | None = None) -> list[Membership]:
+        """The memberships of the members who can sign in, of `role` if given."""
         M = Membership
-        memberships = M.query.filter(M.community_id == self.id)
+        memberships = M.query.join(User, M.user_id == User.id).filter(
+            M.community_id == self.id, User.can_login.is_(True)
+        )
         if role:
             memberships = memberships.filter(M.role == role)
         return memberships.all()
@@ -654,13 +659,17 @@ def community_counts(users: Iterable[User]) -> dict[int, int]:
 
 
 def managers_of(communities: Iterable[Community]) -> dict[int, list[User]]:
-    """The managers of each of `communities`, by its id, by name; in one query,
-    for a table of communities."""
+    """The managers of each of `communities` who can sign in, by its id, by name;
+    in one query, for a table of communities."""
     ids = [community.id for community in communities]
     rows = db.session.execute(
         sa.select(Membership.community_id, User)
         .join(User, Membership.user_id == User.id)
-        .where(Membership.community_id.in_(ids), Membership.role == MANAGER)
+        .where(
+            Membership.community_id.in_(ids),
+            Membership.role == MANAGER,
+            User.can_login.is_(True),
+        )
         .order_by(sa.func.lower(User.last_name), sa.func.lower(User.first_name))
     )
     managers: dict[int, list[User]] = {}
