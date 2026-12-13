@@ -15,8 +15,8 @@ export class FileInput {
 
     const input = this.button.querySelector("input");
     input.disabled = false;
+    // Kept on the input: without it, the system's picker takes one file at a time.
     this.multiple = input.hasAttribute("multiple");
-    input.removeAttribute("multiple");
     this.inputName = input.name;
     input.removeAttribute("name");
 

@@ -74,6 +74,35 @@ def test_a_thread_with_an_attachment(
     js_errors.assert_clean("creating a thread with an attachment")
 
 
+def test_several_files_are_attached_at_once(
+    logged_in: Page, base_url: str, js_errors: JSErrors
+) -> None:
+    """The widget took `multiple` off its input: the system's picker then let one
+    file through at a time."""
+    page = logged_in
+    page.goto(
+        f"{base_url}/communities/{COMMUNITY}/forum/new_thread/",
+        wait_until="networkidle",
+    )
+    page.fill("#title", "A thread with two files")
+    editor = page.locator(EDITOR)
+    editor.click()
+    editor.press_sequentially("Two files, picked together.")
+
+    page.locator('.js-file-button input[type="file"]').set_input_files(
+        [_text_file("first-of-two.txt"), _text_file("second-of-two.txt")]
+    )
+    expect(
+        page.locator('#edit-form input[type="hidden"][name="attachments"]')
+    ).to_have_count(2, timeout=10_000)
+    page.locator('#edit-form button[value="create"]').click()
+    page.wait_for_load_state("networkidle")
+
+    for name in ("first-of-two.txt", "second-of-two.txt"):
+        expect(page.get_by_role("link", name=name).first).to_be_visible()
+    js_errors.assert_clean("attaching two files at once")
+
+
 def test_the_editor_toolbar_survives_saving_and_editing(
     logged_in: Page, base_url: str, js_errors: JSErrors
 ) -> None:

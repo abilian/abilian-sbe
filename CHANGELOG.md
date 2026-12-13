@@ -116,6 +116,7 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 
 ### Fixed
 
+- Several files could not be picked at once for a message: the uploader took `multiple` off its file input, and the system's picker let one file through at a time.
 - A document, a wiki page or a discussion without a creator was a 500 for the community's managers.
 - A mail in a forced language (a digest, a notification) could set the language of the mails sent after it in the same task, whatever their recipients' language.
 - A create page with a field in its query (`?title=...`) left every other field empty, and every checkbox off, instead of its default.
