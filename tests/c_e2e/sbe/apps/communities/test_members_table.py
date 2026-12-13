@@ -17,10 +17,9 @@ from typing import TYPE_CHECKING
 import pytest
 from flask import render_template_string, url_for
 
-from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities import security as community_security
 from abilian.sbe.apps.communities.models import MANAGER, READER
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -28,15 +27,6 @@ if TYPE_CHECKING:
     from abilian.app import Application
     from abilian.core.sqlalchemy import SQLAlchemy
     from abilian.sbe.apps.communities.models import Community
-
-
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
 
 
 def _columns_and_cells(html: str) -> tuple[int, list[int]]:
@@ -56,7 +46,7 @@ def test_every_row_has_one_cell_per_column(
     role, community1: Community, db: SQLAlchemy, client: FlaskClient, app: Application
 ) -> None:
     ensure_services_started(["security"])
-    viewer = _member(db, community1, "viewer@example.com", role)
+    viewer = add_member(db, community1, role, "viewer@example.com")
 
     with client_login(client, viewer):
         response = client.get(
@@ -82,7 +72,7 @@ def test_can_manage_community_is_defined_for_every_community_template(
     it never is.
     """
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
 
     with client_login(client, manager):
         # any request inside the community puts g.community in place
@@ -127,7 +117,7 @@ def test_the_manager_check_does_not_run_once_per_row(
 ) -> None:
     """Each row's macro reads `can_manage_community`, and each check costs queries."""
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
     checks = []
     can_manage = community_security.can_manage
 
@@ -143,7 +133,7 @@ def test_the_manager_check_does_not_run_once_per_row(
         checks_for_one_member = len(checks)
 
         for i in range(5):
-            _member(db, community1, f"member{i}@example.com", READER)
+            add_member(db, community1, READER, f"member{i}@example.com")
         db.session.commit()
         checks.clear()
 
@@ -159,7 +149,7 @@ def test_inviting_lists_the_new_accounts_one_cell_per_column(
     rows once came from macros that disagreed about the manager column; only
     managers reach it."""
     ensure_services_started(["security"])
-    manager = _member(db, community1, "wizard-manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "wizard-manager@example.com")
     db.session.flush()
 
     with client_login(client, manager):

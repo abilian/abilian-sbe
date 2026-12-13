@@ -7,12 +7,6 @@ from abilian.core.models.subjects import Group, User
 from abilian.sbe.apps.social.models import Message, PrivateMessage
 
 
-def check_editable(object) -> None:
-    if hasattr(object, "__editable__"):
-        for k in object.__editable__:
-            assert hasattr(object, k)
-
-
 def test_user() -> None:
     user = User(
         first_name="John",
@@ -20,11 +14,8 @@ def test_user() -> None:
         email="test@example.com",
         password="toto",  # noqa: S106
     )
-    check_editable(user)
-
     assert user.name == "John Test User"
     assert str(user) == "John Test User"
-    # self.assertEquals(len(user.messages), 0)
 
 
 def test_user_follow() -> None:

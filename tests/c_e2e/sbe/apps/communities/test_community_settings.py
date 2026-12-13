@@ -24,7 +24,7 @@ from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, READER
 from abilian.services import security_service
 from abilian.services.security import ADMIN
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -36,16 +36,7 @@ if TYPE_CHECKING:
 
 @fixture
 def manager(db: SQLAlchemy, community1: Community) -> User:
-    return _member(db, community1, "manager@example.com", MANAGER)
-
-
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
+    return add_member(db, community1, MANAGER, "manager@example.com")
 
 
 def _settings_url(community: Community) -> str:
@@ -95,7 +86,7 @@ def test_a_plain_member_cannot(
     community1: Community, db: SQLAlchemy, client: FlaskClient, app: Application
 ) -> None:
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
+    reader = add_member(db, community1, READER, "reader@example.com")
 
     with client_login(client, reader):
         response = client.get(_settings_url(community1))

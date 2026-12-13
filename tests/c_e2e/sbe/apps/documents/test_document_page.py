@@ -23,7 +23,7 @@ from abilian.services import audit_service, security_service
 from abilian.services.security import WRITER
 from abilian.services.viewtracker.models import Hit, View
 from abilian.web.util import url_for
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -77,17 +77,6 @@ def document(community1: Community, manager: User, client: FlaskClient) -> Docum
     return doc
 
 
-def _member(db: SQLAlchemy, community: Community, role) -> User:
-    user = User(
-        email=f"{uuid4().hex}@example.com", password=uuid4().hex, can_login=True
-    )
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.commit()
-    return user
-
-
 def _post(client: FlaskClient, endpoint: str, doc: Document, **data) -> int:
     url = url_for(endpoint, community_id=doc.community.slug, doc_id=doc.id)
     return client.post(url, data=data).status_code
@@ -121,7 +110,7 @@ def test_a_reader_may_download_and_nothing_else(
     community1: Community, document: Document, client: FlaskClient, db: SQLAlchemy
 ) -> None:
     # The members of a community that is not participative read its documents.
-    reader = _member(db, community1, MEMBER)
+    reader = add_member(db, community1, MEMBER)
 
     html = _page(client, reader, document)
 
@@ -139,7 +128,7 @@ def test_a_document_locked_by_someone_else_takes_no_version_from_another(
     client: FlaskClient,
     db: SQLAlchemy,
 ) -> None:
-    other = _member(db, community1, MANAGER)
+    other = add_member(db, community1, MANAGER)
     with client_login(client, manager):
         assert _post(client, "documents.checkin_checkout", document, action="lock")
 
@@ -164,7 +153,7 @@ def test_a_writer_neither_lifts_nor_takes_over_someone_elses_lock(
 ) -> None:
     community1.type = "participative"
     db.session.commit()
-    writer = _member(db, community1, MEMBER)
+    writer = add_member(db, community1, MEMBER)
     with client_login(client, manager):
         assert _post(client, "documents.checkin_checkout", document, action="lock")
 
@@ -250,7 +239,7 @@ def test_a_reader_reads_the_comments_and_does_not_comment(
     client: FlaskClient,
     db: SQLAlchemy,
 ) -> None:
-    reader = _member(db, community1, MEMBER)
+    reader = add_member(db, community1, MEMBER)
     with client_login(client, manager):
         _comment(client, document, "Approved.")
 
@@ -381,7 +370,7 @@ def test_everything_in_a_folder_is_a_tree(
 def test_a_reader_has_no_document_mailed_by_the_site(
     community1: Community, document: Document, client: FlaskClient, db: SQLAlchemy
 ) -> None:
-    reader = _member(db, community1, MEMBER)
+    reader = add_member(db, community1, MEMBER)
 
     with client_login(client, reader), mail.record_messages() as outbox:
         status = _post(

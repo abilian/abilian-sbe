@@ -8,23 +8,22 @@ from __future__ import annotations
 
 from io import BytesIO
 from typing import TYPE_CHECKING
-from uuid import uuid4
 from zipfile import ZipFile
 
 import pytest
 from flask_login import login_user
 from PIL import Image
 
-from abilian.core.models.subjects import User
-from abilian.sbe.apps.communities.models import MANAGER, MEMBER
+from abilian.sbe.apps.communities.models import MANAGER
 from abilian.services import security_service
 from abilian.web.util import url_for
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask import Flask
     from flask.testing import FlaskClient
 
+    from abilian.core.models.subjects import User
     from abilian.core.sqlalchemy import SQLAlchemy
     from abilian.sbe.apps.communities.models import Community
     from abilian.sbe.apps.documents.models import Document, Folder
@@ -38,17 +37,6 @@ def manager(community1: Community, db: SQLAlchemy) -> User:
     community1.set_membership(community1.test_user, MANAGER)
     db.session.commit()
     return community1.test_user
-
-
-def _member(db: SQLAlchemy, community: Community, role=MEMBER) -> User:
-    user = User(
-        email=f"{uuid4().hex}@example.com", password=uuid4().hex, can_login=True
-    )
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.commit()
-    return user
 
 
 def _folder_url(folder: Folder, endpoint: str = "documents.folder_post") -> str:
@@ -144,7 +132,7 @@ def test_a_reader_refreshing_a_preview_changes_nothing(
     doc = _upload(client, manager, community1.folder, b"one", "a.txt", "text/plain")
     doc.content_type = "application/octet-stream"
     db.session.commit()
-    reader = _member(db, community1)
+    reader = add_member(db, community1)
 
     with client_login(client, reader):
         response = client.post(_doc_url(doc, "documents.refresh_preview"))
@@ -161,7 +149,7 @@ def test_a_manager_gives_no_role_the_page_does_not_offer(
     community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
 ) -> None:
     folder = community1.folder
-    other = _member(db, community1)
+    other = add_member(db, community1)
 
     with client_login(client, manager):
         response = client.post(
@@ -181,7 +169,7 @@ def test_the_permissions_history_escapes_what_it_tells(
     db: SQLAlchemy,
 ) -> None:
     folder = community1.folder.create_subfolder("Board")
-    other = _member(db, community1)
+    other = add_member(db, community1)
     # A role granted before the roles were checked, its name in the history.
     with app.test_request_context():
         login_user(manager)
@@ -307,7 +295,7 @@ def test_a_selected_subfolder_gives_its_own_rights_not_its_parents(
 ) -> None:
     """Someone who manages the community's folder, but only reads a subfolder
     that does not inherit, cannot delete it, nor give it away, from the parent."""
-    member = _member(db, community1)
+    member = add_member(db, community1)
     security_service.grant_role(member, "manager", community1.folder)
     sub = community1.folder.create_subfolder("Board")
     sub.inherit_security = False

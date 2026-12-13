@@ -28,7 +28,7 @@ from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, MEMBER
 from abilian.services import security_service
 from abilian.services.security import ADMIN, MANAGE, READ, WRITE
-from tests.util import ensure_services_started
+from tests.util import add_member, ensure_services_started
 
 if TYPE_CHECKING:
     from abilian.app import Application
@@ -44,21 +44,12 @@ def outsider(db: SQLAlchemy) -> User:
     return user
 
 
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
-
-
 def test_a_manager_has_manage_on_the_community_itself(
     app: Application, db: SQLAlchemy, community1: Community
 ) -> None:
     """The question the engine could not answer."""
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
 
     assert security_service.has_permission(manager, MANAGE, community1)
 
@@ -67,7 +58,7 @@ def test_a_plain_member_does_not(
     app: Application, db: SQLAlchemy, community1: Community
 ) -> None:
     ensure_services_started(["security"])
-    member = _member(db, community1, "member@example.com", MEMBER)
+    member = add_member(db, community1, MEMBER, "member@example.com")
 
     assert not security_service.has_permission(member, MANAGE, community1)
 
@@ -95,8 +86,8 @@ def test_the_membership_role_is_the_role_recorded(
     app: Application, db: SQLAlchemy, community1: Community
 ) -> None:
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
-    member = _member(db, community1, "member@example.com", MEMBER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
+    member = add_member(db, community1, MEMBER, "member@example.com")
 
     assert security_service.has_role(manager, MANAGER, community1)
     assert security_service.has_role(member, MEMBER, community1)
@@ -108,7 +99,7 @@ def test_a_changed_role_replaces_the_old_one(
     """Demotion has to remove, not just add. Otherwise a demoted manager keeps
     MANAGE and the member list says otherwise."""
     ensure_services_started(["security"])
-    user = _member(db, community1, "demoted@example.com", MANAGER)
+    user = add_member(db, community1, MANAGER, "demoted@example.com")
     assert security_service.has_permission(user, MANAGE, community1)
 
     community1.set_membership(user, MEMBER)
@@ -122,7 +113,7 @@ def test_removing_a_membership_removes_the_role(
     app: Application, db: SQLAlchemy, community1: Community
 ) -> None:
     ensure_services_started(["security"])
-    user = _member(db, community1, "leaving@example.com", MANAGER)
+    user = add_member(db, community1, MANAGER, "leaving@example.com")
 
     community1.remove_membership(user)
     db.session.flush()
@@ -137,8 +128,8 @@ def test_the_folder_projection_still_works(
     """The community grant is added, not swapped in: content permissions still
     come from the folder, and that is what documents inherit."""
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
-    member = _member(db, community1, "member@example.com", MEMBER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
+    member = add_member(db, community1, MEMBER, "member@example.com")
 
     assert security_service.has_permission(manager, MANAGE, community1.folder)
     assert security_service.has_permission(member, READ, community1.folder)

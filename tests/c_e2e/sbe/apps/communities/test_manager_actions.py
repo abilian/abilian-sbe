@@ -26,7 +26,7 @@ from pytest import fixture
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, READER
 from abilian.sbe.apps.forum.models import Thread
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -36,24 +36,16 @@ if TYPE_CHECKING:
     from abilian.sbe.apps.communities.models import Community
 
 
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    ensure_services_started(["security"])
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
-
-
 @fixture
 def manager(db: SQLAlchemy, community1: Community) -> User:
-    return _member(db, community1, "manager@example.com", MANAGER)
+    ensure_services_started(["security"])
+    return add_member(db, community1, MANAGER, "manager@example.com")
 
 
 @fixture
 def reader(db: SQLAlchemy, community1: Community) -> User:
-    return _member(db, community1, "reader@example.com", READER)
+    ensure_services_started(["security"])
+    return add_member(db, community1, READER, "reader@example.com")
 
 
 @fixture

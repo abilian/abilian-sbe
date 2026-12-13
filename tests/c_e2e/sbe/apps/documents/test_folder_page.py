@@ -11,19 +11,18 @@ from __future__ import annotations
 
 from html import unescape
 from typing import TYPE_CHECKING
-from uuid import uuid4
 
 import pytest
 
-from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, MEMBER
 from abilian.sbe.apps.documents.views.folders import folder_tree
 from abilian.web.util import url_for
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
 
+    from abilian.core.models.subjects import User
     from abilian.core.sqlalchemy import SQLAlchemy
     from abilian.sbe.apps.communities.models import Community
     from abilian.sbe.apps.documents.models import Folder
@@ -45,17 +44,6 @@ def folders(community1: Community, db: SQLAlchemy) -> tuple[Folder, Folder, Fold
     budget.set_content(b"%PDF-1.4", "application/pdf")
     db.session.commit()
     return root, reports, year
-
-
-def _member(db: SQLAlchemy, community: Community, role) -> User:
-    user = User(
-        email=f"{uuid4().hex}@example.com", password=uuid4().hex, can_login=True
-    )
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.commit()
-    return user
 
 
 def _page(client: FlaskClient, user: User, folder: Folder) -> str:
@@ -104,7 +92,7 @@ def test_a_reader_is_offered_nothing_that_writes(
 ) -> None:
     root, _, _ = folders
     # The members of a community that is not participative read its documents.
-    reader = _member(db, community1, MEMBER)
+    reader = add_member(db, community1, MEMBER)
 
     html = _page(client, reader, root)
 
@@ -123,7 +111,7 @@ def test_a_member_of_a_participative_community_writes_but_does_not_change_owners
 ) -> None:
     root, _, _ = folders
     community1.type = "participative"
-    writer = _member(db, community1, MEMBER)
+    writer = add_member(db, community1, MEMBER)
     community1.update_roles_on_folder()
     db.session.commit()
 
@@ -172,7 +160,7 @@ def test_a_row_offers_no_new_version_of_what_someone_else_locked(
 ) -> None:
     _root, _reports, year = folders
     (budget,) = year.children
-    other = _member(db, community1, MANAGER)
+    other = add_member(db, community1, MANAGER)
     budget.lock = other
     db.session.commit()
 

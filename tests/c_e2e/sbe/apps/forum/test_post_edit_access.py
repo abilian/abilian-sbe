@@ -23,34 +23,25 @@ from typing import TYPE_CHECKING
 from flask import url_for
 from pytest import fixture
 
-from abilian.core.models.subjects import User
-from abilian.sbe.apps.communities.models import MANAGER, MEMBER
+from abilian.sbe.apps.communities.models import MANAGER
 from abilian.sbe.apps.forum.models import Thread
 from abilian.services import security_service
 from abilian.services.security import ADMIN
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
 
     from abilian.app import Application
+    from abilian.core.models.subjects import User
     from abilian.core.sqlalchemy import SQLAlchemy
     from abilian.sbe.apps.communities.models import Community
-
-
-def _member(db: SQLAlchemy, community: Community, email: str, role=MEMBER) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
 
 
 @fixture
 def author(db: SQLAlchemy, community1: Community) -> User:
     ensure_services_started(["security"])
-    return _member(db, community1, "author@example.com")
+    return add_member(db, community1, email="author@example.com")
 
 
 @fixture
@@ -82,7 +73,7 @@ def test_another_member_cannot_edit_your_post(
 ) -> None:
     """The escalation: the link is hidden from them, the route was not."""
     thread, post = thread_and_post
-    other = _member(db, community1, "other@example.com")
+    other = add_member(db, community1, email="other@example.com")
     db.session.commit()
 
     with client_login(client, other):
@@ -100,7 +91,7 @@ def test_a_community_manager_cannot_either(
 ) -> None:
     """Moderation is closing and deleting, not rewriting."""
     thread, post = thread_and_post
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
     db.session.commit()
 
     with client_login(client, manager):
@@ -133,7 +124,7 @@ def test_a_site_admin_can(
 ) -> None:
     """What the template already offers them."""
     thread, post = thread_and_post
-    admin = _member(db, community1, "admin@example.com")
+    admin = add_member(db, community1, email="admin@example.com")
     security_service.grant_role(admin, ADMIN)
     db.session.commit()
 

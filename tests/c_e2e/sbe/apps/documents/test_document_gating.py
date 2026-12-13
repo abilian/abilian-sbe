@@ -19,11 +19,10 @@ from typing import TYPE_CHECKING
 from flask import url_for
 from pytest import fixture
 
-from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, READER
 from abilian.services import security_service
 from abilian.services.security import ADMIN
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -45,15 +44,6 @@ def document(community1: Community, db: SQLAlchemy):
     return doc
 
 
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
-
-
 def _get(client: FlaskClient, community: Community, doc) -> str:
     response = client.get(
         url_for("documents.document_view", community_id=community.slug, doc_id=doc.id)
@@ -70,7 +60,7 @@ def test_a_community_manager_sees_who_has_read_it(
     app: Application,
 ) -> None:
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
 
     with client_login(client, manager):
         assert READERS_PANEL in _get(client, community1, document)
@@ -85,7 +75,7 @@ def test_a_plain_member_does_not(
 ) -> None:
     """The assertion the browser suite cannot make: it is always an admin."""
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
+    reader = add_member(db, community1, READER, "reader@example.com")
 
     with client_login(client, reader):
         assert READERS_PANEL not in _get(client, community1, document)
@@ -99,7 +89,7 @@ def test_a_site_admin_sees_it_in_a_community_they_do_not_manage(
     app: Application,
 ) -> None:
     ensure_services_started(["security"])
-    admin = _member(db, community1, "admin@example.com", READER)
+    admin = add_member(db, community1, READER, "admin@example.com")
     security_service.grant_role(admin, ADMIN)
     db.session.flush()
 
@@ -126,7 +116,7 @@ def test_a_reader_can_download_a_selection_from_a_folder(
     """Downloading needs nothing but seeing the folder; moving and deleting need
     the right to write in it."""
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
+    reader = add_member(db, community1, READER, "reader@example.com")
 
     with client_login(client, reader):
         response = client.get(
@@ -152,7 +142,7 @@ def test_a_manager_can_check_out(
     app: Application,
 ) -> None:
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
 
     with client_login(client, manager):
         assert _post_lock(client, community1, document, "checkout") == 200
@@ -169,8 +159,8 @@ def test_a_reader_cannot_lock_or_unlock(
 ) -> None:
     """A lock stops others uploading, so it takes write access to change one."""
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    reader = add_member(db, community1, READER, "reader@example.com")
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
     with client_login(client, manager):
         assert _post_lock(client, community1, document, "checkout") == 200
 

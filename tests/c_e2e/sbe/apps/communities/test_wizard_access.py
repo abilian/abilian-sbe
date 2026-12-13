@@ -28,7 +28,7 @@ from flask import url_for
 
 from abilian.core.models.subjects import User
 from abilian.sbe.apps.communities.models import MANAGER, READER
-from tests.util import client_login, ensure_services_started
+from tests.util import add_member, client_login, ensure_services_started
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -49,15 +49,6 @@ def _existing(email: str, role: str) -> dict[str, str]:
     return {"email": email, "status": "existing", "role": role}
 
 
-def _member(db: SQLAlchemy, community: Community, email: str, role) -> User:
-    user = User(email=email, password="test", can_login=True)  # noqa: S106
-    db.session.add(user)
-    db.session.flush()
-    community.set_membership(user, role)
-    db.session.flush()
-    return user
-
-
 @pytest.mark.parametrize("endpoint", WIZARD_STEPS)
 def test_a_plain_member_cannot_open_the_wizard(
     endpoint: str,
@@ -67,7 +58,7 @@ def test_a_plain_member_cannot_open_the_wizard(
     app: Application,
 ) -> None:
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
+    reader = add_member(db, community1, READER, "reader@example.com")
 
     with client_login(client, reader):
         response = client.get(url_for(endpoint, community_id=community1.slug))
@@ -80,7 +71,7 @@ def test_a_plain_member_cannot_promote_themselves(
 ) -> None:
     """The escalation itself."""
     ensure_services_started(["security"])
-    reader = _member(db, community1, "reader@example.com", READER)
+    reader = add_member(db, community1, READER, "reader@example.com")
 
     with client_login(client, reader):
         response = client.post(
@@ -98,7 +89,7 @@ def test_a_manager_still_can(
 ) -> None:
     """The fix must not take the feature away from the people it is for."""
     ensure_services_started(["security"])
-    manager = _member(db, community1, "manager@example.com", MANAGER)
+    manager = add_member(db, community1, MANAGER, "manager@example.com")
     outsider = User(email="outsider@example.com", password="test", can_login=True)  # noqa: S106
     db.session.add(outsider)
     db.session.flush()
