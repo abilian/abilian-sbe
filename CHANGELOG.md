@@ -105,6 +105,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 | `Repository.lock()`, `unlock()`, `is_locked()`, `can_unlock()` | removed: stubs that locked nothing; documents have `set_lock` |
 | `Document.ensure_antivirus_scheduled()` | removed: the scan is queued when the file is stored |
 | `UserQuery.get_by_email(email)` | `User.query.by_email(email)`, a query, whatever the address's case |
+| `ObjectCreate.get_form_kwargs` turning the query into form data | `prefill_from_query()`: only the fields the query names are set |
 
 `abilian.core.extensions.login` adds `@authenticated`, which hands a view the logged-in user as its first argument, and `authenticated_user()` for class-based views and hooks. Its `current_user` is typed as the `User | AnonymousUser` it stands for. `security.has_permission` and `filter_with_permission` take a `User`; `has_role` still accepts an anonymous visitor.
 
@@ -113,6 +114,7 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 ### Fixed
 
 - A mail in a forced language (a digest, a notification) could set the language of the mails sent after it in the same task, whatever their recipients' language.
+- A create page with a field in its query (`?title=...`) left every other field empty, and every checkbox off, instead of its default.
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
 - The forum's, the wiki's and the calendar's attachments were served without `nosniff`: a browser could take an uploaded file for a page. They go through `content_response`, as documents do.
 - The image of a community without one was a 500; it is not found.

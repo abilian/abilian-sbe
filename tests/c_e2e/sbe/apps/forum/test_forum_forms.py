@@ -207,6 +207,22 @@ def test_a_new_discussion_is_sent_by_email_unless_unticked(
     assert '<input type="checkbox" name="send_by_email" checked>' in html
 
 
+def test_a_field_named_in_the_query_leaves_the_others_their_default(
+    community1: Community, member: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    """The query prefills the fields it names: the calendar's "Discuss" link
+    names its event, and came with the mail box unticked."""
+    community1.set_membership(member, MANAGER)
+    db.session.commit()
+
+    with client_login(client, member):
+        response = client.get(_new_thread(community1) + "?title=Agenda")
+
+    html = response.get_data(as_text=True)
+    assert 'value="Agenda"' in html
+    assert '<input type="checkbox" name="send_by_email" checked>' in html
+
+
 def test_a_message_written_before_the_cleaning_is_cleaned_when_shown(
     post: Post, member: User, client: FlaskClient, db: SQLAlchemy
 ) -> None:

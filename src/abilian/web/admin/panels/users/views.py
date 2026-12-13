@@ -7,7 +7,6 @@ from __future__ import annotations
 from typing import Any
 
 from flask import flash, redirect, render_template_string, request
-from werkzeug.datastructures import MultiDict
 from werkzeug.exceptions import BadRequest
 
 from abilian.core.extensions import db
@@ -108,16 +107,12 @@ class UserCreate(UserBase, views.ObjectCreate[User, UserCreateForm]):
     Form = UserCreateForm
     chain_create_allowed = True
 
-    def get_form_kwargs(self):
-        kw = super().get_form_kwargs()
-
-        if request.method == "GET":
-            # ensure formdata is not ImmutableMultiDict (request.args)
-            data = MultiDict(kw.setdefault("formdata", {}))
-            kw["formdata"] = data
-            data["can_login"] = True
-
-        return kw
+    def init_object(self, args, kwargs):
+        args, kwargs = super().init_object(args, kwargs)
+        # The form shows the new object's values: an account may log in unless
+        # unticked.
+        self.obj.can_login = True
+        return args, kwargs
 
     def form_valid(self, redirect_to=None):
         if not self.form.password.data:

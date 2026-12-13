@@ -62,7 +62,8 @@ class Create(views.ObjectCreate, Edit):
 
     def init_object(self, args, kwargs):
         args, kwargs = super().init_object(args, kwargs)
-        self.obj.active = True  # do this because default value seems ignored?
+        # The form shows the new object, whose column default comes only on insert.
+        self.obj.active = True
         return args, kwargs
 
 

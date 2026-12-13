@@ -454,7 +454,20 @@ class ObjectCreate[M: ViewedModel, F: Form](ObjectEdit[M, F]):
         with contextlib.suppress(sa.exc.InvalidRequestError):
             session.expunge(self.obj)
 
+        if request.method == "GET":
+            self.prefill_from_query()
+
         return args, kwargs
+
+    def prefill_from_query(self) -> None:
+        """Fill the fields the query names (`?title=...`), and those alone.
+
+        Given to the form as its data, the query also emptied each field it does
+        not name: every checkbox came unticked.
+        """
+        for name in request.args:
+            if name in self.form:
+                self.form[name].process(request.args)
 
     def init_object(self, args, kwargs):
         self.obj = self.Model()
@@ -466,17 +479,6 @@ class ObjectCreate[M: ViewedModel, F: Form](ObjectEdit[M, F]):
         # find it in their collections and refuse to save it.
         with db.session.no_autoflush:
             return super().get(*args, **kwargs)
-
-    def get_form_kwargs(self):
-        kw = super().get_form_kwargs()
-        if request.method == "GET" and request.args:
-            # Query parameters prefill the form. Without any, the fields keep
-            # their defaults: empty form data would turn every checkbox off.
-            # FIXME: filter allowed parameters on given a field flags (could be
-            # 'allow_from_get'?)
-            kw["formdata"] = request.args
-
-        return kw
 
     def get_form_buttons(self, *args, **kwargs):
         return [CREATE_BUTTON, CHAIN_CREATE_BUTTON, CANCEL_BUTTON]
