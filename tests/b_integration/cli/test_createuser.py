@@ -94,6 +94,19 @@ def test_an_existing_email_fails(app: Application, db: SQLAlchemy) -> None:
     assert created(db).authenticate("s3cr3t")
 
 
+def test_an_address_taken_is_said_before_the_password_is_asked(
+    app: Application, db: SQLAlchemy
+) -> None:
+    runner = app.test_cli_runner()
+    runner.invoke(createuser, [EMAIL], env={"SBE_PASSWORD": "s3cr3t"})
+
+    result = runner.invoke(createuser, [EMAIL])
+
+    assert result.exit_code == 1
+    assert "already exists" in result.output
+    assert "Password" not in result.output
+
+
 def test_dropdb_asks_first(app: Application, db: SQLAlchemy) -> None:
     db.session.commit()
 

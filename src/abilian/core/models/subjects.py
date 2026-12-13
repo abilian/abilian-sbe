@@ -167,8 +167,10 @@ class BcryptPasswordStrategy(PasswordStrategy):
 
 
 class UserQuery(Query):
-    def get_by_email(self, email):
-        return self.filter_by(email=email).one()
+    def by_email(self, email: str) -> UserQuery:
+        """The account for `email`, whatever its case: the unique index that says
+        an address is one whatever its case exists on PostgreSQL only."""
+        return self.filter(sa.func.lower(User.email) == email.lower())
 
 
 class Principal(IdMixin, TimestampedMixin, Indexable):

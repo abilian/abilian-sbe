@@ -62,6 +62,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - An anonymous visitor reaching a page that needs a user is sent to the login page.
 - Outside debug mode, the site refuses to start without `MAIL_SENDER` or `SERVER_NAME`: it used to start, then fail each mail. A setting left empty in the administration is no longer saved, and the configuration files' value applies again.
 - A document the antivirus could not check is neither converted nor offered, and its page says so. A ClamAV daemon that fails makes the scan fail, and the background task try again; it used to count as a verdict, and each view of the document queued a new scan.
+- `flask createuser` says that an address is taken before it asks for the password. A password given with `--password` shows in the list of processes; `SBE_PASSWORD` or the prompt do not.
 - The interface is on ADS 0.4, whose names start with `abl-`: ad blockers hide elements named `ads-*`, and left parts of the pages blank (the theme and the folded sidebar each visitor chose reset once).
 
 ### Removed
@@ -100,6 +101,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 | the security service's `use_cache` and `needs_db_flush`, `SecurityServiceState` | removed |
 | `Repository.lock()`, `unlock()`, `is_locked()`, `can_unlock()` | removed: stubs that locked nothing; documents have `set_lock` |
 | `Document.ensure_antivirus_scheduled()` | removed: the scan is queued when the file is stored |
+| `UserQuery.get_by_email(email)` | `User.query.by_email(email)`, a query, whatever the address's case |
 
 `abilian.core.extensions.login` adds `@authenticated`, which hands a view the logged-in user as its first argument, and `authenticated_user()` for class-based views and hooks. Its `current_user` is typed as the `User | AnonymousUser` it stands for. `security.has_permission` and `filter_with_permission` take a `User`; `has_role` still accepts an anonymous visitor.
 

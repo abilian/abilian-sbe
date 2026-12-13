@@ -121,7 +121,7 @@ def _new_account(account: dict[str, str]) -> User:
     """An account for an address that has none, named if a spreadsheet named it;
     refused if one came meanwhile."""
     email = account["email"]
-    if User.query.filter(sa.func.lower(User.email) == email.lower()).count():
+    if User.query.by_email(email).count():
         msg = f"{email!r} has an account already"
         raise BadRequest(msg)
     user = User(

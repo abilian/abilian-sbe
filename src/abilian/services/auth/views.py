@@ -33,7 +33,6 @@ from itsdangerous import (
     URLSafeTimedSerializer,
 )
 from loguru import logger
-from sqlalchemy import sql
 
 from abilian.core.extensions import csrf, db
 from abilian.core.models.subjects import User, gen_random_password
@@ -86,9 +85,7 @@ def do_login(form: dict[str, Any] | ImmutableMultiDict) -> dict[str, Any]:
         res["code"] = 401
         return res
 
-    user = User.query.filter(
-        sql.func.lower(User.email) == email, User.can_login == True
-    ).one_or_none()
+    user = User.query.by_email(email).filter(User.can_login == True).one_or_none()
     # One answer for an unknown address and a wrong password: else the form would
     # tell anyone which addresses have an account.
     if user is None or not user.authenticate(password):
@@ -172,9 +169,7 @@ def forgotten_pw(new_user: bool = False) -> str | Response:
         flash(_("You must provide your email address."), "error")
         return render_template("login/forgotten_password.html")
 
-    user = User.query.filter(
-        sql.func.lower(User.email) == email, User.can_login == True
-    ).one_or_none()
+    user = User.query.by_email(email).filter(User.can_login == True).one_or_none()
     if user is not None:
         if not user.password:
             user.set_password(gen_random_password())

@@ -72,12 +72,9 @@ def script(path) -> None:
 @click.argument("email")
 @click.option(
     "--password",
-    prompt=True,
-    hide_input=True,
-    confirmation_prompt=True,
     envvar="SBE_PASSWORD",
-    help="Asked for when not given, or read from SBE_PASSWORD: unlike an "
-    "argument, neither shows in the list of processes.",
+    help="Read from SBE_PASSWORD, or asked for when not given. Given here, it "
+    "shows in the list of processes and the shell's history.",
 )
 @click.option(
     "--role",
@@ -90,16 +87,18 @@ def script(path) -> None:
 @with_appcontext
 def createuser(
     email: str,
-    password: str,
+    password: str | None = None,
     role: str | None = None,
     name: str | None = None,
     first_name: str | None = None,
 ) -> None:
     """Create a user who can sign in with EMAIL."""
-    # Case-insensitive: the unique index that says so exists on PostgreSQL only.
-    if User.query.filter(sa.func.lower(User.email) == email.lower()).count() > 0:
+    if User.query.by_email(email).count():
         msg = f"A user with email '{email}' already exists"
         raise click.ClickException(msg)
+    # Asked only now: an address taken is said before anything is typed.
+    if password is None:
+        password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
 
     user = User(
         email=email,
