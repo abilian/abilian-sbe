@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from flask import url_for
 
 from abilian.services import settings_service
-from abilian.setup import load_stored_settings
+from abilian.setup import check_required_settings, load_stored_settings
 from abilian.web.admin.panels.settings import digest_hour
 from tests.util import client_login
 
@@ -136,3 +136,31 @@ def test_a_process_starts_on_its_files_when_the_database_does_not_answer(
     load_stored_settings(app)
 
     assert app.config["SITE_NAME"] == "From the files"
+
+
+def test_a_setting_left_empty_is_not_saved(
+    app: Flask, client: FlaskClient, admin_user: User, db: SQLAlchemy
+) -> None:
+    """Saved, "" overrode the configuration files' value in every process: the
+    site had no sender, and each mail failed."""
+    settings = settings_service.namespace("config")
+    settings.set("MAIL_SENDER", "old@example.com", "string")
+    db.session.commit()
+    form = {"action": "save", "SITE_NAME": "Site", "MAIL_SENDER": " "}
+
+    with client_login(client, admin_user):
+        client.post(
+            url_for("admin.settings"),
+            data={**form, "SCHEDULE_SEND_DAILY_SOCIAL_DIGEST": "off"},
+        )
+
+    assert "MAIL_SENDER" not in settings.as_dict()
+    assert settings.get("SITE_NAME") == "Site"
+
+
+def test_a_site_without_its_required_settings_does_not_start() -> None:
+    """It started, then failed each mail with `KeyError: 'MAIL_SENDER'`."""
+    with pytest.raises(SystemExit, match="FLASK_MAIL_SENDER"):
+        check_required_settings({"SERVER_NAME": "example.org", "MAIL_SENDER": ""})
+
+    check_required_settings({"SERVER_NAME": "example.org", "MAIL_SENDER": "a@b.c"})

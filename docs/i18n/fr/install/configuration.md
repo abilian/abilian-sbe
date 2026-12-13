@@ -13,6 +13,8 @@ Abilian SBE lit ses paramètres dans des variables d'environnement dont le nom c
 | `FLASK_SITE_NAME` | Le nom affiché dans la barre et dans les e-mails. |
 | `FLASK_PRODUCTION` | `true` en production : le résumé quotidien n'est envoyé que dans ce cas (voir [Résumé quotidien](#resume-quotidien)). |
 
+Hors mode debug, le site ne démarre pas sans `FLASK_SERVER_NAME` ni `FLASK_MAIL_SENDER`, et nomme celui qui manque.
+
 ## E-mail
 
 | Variable | Ce qu'elle définit |

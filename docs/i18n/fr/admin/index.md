@@ -31,7 +31,7 @@ Cette page liste les dernières connexions : qui, quand, pour combien de temps e
 
 ## Paramètres
 
-Vous y réglez le nom du site, l'adresse d'expédition des e-mails et l'heure du résumé quotidien.
+Vous y réglez le nom du site, l'adresse d'expédition des e-mails et l'heure du résumé quotidien. Une valeur enregistrée ici l'emporte sur celle de la configuration ; un champ laissé vide la lui rend. Les autres processus, dont celui des tâches, prennent un changement en compte à leur redémarrage.
 
 ## Informations système
 

@@ -59,6 +59,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - People see communities, never groups: the group pages are gone, and neither accounts nor communities pick groups in forms. Abilian Core keeps its groups, for rights.
 - Search needs a login: everything worth finding is members-only.
 - An anonymous visitor reaching a page that needs a user is sent to the login page.
+- Outside debug mode, the site refuses to start without `MAIL_SENDER` or `SERVER_NAME`: it used to start, then fail each mail. A setting left empty in the administration is no longer saved, and the configuration files' value applies again.
 - The interface is on ADS 0.4, whose names start with `abl-`: ad blockers hide elements named `ads-*`, and left parts of the pages blank (the theme and the folded sidebar each visitor chose reset once).
 
 ### Removed

@@ -31,7 +31,7 @@ It lists the last sign-ins: who, when, for how long, and from where.
 
 ## Settings
 
-They hold the site's name, the address e-mails are sent from, and the hour of the daily summary.
+They hold the site's name, the address e-mails are sent from, and the hour of the daily summary. A value saved here wins over the configuration's; a field left empty gives it back. Other processes, the task worker among them, take a change when they restart.
 
 ## System information
 

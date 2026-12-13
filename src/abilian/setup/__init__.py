@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from itertools import count
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
@@ -50,6 +51,8 @@ def setup_app(app: Application, plugins=None) -> None:
     extensions.db.init_app(app)
     settings_service.init_app(app)
     load_stored_settings(app)
+    if not app.debug and not app.testing:
+        check_required_settings(app.config)
 
     init_extensions(app)
 
@@ -122,6 +125,21 @@ def load_stored_settings(app: Flask) -> None:
             )
             return
     app.config.update(stored)
+
+
+#: What a site cannot run without, and has no default: the address mails come
+#: from, and the host name their links are built on.
+REQUIRED_SETTINGS = ("MAIL_SENDER", "SERVER_NAME")
+
+
+def check_required_settings(config: Mapping[str, Any]) -> None:
+    """Stop at startup on a required setting left unset: unchecked, the site
+    started, then failed each mail it sent."""
+    missing = [key for key in REQUIRED_SETTINGS if not config.get(key)]
+    if missing:
+        names = ", ".join(f"FLASK_{key}" for key in missing)
+        # A message makes the exit status 1: a supervisor sees a failure.
+        sys.exit(f"Required settings are not set: {names}")
 
 
 def connect_signals() -> None:

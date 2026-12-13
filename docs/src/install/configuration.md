@@ -13,6 +13,8 @@ Abilian SBE reads its settings from environment variables whose names start with
 | `FLASK_SITE_NAME` | The name shown in the bar and in e-mails. |
 | `FLASK_PRODUCTION` | `true` in production: the daily summary is sent only then (see [Daily summary](#daily-summary)). |
 
+Outside debug mode, the site does not start without `FLASK_SERVER_NAME` and `FLASK_MAIL_SENDER`, and names the one missing.
+
 ## E-mail
 
 | Variable | What it sets |

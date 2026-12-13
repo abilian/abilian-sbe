@@ -8,7 +8,6 @@ from __future__ import annotations
 import re
 
 from flask import current_app, flash, redirect, render_template, request, url_for
-from jinja2 import Template
 from werkzeug.exceptions import BadRequest
 
 from abilian.core.dramatiq.scheduler import DEFAULT_SCHEDULE
@@ -19,11 +18,6 @@ from abilian.web.admin import AdminPanel
 
 
 class Key:
-    template = Template(
-        '<input type="text" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm" '
-        'id="{{ key.id }}" name="{{ key.id }}" value="{{ config[key.id] }}" />'
-    )
-
     def __init__(
         self,
         id: str,
@@ -36,11 +30,10 @@ class Key:
         self.label = label
         self.description = description
 
-    def __html__(self) -> str:
-        return render_template(self.template, key=self, config=current_app.config)
-
-    def value_from_request(self):
-        return request.form[self.id].strip()
+    def value_from_request(self) -> str | None:
+        """The value typed; None when left empty, for the configuration files'
+        value to apply again: saved, "" overrode them in every process."""
+        return request.form[self.id].strip() or None
 
 
 #: The daily digest's schedule, in the scheduler's configuration.
@@ -131,7 +124,10 @@ class SettingsPanel(AdminPanel):
             settings = self.settings
             for key in self._keys:
                 value = key.value_from_request()
-                settings.set(key.id, value, key.type)
+                if value is None:
+                    settings.delete(key.id)
+                else:
+                    settings.set(key.id, value, key.type)
 
             db.session.commit()
 
