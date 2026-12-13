@@ -146,6 +146,8 @@ def test_role_form_with_a_missing_field_is_a_bad_request(
     incomplete_forms = [
         {"action": "add-user-role", "user": user.id},
         {"action": "add-user-role", "role": "reader"},
+        # A name typed, where the picker's script did not run.
+        {"action": "add-user-role", "role": "reader", "user": "Ann Lee"},
         {"delete-user-role": "reader"},
         {"delete-user-role": "reader:me"},
     ]

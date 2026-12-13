@@ -438,21 +438,29 @@ def page_delete(user: User) -> Response:
     return redirect(url_for(".index", community_id=g.community.slug))
 
 
-@route("/attachments")
-def attachment_download() -> Response:
-    title = request.args["title"].strip()
-    attachment_id = int(request.args["attachment"])
+def _page_attachment() -> tuple[WikiPage, WikiPageAttachment]:
+    """The page and the attachment of it the query names (`title`, `attachment`).
+
+    The page is looked up in this community: an attachment of any other page is
+    not found here.
+    """
+    attachment_id = request.args.get("attachment", type=int)
+    if attachment_id is None:
+        msg = "No attachment named"
+        raise BadRequest(msg)
     try:
-        page = get_page_by_title(title)
+        page = get_page_by_title(request.args["title"].strip())
     except NoResultFound as e:
         raise NotFound from e
-
-    # The page is looked up in this community: an attachment of any other page
-    # is not found here.
     attachment = WikiPageAttachment.query.get_or_404(attachment_id)
     if attachment.wikipage is not page:
         raise NotFound
+    return page, attachment
 
+
+@route("/attachments")
+def attachment_download() -> Response:
+    _page, attachment = _page_attachment()
     return content_response(
         attachment.content, attachment.content_type, attachment.name, attach=True
     )
@@ -489,18 +497,7 @@ def attachment_upload() -> Response:
 
 @route("/attachments/delete", methods=["POST"])
 def attachment_delete():
-    title = request.args["title"].strip()
-    attachment_id = int(request.args["attachment"])
-    try:
-        page = get_page_by_title(title)
-    except NoResultFound as e:
-        raise NotFound from e
-
-    # The page is looked up in this community: an attachment of any other page
-    # is not found here.
-    attachment = WikiPageAttachment.query.get_or_404(attachment_id)
-    if attachment.wikipage is not page:
-        raise NotFound
+    page, attachment = _page_attachment()
 
     if request.form.get("action") == "delete":
         name = attachment.name

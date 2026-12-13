@@ -387,7 +387,11 @@ def permissions_update(user: User, folder_id):
         if role not in FOLDER_ROLES:
             msg = f"Not a role on a folder: {role!r}"
             raise BadRequest(msg)
-        user_id = int(request.form["user"])
+        # A name typed where the picker's script did not run: no id.
+        user_id = request.form.get("user", type=int)
+        if user_id is None:
+            msg = "No user picked"
+            raise BadRequest(msg)
         member = User.query.get_or_404(user_id)
 
         security.grant_role(member, role, folder)

@@ -7,9 +7,11 @@ any community's address, which only its members reach."""
 
 from __future__ import annotations
 
+import smtplib
 from typing import TYPE_CHECKING
 
 from flask import current_app, flash, redirect, render_template, request
+from loguru import logger
 from werkzeug.exceptions import BadRequest
 
 from abilian.core.extensions import db
@@ -77,7 +79,12 @@ def discover_post(user: User) -> Response:
                 asking = MembershipRequest(community=community, user=user)
                 db.session.add(asking)
                 db.session.commit()
-                send_join_request(asking)
+                try:
+                    send_join_request(asking)
+                except (smtplib.SMTPException, OSError):
+                    # The request is saved: the managers see it on the members
+                    # page all the same.
+                    logger.opt(exception=True).error("Join request not mailed")
             flash(
                 _(
                     "Your request to join %(name)s went to its managers.",

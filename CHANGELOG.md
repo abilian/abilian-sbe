@@ -115,6 +115,7 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 
 - A mail in a forced language (a digest, a notification) could set the language of the mails sent after it in the same task, whatever their recipients' language.
 - A create page with a field in its query (`?title=...`) left every other field empty, and every checkbox off, instead of its default.
+- A wiki attachment named otherwise than by its number, or a folder's role form without a valid user, was a 500; it is a bad request. A request to join that the mail server refused was a 500; the request is kept.
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
 - The forum's, the wiki's and the calendar's attachments were served without `nosniff`: a browser could take an uploaded file for a page. They go through `content_response`, as documents do.
 - The image of a community without one was a 500; it is not found.

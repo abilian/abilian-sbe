@@ -239,6 +239,24 @@ def test_an_attachment_of_another_page_is_not_found(
             assert getattr(client, method)(url).status_code == 404, attachment_id
 
 
+@pytest.mark.parametrize(
+    ("endpoint", "method"),
+    [("wiki.attachment_download", "get"), ("wiki.attachment_delete", "post")],
+)
+def test_an_attachment_named_otherwise_than_by_number_is_a_bad_request(
+    app, db, client, community1, user1, endpoint, method, monkeypatch
+) -> None:
+    monkeypatch.setitem(app.config, "TRAP_BAD_REQUEST_ERRORS", False)
+    security_service.start()
+    security_service.grant_role(user1, ADMIN)
+    db.session.add(WikiPage(title="Here", body_src="here", community=community1))
+    db.session.commit()
+    url = url_for(endpoint, community_id=community1.slug, title="Here", attachment="x")
+
+    with client_login(client, user1):
+        assert getattr(client, method)(url).status_code == 400
+
+
 def _attachment(name: str) -> WikiPageAttachment:
     attachment = WikiPageAttachment(name=name)
     attachment.set_content(name.encode(), "text/plain")

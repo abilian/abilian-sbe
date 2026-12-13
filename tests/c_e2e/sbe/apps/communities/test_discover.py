@@ -6,6 +6,7 @@ page."""
 
 from __future__ import annotations
 
+import smtplib
 from html import unescape
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -23,6 +24,7 @@ from abilian.sbe.apps.communities.models import (
     Community,
     MembershipRequest,
 )
+from abilian.sbe.apps.communities.views import discover
 from abilian.web.util import url_for
 from tests.util import client_login, ensure_services_started
 
@@ -142,6 +144,23 @@ def test_a_request_goes_to_the_managers_and_is_answered(
     assert community.get_role(outsider) == MEMBER
     assert MembershipRequest.query.count() == 0
     assert [message.recipients for message in told] == [["otto@example.com"]]
+
+
+def test_a_request_the_mail_server_refuses_is_kept(
+    client: FlaskClient, world: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It was saved, then the failed mail made a server error of the answer."""
+    community, outsider = world[ON_REQUEST], world["outsider"]
+
+    def refused(asking: MembershipRequest) -> None:
+        raise smtplib.SMTPServerDisconnected
+
+    monkeypatch.setattr(discover, "send_join_request", refused)
+
+    response, _outbox = _post(client, outsider, community, "ask")
+
+    assert response.status_code == 302
+    assert MembershipRequest.query.filter_by(community_id=community.id).count() == 1
 
 
 def test_a_refused_request_leaves_its_person_out(
