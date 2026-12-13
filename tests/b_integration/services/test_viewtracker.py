@@ -41,6 +41,12 @@ def test_two_hits_by_a_user_make_one_view(
 def test_a_hit_is_committed_by_the_caller(
     session: Session, folder: Folder, user: User
 ) -> None:
+    # The transaction begun by a write, as a request's is. SQLite's driver begins
+    # one only before a write: a savepoint taken before any became the
+    # transaction, and releasing it committed.
+    folder.title = "seen"
+    session.flush()
+
     viewtracker.record_hit(entity=folder, user=user)
 
     session.rollback()

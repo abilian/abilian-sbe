@@ -123,7 +123,7 @@ def test_a_grant_is_attributed_to_whoever_made_it(
 
         g.user = actor
         security.grant_role(target, ADMIN)
-        db.session.flush()
+        db.session.commit()
 
     entry = db.session.query(SecurityAudit).order_by(SecurityAudit.id.desc()).first()
     assert entry.manager is actor

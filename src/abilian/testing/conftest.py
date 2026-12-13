@@ -81,7 +81,22 @@ def app(config: Any, tmp_path_factory: TempPathFactory) -> Application:
     Not one for the whole session: that does not work yet.
     """
     instance_path = tmp_path_factory.mktemp("instance")
-    return create_app(config=config, instance_path=str(instance_path))
+    app = create_app(config=config, instance_path=str(instance_path))
+    app.teardown_request(_forget_what_was_not_committed)
+    return app
+
+
+def _forget_what_was_not_committed(exc: BaseException | None) -> None:
+    """Roll back what a request left uncommitted, as the end of its session does
+    on a real server.
+
+    A test pushes the app context, so its requests share the test's session:
+    without this, what the app forgot to commit was still there for the test to
+    read, and no test could catch the forgotten commit.
+    """
+    from abilian.core.extensions import db as _db
+
+    _db.session.rollback()
 
 
 @fixture
@@ -139,7 +154,7 @@ def user(db: SQLAlchemy) -> User:
         can_login=True,
     )
     db.session.add(user)
-    db.session.flush()
+    db.session.commit()
     return user
 
 
@@ -165,7 +180,7 @@ def admin_user(db: SQLAlchemy) -> User:
     from abilian.services.security import ADMIN
 
     security_service.grant_role(user, ADMIN)
-    db.session.flush()
+    db.session.commit()
     return user
 
 
@@ -189,7 +204,7 @@ def login_admin(admin_user: User, client: FlaskClient) -> User:
 def community(db):
     community = Community(name="My Community")
     db.session.add(community)
-    db.session.flush()
+    db.session.commit()
     return community
 
 
@@ -207,7 +222,7 @@ def community1(db: SQLAlchemy) -> Community:
     community.set_membership(user, READER)
     community.test_user = user
 
-    db.session.flush()
+    db.session.commit()
     return community
 
 
@@ -225,5 +240,5 @@ def community2(db: SQLAlchemy) -> Community:
     community.set_membership(user, READER)
     community.test_user = user
 
-    db.session.flush()
+    db.session.commit()
     return community

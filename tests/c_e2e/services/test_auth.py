@@ -62,7 +62,7 @@ def test_login_post(session: Session, client: FlaskClient) -> None:
     kwargs = {"email": "User@domain.tld", "password": "azerty", "can_login": True}
     user = User(**kwargs)
     session.add(user)
-    session.flush()
+    session.commit()
 
     response = client.post("/user/login", data=kwargs)
     assert response.status_code == 302
@@ -75,7 +75,7 @@ def test_login_post(session: Session, client: FlaskClient) -> None:
 
     # login disabled
     user.can_login = False
-    session.flush()
+    session.commit()
     response = client.post("/user/login", data=kwargs)
     assert response.status_code == 401
 
@@ -179,7 +179,7 @@ def test_a_new_password_has_at_least_eight_characters(
         can_login=True,
     )
     session.add(user)
-    session.flush()
+    session.commit()
     token = views.generate_reset_password_token(user)
     url = url_for("login.reset_password_post", token=token)
 

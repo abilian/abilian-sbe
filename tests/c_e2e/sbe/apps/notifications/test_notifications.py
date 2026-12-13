@@ -36,6 +36,7 @@ def test_unsubscribe(
 
     preferences = cast("PreferenceService", get_service("preferences"))
     preferences.set_preferences(user, **{"sbe:notifications:daily": True})
+    db.session.commit()
     token = generate_unsubscribe_token(user)
     url = url_for("notifications.unsubscribe_sbe", token=token)
 

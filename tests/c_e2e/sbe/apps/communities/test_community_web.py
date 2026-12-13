@@ -94,7 +94,7 @@ def test_new(
         assert response.status_code == 403
 
     security_service.grant_role(user, ADMIN)
-    db.session.flush()
+    db.session.commit()
 
     with client_login(client, user):
         response = client.get(url_for("communities.new"))
@@ -102,7 +102,7 @@ def test_new(
 
 
 def test_community_settings(
-    app: Application, client: FlaskClient, community1: Community
+    app: Application, client: FlaskClient, community1: Community, db: SQLAlchemy
 ) -> None:
     security_service.start()
 
@@ -114,6 +114,7 @@ def test_community_settings(
         assert response.status_code == 403
 
         security_service.grant_role(user, ADMIN)
+        db.session.commit()
         response = client.get(url)
         assert response.status_code == 200
 
@@ -151,6 +152,7 @@ def test_members(
         assert response.status_code == 403
 
         security_service.grant_role(user1, ADMIN)
+        db.session.commit()
 
         data = {"action": "add-user-role", "user": user2.id, "role": "member"}
         response = client.post(url, data=data, follow_redirects=True)
