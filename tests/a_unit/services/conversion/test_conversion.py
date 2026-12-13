@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -25,18 +24,28 @@ JPEG_MAGIC = b"\xff\xd8\xff"
 
 
 @fixture
-def converter() -> Iterator[Converter]:
+def converter(tmp_path: Path) -> Iterator[Converter]:
+    """The app's converter, working in the test's own directory, then put back.
+
+    Its directories came from `mkdtemp`, and stayed: hundreds of them.
+    """
     from abilian.services.conversion import converter as converter_instance
 
-    cache_dir = Path(tempfile.mkdtemp(suffix="unittest"))
-    tmp_dir = Path(tempfile.mkdtemp(suffix="unittest"))
+    before = vars(converter_instance).copy()
+    cache_before = vars(converter_instance.cache).copy()
+    cache_dir, tmp_dir = tmp_path / "cache", tmp_path / "tmp"
     converter_instance.init_work_dirs(cache_dir, tmp_dir)
     # No app here, so ConversionService.init_app() never runs; the handlers take
     # a file lock and need somewhere to put it.
     init_conversion_lock_dir(str(tmp_dir))
     yield converter_instance
 
-    converter_instance.clear()
+    for instance, state in (
+        (converter_instance, before),
+        (converter_instance.cache, cache_before),
+    ):
+        vars(instance).clear()
+        vars(instance).update(state)
 
 
 def read_file(file_name: str) -> bytes:

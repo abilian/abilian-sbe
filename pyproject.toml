@@ -175,7 +175,7 @@ default-groups = ["doc", "dev"]
 minversion = "6.0"
 filterwarnings = [
     'ignore::DeprecationWarning',
-    'ignore::sqlalchemy.exc.SAWarning',
+    'error::sqlalchemy.exc.SAWarning',
     # Later entries win. An object left out of the session is never saved.
     'error:Object of type .* not in session:sqlalchemy.exc.SAWarning',
 ]

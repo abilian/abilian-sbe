@@ -8,7 +8,6 @@ import contextlib
 import threading
 from typing import TYPE_CHECKING
 
-import sqlalchemy as sa
 from pytest import fixture
 from whoosh.fields import TEXT, Schema
 from whoosh.filedb.filestore import FileStorage
@@ -28,7 +27,6 @@ if TYPE_CHECKING:
 
 class ReindexedNote(Entity):
     entity_type = "tests.cli.ReindexedNote"
-    name = sa.Column(sa.UnicodeText)
 
 
 @fixture

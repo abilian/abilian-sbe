@@ -17,7 +17,7 @@ import pytest
 from flask import url_for
 
 from abilian.services import security_service
-from tests.util import client_login
+from tests.util import client_login, require_vite_build
 
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
@@ -90,6 +90,7 @@ def test_referenced_assets_resolve_in_production_mode(
 
     Needs the built assets: run `make front` first.
     """
+    require_vite_build()
     monkeypatch.setitem(app.config, "DEBUG", False)
     security_service.start()
 

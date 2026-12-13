@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from abilian.setup.extensions import VITE_DEV_SERVER, vite_asset
+from tests.util import require_vite_build
 
 if TYPE_CHECKING:
     from abilian.app import Application
@@ -44,6 +45,7 @@ def test_dev_server_address_is_configurable(
 def test_production_mode_uses_the_served_static_route(
     app: Application, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    require_vite_build()
     with app.test_request_context():
         monkeypatch.setitem(app.config, "DEBUG", False)
         css = vite_asset("src/charts-styles.css")

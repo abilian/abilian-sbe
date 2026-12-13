@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import sqlalchemy as sa
 from flask import Blueprint, Flask
 from pytest import fixture, raises
 
@@ -19,23 +18,23 @@ from tests.util import class_fqn
 
 
 class RegEntity(Entity):
-    name = sa.Column(sa.Unicode, default="")
+    """An entity of its own type: its `name` is Entity\'s."""
 
 
 class RegEntity2(Entity):
-    name = sa.Column(sa.Unicode, default="")
+    """An entity of its own type: its `name` is Entity\'s."""
 
 
 class RegEntity3(Entity):
-    name = sa.Column(sa.Unicode, default="")
+    """An entity of its own type: its `name` is Entity\'s."""
 
 
 class RegEntity4(Entity):
-    name = sa.Column(sa.Unicode, default="")
+    """An entity of its own type: its `name` is Entity\'s."""
 
 
 class RegEntity5(Entity):
-    name = sa.Column(sa.Unicode, default="")
+    """An entity of its own type: its `name` is Entity\'s."""
 
 
 @fixture

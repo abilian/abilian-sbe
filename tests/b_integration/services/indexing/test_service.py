@@ -8,7 +8,6 @@ import importlib
 import threading
 from typing import TYPE_CHECKING, cast
 
-import sqlalchemy as sa
 from pytest import MonkeyPatch, fixture
 from whoosh.filedb.filestore import FileStorage
 from whoosh.index import LockError
@@ -29,7 +28,6 @@ if TYPE_CHECKING:
 class IndexedContact(Entity):
     # default is 'test_service.IndexedContact'
     entity_type = "abilian.services.indexing.IndexedContact"
-    name = sa.Column(sa.UnicodeText)
 
 
 @fixture
@@ -142,3 +140,25 @@ def test_index_update_fails_when_the_index_stays_locked(
 
     assert len(outcome) == 1
     assert isinstance(outcome[0], LockError)
+
+
+def test_a_field_without_a_value_is_left_out_of_the_document(
+    app: Application,
+    session: Session,
+    svc: WhooshIndexService,
+    monkeypatch: MonkeyPatch,
+) -> None:
+    """Deleted from the dict being read, a None value raised RuntimeError. The
+    SQLAlchemy adapter leaves such fields out; another adapter may not."""
+    contact = IndexedContact()
+    session.add(contact)
+    session.flush()
+    adapter = svc.adapted[IndexedContact.entity_type]
+    monkeypatch.setattr(
+        adapter, "get_document", lambda obj: {"id": obj.id, "name": None}
+    )
+
+    document = svc.get_document(contact)
+
+    assert "name" not in document
+    assert document["id"] == contact.id

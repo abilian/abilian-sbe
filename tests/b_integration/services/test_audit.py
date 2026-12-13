@@ -16,7 +16,7 @@ from sqlalchemy.orm.attributes import NEVER_SET
 
 from abilian.core.entities import Entity
 from abilian.core.extensions import db
-from abilian.core.models.base import AUDITABLE_HIDDEN, SEARCHABLE
+from abilian.core.models.base import AUDITABLE_HIDDEN
 from abilian.core.models.subjects import create_root_user
 from abilian.services.audit import CREATION, DELETION, UPDATE, AuditEntry, audit_service
 
@@ -30,7 +30,6 @@ class IntegerCollection(db.Model):
 
 
 class DummyAccount(Entity):
-    name = Column(UnicodeText, default="", info=SEARCHABLE)
     password = Column(Unicode, default="*", info=AUDITABLE_HIDDEN)
     website = Column(Text, default="")
     office_phone = Column(UnicodeText, default="")
