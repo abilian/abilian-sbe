@@ -582,14 +582,6 @@ class Document(BaseContent, PathAndSecurityIndexable):
     sbe_type = "cmis:document"
 
     # antivirus status
-    def ensure_antivirus_scheduled(self) -> None:
-        if not self.antivirus_required:
-            return
-
-        if self.id is not None:
-            # if it fails, the task will we tried again 20 times
-            tasks.process_document.send(self.id)
-
     @property
     def antivirus_scanned(self) -> bool:
         """True if antivirus task was run, even if antivirus didn't return a
@@ -607,11 +599,13 @@ class Document(BaseContent, PathAndSecurityIndexable):
 
     @property
     def antivirus_required(self) -> bool:
-        """True if antivirus doesn't need to be run."""
+        """Whether the document waits for the antivirus, which it must pass.
+
+        A scan that could not conclude (a file over ClamAV's limit) is final: the
+        document stays closed, and is not scanned again at each look.
+        """
         required = current_app.config["ANTIVIRUS_CHECK_REQUIRED"]
-        return required and (
-            not self.antivirus_scanned or self.antivirus_status is None
-        )
+        return required and not self.antivirus_scanned
 
     @property
     def antivirus_ok(self) -> bool:

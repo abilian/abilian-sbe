@@ -60,8 +60,10 @@
     <div class="abl-card__body abl-stack">
       {% if doc.antivirus_required %}
       <div class="abl-alert abl-tone-info" role="status">{{ icon("clock") }}<span>{{ _("Waiting for virus check...") }}</span></div>
-      {% elif not doc.antivirus_ok %}
+      {% elif doc.antivirus_status is false %}
       <div class="abl-alert abl-tone-danger" role="alert">{{ icon("alert-triangle") }}<span>{{ _("Virus found. Access disabled.") }}</span></div>
+      {% elif not doc.antivirus_ok %}
+      <div class="abl-alert abl-tone-danger" role="alert">{{ icon("alert-triangle") }}<span>{{ _("The antivirus could not check this file. Access disabled.") }}</span></div>
       {% endif %}
 
       {% if lock %}

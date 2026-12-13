@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import IO, TYPE_CHECKING
 
 import pytest
-from dramatiq import Message
 from sqlalchemy import update
 
 from abilian.core.models.blob import Blob
 from abilian.core.models.subjects import User
+from abilian.sbe.apps.documents import tasks
 from abilian.sbe.apps.documents.models import Document, Folder
 from abilian.sbe.apps.documents.tasks import (
     convert_document_content,
@@ -20,7 +20,6 @@ from abilian.services import converter, index_service, security_service
 from tests.util import DATA_DIR, login
 
 if TYPE_CHECKING:
-    from dramatiq.brokers.stub import StubBroker
     from sqlalchemy.orm import Session
 
     from abilian.app import Application
@@ -32,48 +31,25 @@ def open_file(filename: str) -> IO[bytes]:
     return path.open("rb")
 
 
-def test_an_unscanned_document_is_queued_for_the_antivirus(
-    app: Application,
-    session: Session,
-    broker: StubBroker,
-    monkeypatch: pytest.MonkeyPatch,
+def test_a_document_without_an_antivirus_verdict_is_not_converted(
+    app: Application, session: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    root = Folder(title="root")
-    doc = Document(parent=root, title="test")
-    with open_file("onepage.pdf") as fd:
-        doc.set_content(fd.read(), "application/pdf")
-    session.add(doc)
-    session.commit()
-    # The commit queues the document's conversions, with an antivirus scan.
-    broker.flush_all()
+    """Where the site requires a verdict, a file ClamAV could not check stays
+    closed: LibreOffice and the other converters do not open it either."""
+    doc_id = _pdf_document(session)
     monkeypatch.setitem(app.config, "ANTIVIRUS_CHECK_REQUIRED", True)
+    monkeypatch.setattr(tasks, "_run_antivirus", _no_verdict)
+    converted = []
+    monkeypatch.setattr(tasks.preview_document, "send", converted.append)
+    monkeypatch.setattr(tasks.convert_document_content, "send", converted.append)
 
-    doc.ensure_antivirus_scheduled()
+    process_document(doc_id)
 
-    queue = broker.queues[process_document.queue_name].queue
-    messages = [Message.decode(data) for data in queue]
-    assert [(m.actor_name, m.args) for m in messages] == [
-        ("process_document", (doc.id,))
-    ]
+    assert converted == []
 
 
-def test_a_document_is_not_queued_when_no_scan_is_required(
-    app: Application,
-    session: Session,
-    broker: StubBroker,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    doc = Document(parent=Folder(title="root"), title="test")
-    doc.set_content(b"content", "text/plain")
-    session.add(doc)
-    session.commit()
-    # The commit queues the document's conversions, with an antivirus scan.
-    broker.flush_all()
-    monkeypatch.setitem(app.config, "ANTIVIRUS_CHECK_REQUIRED", False)
-
-    doc.ensure_antivirus_scheduled()
-
-    assert not broker.queues[process_document.queue_name].queue
+def _no_verdict(document: Document) -> None:
+    document.content_blob.meta = {**document.content_blob.meta, "antivirus": None}
 
 
 def _pdf_document(session: Session) -> int:
@@ -193,10 +169,11 @@ def test_antivirus_properties(
     assert doc.antivirus_ok is False
 
     # antivirus was run, but no result
+    # antivirus was run, but no result: final, not to scan at each look
     meta["antivirus"] = None
     assert doc.antivirus_scanned is True
     assert doc.antivirus_status is None
-    assert doc.antivirus_required is True
+    assert doc.antivirus_required is False
     assert doc.antivirus_ok is False
 
     # virus detected

@@ -553,6 +553,9 @@ msgstr "En attente de vérification antivirus..."
 msgid "Virus found. Access disabled."
 msgstr "Virus détecté! Accès désactivé."
 
+msgid "The antivirus could not check this file. Access disabled."
+msgstr "L’antivirus n’a pas pu vérifier ce fichier. Accès désactivé."
+
 #: abilian/sbe/apps/documents/templates/documents/document.html:176
 #: abilian/sbe/apps/documents/templates/documents/document.html:178
 msgid "Previous"

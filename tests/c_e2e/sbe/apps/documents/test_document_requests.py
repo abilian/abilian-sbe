@@ -387,6 +387,23 @@ def test_an_infected_document_is_neither_downloaded_nor_sent(
     assert sent.status_code == 403
 
 
+def test_an_infected_document_is_not_converted_again(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    """The page hides the button; the request alone would hand the file to
+    LibreOffice and the other converters."""
+    doc = _upload(client, manager, community1.folder, b"x", "x.txt", "text/plain")
+    doc.content_type = "application/octet-stream"
+    _infected(db, doc)
+
+    with client_login(client, manager):
+        response = client.post(_doc_url(doc, "documents.refresh_preview"))
+
+    assert response.status_code == 403
+    db.session.expire_all()
+    assert doc.content_type == "application/octet-stream"
+
+
 def test_a_folder_archive_leaves_an_infected_document_out(
     community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
 ) -> None:

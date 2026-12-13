@@ -69,3 +69,44 @@ def test_an_answer_without_a_verdict_is_not_a_virus(
     path.write_bytes(b"Nothing to see.")
 
     assert antivirus.AntiVirusService().scan(str(path)) is None
+
+
+@pytest.mark.parametrize(
+    ("answer", "verdict"),
+    [(("OK", None), True), (("FOUND", "Eicar"), False), (("ERROR", "Size"), None)],
+)
+def test_only_clamav_s_verdicts_count(
+    answer: tuple, verdict: bool | None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An ERROR read as "infected" held the document back for a virus."""
+
+    class Answering(StubClamd):
+        def instream(self, stream: BinaryIO) -> dict:
+            return {"stream": answer}
+
+    monkeypatch.setattr(antivirus, "clamd", Answering())
+    path = tmp_path / "report.txt"
+    path.write_bytes(b"Nothing to see.")
+
+    assert antivirus.AntiVirusService().scan(str(path)) is verdict
+
+
+def test_a_daemon_that_fails_fails_the_scan(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Taken for "not scanned", the failure was final: the task did not retry."""
+
+    class DaemonDownError(Exception):
+        """Stands for clamd's ConnectionError: clamd is optional, and absent here."""
+
+    class Down(StubClamd):
+        def instream(self, stream: BinaryIO) -> dict:
+            msg = "Error connecting to clamd"
+            raise DaemonDownError(msg)
+
+    monkeypatch.setattr(antivirus, "clamd", Down())
+    path = tmp_path / "report.txt"
+    path.write_bytes(b"Nothing to see.")
+
+    with pytest.raises(DaemonDownError):
+        antivirus.AntiVirusService().scan(str(path))

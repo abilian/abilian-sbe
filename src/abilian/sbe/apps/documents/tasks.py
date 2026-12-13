@@ -73,14 +73,15 @@ def process_document(document_id: int) -> None:
         if document is None:
             return
 
-        # True = Ok, None means no check performed (no antivirus present)
         is_clean = _run_antivirus(document)
         logger.debug(
             "process_document() document_id={document_id} is_clean={is_clean}",
             document_id=document_id,
             is_clean=is_clean,
         )
-        if is_clean is False:
+        # Not converted unless the site may open it: a virus found; or no
+        # verdict, where the site requires one.
+        if not document.antivirus_ok:
             return
     preview_document.send(document_id)
     convert_document_content.send(document_id)

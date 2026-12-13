@@ -29,6 +29,8 @@ CLAMD_CONF_PATH = pathlib.Path("/etc", "clamav", "clamd.conf")
 #: ClamAV's own default for `StreamMaxLength`.
 DEFAULT_STREAM_MAX_LENGTH = 25 * 1024 * 1024
 SIZE_UNITS = {"k": 1024, "m": 1024**2, "g": 1024**3}
+#: ClamAV's verdicts on a stream: clean, or a virus found.
+VERDICTS = {"OK": True, "FOUND": False}
 
 
 def stream_max_length(conf: str) -> int:
@@ -127,22 +129,17 @@ class AntiVirusService(Service):
 
         # use stream scan. When using scan by filename, clamd runnnig user must have
         # access to file, which we cannot guarantee
-        scan = clamd.instream
-        try:
-            res = scan(content)
-        except ClamdError as e:
-            self.logger.warning(
-                "Error during content scan: {error}",
-                error=str(e),
-            )
-            return None
+        # A ClamdError (the daemon down, a broken socket) goes up: the task that
+        # asked fails, and is tried again. Taken for "not scanned", it was final.
+        res = clamd.instream(content)
 
         if "stream" not in res:
             # Not scanned: an answer without a verdict is no virus found.
             return None
 
-        res = res["stream"]
-        return res[0] == "OK"
+        # "ERROR" (a size limit, say) is no verdict either: retrying cannot help.
+        status = res["stream"][0]
+        return VERDICTS.get(status)
 
 
 service = AntiVirusService()

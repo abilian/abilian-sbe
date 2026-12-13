@@ -78,8 +78,6 @@ comment.read_rule(Document, may_open)
 def document_view(user: User, doc_id: int) -> str:
     doc = get_document(user, doc_id)
     check_read_access(user, doc)
-    doc.ensure_antivirus_scheduled()
-    db.session.commit()
 
     bc = breadcrumbs_for(doc)
     actions.context["object"] = doc
@@ -385,21 +383,25 @@ def refresh_preview(user: User, doc_id: int) -> Response:
     offers it. A preview that cannot be made is said so."""
     doc = get_document(user, doc_id)
     check_manage_access(user, doc)
+    # The converters would open a file the antivirus has not cleared.
+    check_antivirus_ok(doc)
 
     ct = doc.find_content_type(doc.content_type)
     if ct != doc.content_type:
         doc.content_type = ct
         db.session.commit()
 
-    # Taken first: the tasks close the request's session, detaching the document.
+    # Taken first: the tasks close the request's session, detaching the document,
+    # and the user whose language the message is in.
     url = url_for(doc)
+    no_preview = _("No preview could be made for this document.")
     convert_document_content(doc_id)
     preview_document(doc_id)
     # The tasks log their failures and go on: what tells is whether there is one.
     # Looked up again, as they leave it (and the community) detached.
     doc = content_repository.get_document_by_id(doc_id)
     if doc is None or not doc.has_preview():
-        flash(_("No preview could be made for this document."), "error")
+        flash(no_preview, "error")
     return redirect(url)
 
 
