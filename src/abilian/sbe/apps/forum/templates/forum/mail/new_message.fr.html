@@ -16,7 +16,7 @@
 
 <h1 style="font-size: 1.5em;"><a href="{{ url_for(post, _external=True) }}">{{ post.title }}</a></h1>
 
-{{ post.body_html|safe }}
+{{ post.body_html | rich_text }}
 
 {%- if post.attachments %}
   <h3>Pièce(s) jointe(s)</h3>

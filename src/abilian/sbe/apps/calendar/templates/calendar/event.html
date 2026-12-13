@@ -70,7 +70,7 @@
         {% endif %}
       </dl>
       {#- Sanitised when saved (`calendar/forms.py`). -#}
-      <div class="abl-prose">{{ event.description | safe }}</div>
+      <div class="abl-prose">{{ event.description | rich_text }}</div>
       {#- A link only to the web: an address typed in may be anything. -#}
       {% if event.url %}<p>{{ _("More information") }}: {% if event.url.startswith(("http://", "https://")) %}<a href="{{ event.url }}" rel="noopener">{{ event.url }}</a>{% else %}{{ event.url }}{% endif %}</p>{% endif %}
       {% for attachment in event.attachments %}

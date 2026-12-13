@@ -16,6 +16,7 @@ from jinja2 import Environment, pass_eval_context
 from markupsafe import Markup, escape
 
 from abilian.core.util import utc_dt
+from abilian.web.rich_text import sanitize_html
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -150,7 +151,14 @@ def age(
     )
 
 
+def rich_text(html: str | None) -> Markup:
+    """Written HTML, shown: cleaned again, since rows from before the cleaning at
+    writing (a site's imported history) hold any HTML."""
+    return Markup(sanitize_html(html or ""))
+
+
 def init_filters(env: Environment) -> None:
+    env.filters["rich_text"] = rich_text
     env.filters["datetimeparse"] = datetimeparse
     env.filters["age"] = age
     env.filters["filesize"] = filesize

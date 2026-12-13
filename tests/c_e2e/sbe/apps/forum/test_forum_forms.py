@@ -205,3 +205,25 @@ def test_a_new_discussion_is_sent_by_email_unless_unticked(
 
     html = response.get_data(as_text=True)
     assert '<input type="checkbox" name="send_by_email" checked>' in html
+
+
+def test_a_message_written_before_the_cleaning_is_cleaned_when_shown(
+    post: Post, member: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    """A site's imported history holds HTML the editor never cleaned."""
+    post.body_html = '<p>Minutes</p><form action="https://evil.example">x</form>'
+    db.session.commit()
+    thread = post.thread
+
+    with client_login(client, member):
+        response = client.get(
+            url_for(
+                "forum.thread",
+                community_id=thread.community.slug,
+                thread_id=thread.id,
+            )
+        )
+
+    html = response.get_data(as_text=True)
+    assert "<p>Minutes</p>" in html
+    assert "evil.example" not in html

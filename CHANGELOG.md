@@ -54,6 +54,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - A reply by e-mail in plain text was posted as HTML: any member could put a form or a link into a thread, and into the mails that notify it.
 - Deleting a folder's selection checked the right to write in the folder, not in each item, and giving the selection a new owner checked the folder only: a subfolder that gave someone only read could be deleted, or given away, from its parent.
 - A deactivated account could still reply to a forum by email, be found in the directory and picked in forms, be invited, be made the manager of a new community, have a request to join accepted, and count as the one manager a community has left. It can do none of these now.
+- Forum messages and event descriptions saved before their HTML was cleaned were shown as saved: they are cleaned when shown too, in the pages and in the mails.
 - Refreshing a document's preview did not check the antivirus: an infected file could be converted again.
 
 ### Changed
@@ -62,6 +63,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - Search needs a login: everything worth finding is members-only.
 - An anonymous visitor reaching a page that needs a user is sent to the login page.
 - Outside debug mode, the site refuses to start without `MAIL_SENDER` or `SERVER_NAME`: it used to start, then fail each mail. A setting left empty in the administration is no longer saved, and the configuration files' value applies again.
+- The delete views answer a posted form only: a GET or a DELETE is refused (405).
 - A document the antivirus could not check is neither converted nor offered, and its page says so. A ClamAV daemon that fails makes the scan fail, and the background task try again; it used to count as a verdict, and each view of the document queued a new scan.
 - `flask createuser` says that an address is taken before it asks for the password. A password given with `--password` shows in the list of processes; `SBE_PASSWORD` or the prompt do not.
 - The interface is on ADS 0.4, whose names start with `abl-`: ad blockers hide elements named `ads-*`, and left parts of the pages blank (the theme and the folded sidebar each visitor chose reset once).

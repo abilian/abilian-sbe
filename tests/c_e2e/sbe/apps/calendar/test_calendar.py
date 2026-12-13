@@ -211,6 +211,29 @@ def test_who_posted_an_event_deletes_it(
     assert db.session.get(Event, event.id) is None
 
 
+def test_an_event_is_deleted_by_a_posted_form_only(
+    client: FlaskClient,
+    community1: Community,
+    member: User,
+    events: dict,
+    db: SQLAlchemy,
+) -> None:
+    """HTTP DELETE deleted it, outside the form's action; GET showed a page."""
+    event = events["coming"]
+    event.creator = member
+    db.session.commit()
+    url = url_for(
+        "calendar.event_delete", community_id=community1.slug, event_id=event.id
+    )
+
+    with client_login(client, member):
+        shown = client.get(url)
+        deleted = client.delete(url)
+
+    assert (shown.status_code, deleted.status_code) == (405, 405)
+    assert db.session.get(Event, event.id) is not None
+
+
 def test_another_member_neither_changes_nor_deletes_an_event(
     client: FlaskClient,
     community1: Community,

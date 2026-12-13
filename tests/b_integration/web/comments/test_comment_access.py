@@ -140,7 +140,9 @@ def test_a_stranger_cannot_delete_a_comment_through_the_route(
     db.session.commit()
 
     with client_login(client, stranger):
-        response = client.get(f"/comments/{thing.id}/{comment.id}/delete")
+        response = client.post(
+            f"/comments/{thing.id}/{comment.id}/delete", data={"__action": "delete"}
+        )
 
     assert response.status_code == 403
 

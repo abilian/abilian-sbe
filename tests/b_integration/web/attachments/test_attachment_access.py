@@ -111,7 +111,9 @@ def test_read_is_not_enough_to_delete(
     db.session.commit()
 
     with client_login(client, reader):
-        response = client.get(f"/attachments/{thing.id}/{att.id}/delete")
+        response = client.post(
+            f"/attachments/{thing.id}/{att.id}/delete", data={"__action": "delete"}
+        )
 
     assert response.status_code == 403
 

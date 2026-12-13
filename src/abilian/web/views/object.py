@@ -498,12 +498,17 @@ DELETE_BUTTON = ButtonAction("form", "delete", title=_l("Delete"))
 
 
 class ObjectDelete[M: ViewedModel, F: Form](ObjectEdit[M, F]):
-    """Delete object.
-
-    Supports the DELETE verb.
-    """
+    """Delete the object, on a POST of the `delete` action."""
 
     methods = ["POST"]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        # Flask's MethodView gives each subclass every verb it has a handler for:
+        # GET (the edit form) and DELETE (this action's method, run outside
+        # `handle_action`) answered on each delete route.
+        cls.methods = {"POST"}
+
     activity_verb = "delete"
     _message_success = _l("Entity deleted")
 

@@ -434,7 +434,6 @@ class ThreadDelete(BaseThreadView, views.ObjectDelete[Thread, ThreadForm]):
     """Moderation: the community's managers', as the thread's page offers it."""
 
     Form = ThreadForm
-    methods = ["POST"]
     decorators = (*views.ObjectDelete.decorators, guard.can_manage)
     _message_success = _('Thread "{title}" deleted.')
 

@@ -57,7 +57,7 @@
               <a class="abl-btn abl-btn--ghost abl-btn--sm" href="{{ url_for('forum.post_edit', community_id=g.community.slug, thread_id=thread.id, object_id=post.id) }}">{{ icon("pencil") }}{{ _("Edit") }}</a>
               {% endif %}
             </div>
-            <div class="abl-prose">{{ post.body_html | safe }}</div>
+            <div class="abl-prose">{{ post.body_html | rich_text }}</div>
             {% for a in post.attachments %}{{ m.file({"name": a.name, "url": url_for(a), "size": a.content_length}) }}{% endfor %}
             {% for entry in post.history %}
             <span class="abl-muted">{{ _("Edited by %(user)s, %(date)s", user=entry.user, date=entry.date | datetimeparse | age(date_threshold="day")) }}{% if entry.reason %}: « {{ entry.reason }} »{% endif %}</span>
