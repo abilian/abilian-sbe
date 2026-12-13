@@ -46,3 +46,32 @@ def test_a_member_s_avatar_on_the_community_page_links_to_their_profile(
     assert f'href="{profile}" aria-label="Ann Member" data-tip="Ann Member"' in (
         members_card
     )
+
+
+def test_the_community_page_shows_its_members_by_name(
+    community1: Community, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    """In no order, which twelve of them showed depended on the database."""
+    ensure_services_started(["security"])
+    people = [
+        User(
+            first_name="Ann",
+            last_name=last,
+            email=f"{uuid4().hex}@example.com",
+            password=uuid4().hex,
+            can_login=True,
+        )
+        for last in ("Zed", "Abel")
+    ]
+    db.session.add_all(people)
+    db.session.flush()
+    for person in people:
+        community1.set_membership(person, MEMBER)
+    db.session.commit()
+
+    with client_login(client, people[0]):
+        response = client.get(url_for("wall.index", community_id=community1.slug))
+
+    html = response.get_data(as_text=True)
+    members_card = html[html.index('id="people"') :]
+    assert members_card.index("Ann Abel") < members_card.index("Ann Zed")

@@ -295,15 +295,20 @@ class Community(Entity):
             # FIXME: use signals
             self.folder.name = name
 
-    def get_memberships(self, role: str | None = None) -> list[Membership]:
-        """The memberships of the members who can sign in, of `role` if given."""
+    def get_memberships(
+        self, role: str | None = None, limit: int | None = None
+    ) -> list[Membership]:
+        """The memberships of the members who can sign in, of `role` if given, by
+        name; the first `limit` of them, if given."""
         M = Membership
-        memberships = M.query.join(User, M.user_id == User.id).filter(
-            M.community_id == self.id, User.can_login.is_(True)
+        memberships = (
+            M.query.join(User, M.user_id == User.id)
+            .filter(M.community_id == self.id, User.can_login.is_(True))
+            .order_by(sa.func.lower(User.last_name), sa.func.lower(User.first_name))
         )
         if role:
             memberships = memberships.filter(M.role == role)
-        return memberships.all()
+        return memberships.limit(limit).all()
 
     def set_membership(self, user: User, role: str | Role) -> None:
         """Add a member with the given role, or set the role of an existing

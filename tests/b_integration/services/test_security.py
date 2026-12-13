@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
 from pytest import fixture
 
 from abilian.core.entities import Entity
@@ -116,6 +117,22 @@ def test_root_user(session: Session) -> None:
     session.flush()
     assert security.has_role(root, ADMIN, obj)
     assert security.has_permission(root, "manage", obj)
+
+
+def test_a_role_held_twice_is_taken_away(session: Session) -> None:
+    """MariaDB and SQLite keep both copies: ungranting one was a 500."""
+    if session.get_bind().dialect.name == "postgresql":
+        pytest.skip("PostgreSQL's partial unique indexes refuse the second copy")
+    user = User(email="twice@example.com")
+    session.add(user)
+    session.flush()
+    session.add_all([RoleAssignment(role=ADMIN, user=user) for _ in range(2)])
+    session.flush()
+
+    security.ungrant_role(user, ADMIN)
+    session.flush()
+
+    assert not session.query(RoleAssignment).filter_by(user=user).count()
 
 
 def test_grant_basic_roles(session: Session) -> None:

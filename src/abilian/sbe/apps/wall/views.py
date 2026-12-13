@@ -14,7 +14,7 @@ from sqlalchemy.orm import joinedload
 from abilian.core.application import as_application
 from abilian.core.extensions.login import authenticated
 from abilian.sbe.apps.communities.blueprint import CommunityBlueprint
-from abilian.sbe.apps.communities.models import MANAGER
+from abilian.sbe.apps.communities.models import managers_of
 from abilian.sbe.apps.documents.models import Document
 from abilian.sbe.apps.forum.models import Post, Thread
 from abilian.sbe.apps.forum.views import group_monthly
@@ -56,13 +56,12 @@ def index(user: User) -> str:
     community = g.community._model
     actions.context["object"] = community
     entries = get_recent_entries(user, FEED_LENGTH, community=g.community)
-    memberships = community.get_memberships()
     return render_template(
         "wall/index.html",
         items=[feed_item(entry) for entry in entries],
         documents=recent_documents(entries)[:DOCUMENTS_SHOWN],
-        members=[m.user for m in memberships[:MEMBERS_SHOWN]],
-        managers=[m.user for m in memberships if m.role == MANAGER],
+        members=[m.user for m in community.get_memberships(limit=MEMBERS_SHOWN)],
+        managers=managers_of([community]).get(community.id, []),
     )
 
 

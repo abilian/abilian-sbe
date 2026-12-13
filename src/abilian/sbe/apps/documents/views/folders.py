@@ -724,6 +724,7 @@ def upload_new(user: User, folder: Folder) -> Response:
             create_document(user, folder, fd)
             created_count += 1
 
+    g.community._model.update_document_count()
     flash(
         _n(
             "One new document successfully uploaded",

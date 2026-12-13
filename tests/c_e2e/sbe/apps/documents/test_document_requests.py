@@ -237,6 +237,43 @@ def test_deleting_a_folder_takes_its_documents_out_of_the_count(
     assert (uploaded, community1.document_count) == (2, 1)
 
 
+def test_deleting_a_document_from_its_page_takes_it_out_of_the_count(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    folder = community1.folder
+    _upload(client, manager, folder, b"kept", "kept.txt", "text/plain")
+    gone = _upload(client, manager, folder, b"gone", "gone.txt", "text/plain")
+
+    with client_login(client, manager):
+        client.post(_doc_url(gone, "documents.document_delete"))
+
+    db.session.refresh(community1)
+    assert community1.document_count == 1
+
+
+def test_an_archive_counts_all_its_documents(
+    community1: Community, manager: User, client: FlaskClient, db: SQLAlchemy
+) -> None:
+    archive = BytesIO()
+    with ZipFile(archive, "w") as zip_file:
+        zip_file.writestr("a.txt", "a")
+        zip_file.writestr("sub/b.txt", "b")
+    archive.seek(0)
+
+    with client_login(client, manager):
+        client.post(
+            _folder_url(community1.folder),
+            data={
+                "file": (archive, "two.zip", "application/zip"),
+                "action": "upload",
+                "uncompress_files": "y",
+            },
+        )
+
+    db.session.refresh(community1)
+    assert community1.document_count == 2
+
+
 def test_nothing_is_moved_to_another_communitys_folder(
     community1: Community,
     community2: Community,

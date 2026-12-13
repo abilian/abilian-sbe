@@ -213,6 +213,7 @@ def document_delete(user: User, doc_id: int) -> Response:
 
     parent_folder = doc.parent
     content_repository.delete_object(doc)
+    g.community._model.update_document_count()
     db.session.commit()
 
     flash(_("File successfully deleted."), "success")

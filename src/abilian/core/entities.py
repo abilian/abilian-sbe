@@ -403,8 +403,14 @@ class Entity(Indexable, BaseMixin, Model, metaclass=EntityMeta):
         session = sa.orm.object_session(self)
         if not session:
             return ""
+        # Only the slugs it could clash with: all those of the type made each
+        # insert fetch every post's or document's slug.
         query = session.query(Entity.slug).filter(
-            Entity._entity_type == self.object_type
+            Entity._entity_type == self.object_type,
+            sa.or_(
+                Entity.slug == slug,
+                Entity.slug.startswith(f"{slug}{self.SLUG_SEPARATOR}", autoescape=True),
+            ),
         )
         if self.id is not None:
             query = query.filter(Entity.id != self.id)

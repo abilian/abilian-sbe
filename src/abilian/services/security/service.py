@@ -602,8 +602,14 @@ class SecurityService(Service):
             args["group"] = principal
             query = query.filter(RoleAssignment.group == principal)
 
-        ra = query.one()
-        session.delete(ra)
+        # Every copy: on MariaDB and SQLite the unique constraint lets duplicates
+        # in (it skips NULL columns), and one left kept the role.
+        assignments = query.all()
+        if not assignments:
+            msg = f"{principal} has no role {role} on {object}"
+            raise sa.orm.exc.NoResultFound(msg)
+        for assignment in assignments:
+            session.delete(assignment)
         audit = SecurityAudit(manager=manager, op=SecurityAudit.REVOKE, **args)
         session.add(audit)
         self._clear_role_cache(principal)
