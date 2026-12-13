@@ -42,7 +42,9 @@ def make_temp_file(
     else:
         os.close(fd)
 
-    yield filename
-
-    with contextlib.suppress(OSError):
-        os.remove(filename)
+    # Removed when a conversion fails too: it holds a copy of the document.
+    try:
+        yield filename
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(filename)

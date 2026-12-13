@@ -20,6 +20,7 @@ from abilian.services.conversion.handlers import (
     PdfToTextHandler,
 )
 
+from . import tasks  # Registers the cache cleanup with the scheduler.
 from .exceptions import ConversionError
 from .service import Converter, HandlerNotFoundError
 

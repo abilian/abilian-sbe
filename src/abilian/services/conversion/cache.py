@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import time
 from typing import TYPE_CHECKING
 
 from abilian.core.util import atomic_write
@@ -60,3 +62,13 @@ class Cache:
         atomic_write(path, data)
 
     __setitem__ = set
+
+    def prune(self, max_age: float) -> None:
+        """Remove what was written more than `max_age` seconds ago: what is still
+        needed is converted again; a deleted document's PDF and text go."""
+        oldest = time.time() - max_age
+        for path in self.cache_dir.glob("*/*.blob"):
+            # Another worker may prune at the same time.
+            with contextlib.suppress(FileNotFoundError):
+                if path.stat().st_mtime < oldest:
+                    path.unlink()

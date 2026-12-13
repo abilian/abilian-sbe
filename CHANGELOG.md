@@ -65,6 +65,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - Outside debug mode, the site refuses to start without `MAIL_SENDER` or `SERVER_NAME`: it used to start, then fail each mail. A setting left empty in the administration is no longer saved, and the configuration files' value applies again.
 - The delete views answer a posted form only: a GET or a DELETE is refused (405).
 - A document the antivirus could not check is neither converted nor offered, and its page says so. A ClamAV daemon that fails makes the scan fail, and the background task try again; it used to count as a verdict, and each view of the document queued a new scan.
+- The conversion cache is pruned each night of what has not been used for 30 days (`PERIODIC_PRUNE_CONVERSION_CACHE`). It used to grow forever.
 - `flask createuser` says that an address is taken before it asks for the password. A password given with `--password` shows in the list of processes; `SBE_PASSWORD` or the prompt do not.
 - The interface is on ADS 0.4, whose names start with `abl-`: ad blockers hide elements named `ads-*`, and left parts of the pages blank (the theme and the folded sidebar each visitor chose reset once).
 
@@ -121,6 +122,7 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 - Taking away a role held twice, which MariaDB and SQLite let in, was a 500, and left the role.
 - A document deleted from its page stayed in its community's document count. An uploaded archive recounted the community's documents once per file; it recounts them once.
 - A wiki attachment named otherwise than by its number, or a folder's role form without a valid user, was a 500; it is a bad request. A request to join that the mail server refused was a 500; the request is kept.
+- A conversion that failed left its temporary file behind.
 - Each new post, document or page fetched the slug of every entity of its type to make its own.
 - A third community, or any entity, named like two others took the second one's address, and one of them could no longer be reached. Communities that already share an address keep sharing it.
 - The forum's, the wiki's and the calendar's attachments were served without `nosniff`: a browser could take an uploaded file for a page. They go through `content_response`, as documents do.

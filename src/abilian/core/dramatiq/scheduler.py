@@ -19,6 +19,7 @@ Job = namedtuple("Job", ["actor", "key"])
 DEFAULT_SCHEDULE = {
     "SCHEDULE_SEND_DAILY_SOCIAL_DIGEST": "0 10 * * *",
     "PERIODIC_CLEAN_UPLOAD_DIRECTORY": "0 * * * *",
+    "PERIODIC_PRUNE_CONVERSION_CACHE": "30 3 * * *",
     # No SCHEDULE_CHECK_MAILDIR: the forum sets it on a site that uses a Maildir.
 }
 
