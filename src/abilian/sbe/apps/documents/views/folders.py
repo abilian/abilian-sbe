@@ -831,6 +831,7 @@ def delete_multiple(user: User, folder):
 
 
 def move_multiple(user: User, folder: Folder) -> Response:
+    check_write_access(user, folder)
     folders, docs = get_selected_objects(user, folder, check_write_access)
     objects = folders + docs
 
@@ -859,11 +860,6 @@ def move_multiple(user: User, folder: Folder) -> Response:
             ),
             "error",
         )
-        return redirect(current_folder_url)
-
-    if not security.has_permission(user, "write", folder, inherit=True):
-        # this should not happen: this is just defensive programming
-        flash(_("You are not allowed to move elements from this folder"), "error")
         return redirect(current_folder_url)
 
     if not security.has_permission(user, "write", target_folder, inherit=True):
