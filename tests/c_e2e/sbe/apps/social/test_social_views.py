@@ -50,3 +50,21 @@ def test_editing_a_profile_leads_where_it_is_done(
     assert response.headers["Location"].endswith(
         url_for("admin.users_user", user_id=user.id)
     )
+
+
+def test_a_deactivated_account_is_neither_in_the_directory_nor_picked(
+    client, login_admin, db_session
+) -> None:
+    """Picked, it was made the manager of a new community it could not sign in to."""
+    from abilian.core.models.subjects import User
+
+    gone = User(first_name="Zoe", last_name="Gone", email="gone@example.com")
+    gone.can_login = False
+    db_session.add(gone)
+    db_session.commit()
+
+    directory = client.get(url_for("social.users", who="all"))
+    picker = client.get(url_for("social.users_json", q="zo"))
+
+    assert "Zoe Gone" not in directory.get_data(as_text=True)
+    assert picker.json["results"] == []

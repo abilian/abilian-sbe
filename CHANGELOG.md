@@ -53,6 +53,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 - Commenting a document asked less than opening it, and search results named communities the user is not in.
 - A reply by e-mail in plain text was posted as HTML: any member could put a form or a link into a thread, and into the mails that notify it.
 - Deleting a folder's selection checked the right to write in the folder, not in each item, and giving the selection a new owner checked the folder only: a subfolder that gave someone only read could be deleted, or given away, from its parent.
+- A deactivated account could still reply to a forum by email, be found in the directory and picked in forms, be invited, be made the manager of a new community, have a request to join accepted, and count as the one manager a community has left. It can do none of these now.
 - Refreshing a document's preview did not check the antivirus: an infected file could be converted again.
 
 ### Changed

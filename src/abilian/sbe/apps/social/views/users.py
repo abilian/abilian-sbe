@@ -5,9 +5,6 @@ from __future__ import annotations
 import pkgutil
 from typing import TYPE_CHECKING
 
-import sqlalchemy as sa
-import sqlalchemy.exc
-import sqlalchemy.orm
 from flask import jsonify, redirect, render_template, request
 from sqlalchemy.sql.expression import and_, func, or_
 from werkzeug.exceptions import BadRequest, Forbidden
@@ -61,7 +58,9 @@ def users(user: User) -> str:
             Membership.user_id == user.id
         ).values(Membership.community_id)
     ]
-    neighbours = User.query.filter(
+    # Deactivated accounts are no one to find.
+    accounts = User.query.filter(User.can_login.is_(True))
+    neighbours = accounts.filter(
         User.id.in_(
             db.session.query(Membership.user_id).filter(
                 Membership.community_id.in_(mine)
@@ -70,13 +69,13 @@ def users(user: User) -> str:
     )
     everyone = request.args.get("who") == "all" or not mine
     listing, people = Listing.from_query(
-        User.query if everyone else neighbours,
+        accounts if everyone else neighbours,
         DIRECTORY_SORT_COLUMNS,
         "name",
         DIRECTORY_SEARCH_COLUMNS,
     )
     found_mine = listing.filter(neighbours, DIRECTORY_SEARCH_COLUMNS).count()
-    found_all = listing.filter(User.query, DIRECTORY_SEARCH_COLUMNS).count()
+    found_all = listing.filter(accounts, DIRECTORY_SEARCH_COLUMNS).count()
     return render_template(
         "social/users.html",
         listing=listing,
@@ -153,41 +152,25 @@ def users_json(user: User) -> Response:
     ):
         raise Forbidden
 
+    # A deactivated account is given no role, and made no manager.
     query = User.query.filter(
+        User.can_login.is_(True),
         or_(
             func.lower(User.first_name).like(f"{q}%"),
             func.lower(User.last_name).like(f"{q}%"),
-        )
+        ),
     ).order_by(func.lower(User.last_name))
 
     with_membership = managed
     if with_membership is not None:
         # provide membership info for a community
-        query = (
-            query.outerjoin(
-                Membership,
-                and_(
-                    Membership.user.expression,
-                    Membership.community_id == with_membership,
-                ),
-            )
-            .filter(User.can_login == True)
-            .add_columns(Membership.role)
-        )
-
-    exclude_community = request.args.get("exclude_community")
-    if exclude_community is not None:
-        exclude_community = int(exclude_community)
-        exclude = (
-            ~Membership.query.filter(
-                Membership.user.expression, Membership.community_id == exclude_community
-            )
-            .options(
-                sa.orm.noload(Membership.user), sa.orm.noload(Membership.community)
-            )
-            .exists()
-        )
-        query = query.filter(exclude)
+        query = query.outerjoin(
+            Membership,
+            and_(
+                Membership.user.expression,
+                Membership.community_id == with_membership,
+            ),
+        ).add_columns(Membership.role)
 
     results = []
     for person in query.all():

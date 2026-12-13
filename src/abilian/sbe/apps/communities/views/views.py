@@ -49,6 +49,7 @@ from abilian.sbe.apps.communities.models import (
     Community,
     Membership,
     MembershipRequest,
+    managers_of,
 )
 from abilian.sbe.apps.documents.models import Document
 from abilian.sbe.apps.documents.repository import content_repository
@@ -277,8 +278,9 @@ class CommunityCreate(views.ObjectCreate[Community, CommunityForm], CommunityEdi
         manager_id = request.form.get("manager", type=int)
         if manager_id is not None:
             self.manager = User.query.get(manager_id)
-            if self.manager is None:
-                msg = f"Unknown manager: {manager_id}"
+            # The picker offers no deactivated account: one could not run it.
+            if self.manager is None or not self.manager.can_login:
+                msg = f"Unknown or deactivated manager: {manager_id}"
                 raise BadRequest(msg)
         return True
 
@@ -509,6 +511,14 @@ def _answer_request(community: Community, accepted: bool) -> Response:
         db.session.commit()
         flash(_("%(name)s will not join the community.", name=user.name))
         return members
+    if not user.can_login:
+        # Deactivated since they asked: the request goes, unanswered.
+        db.session.commit()
+        flash(
+            _("%(name)s's account is deactivated: they cannot join.", name=user.name),
+            "error",
+        )
+        return members
 
     community.set_membership(user, MEMBER)
     activity.send(unwrap(current_app), actor=user, verb="join", object=community)
@@ -528,8 +538,9 @@ def _answer_request(community: Community, accepted: bool) -> Response:
 #: What the members' selection does: the role it gives, or None to remove them.
 def _leaves_no_manager(community: Community, user_ids: set[int]) -> bool:
     """Whether taking `user_ids` from the community's managers leaves it with none,
-    where it had some: no one inside could run it any more."""
-    managers = {m.user_id for m in community.memberships if m.role == MANAGER}
+    where it had some: no one inside could run it any more. Managers whose account
+    is deactivated run nothing: they do not count."""
+    managers = {user.id for user in managers_of([community]).get(community.id, [])}
     return bool(managers) and managers <= user_ids
 
 

@@ -55,7 +55,7 @@ def test_the_creator_becomes_a_manager_member(
     with client_login(client, admin):
         response = client.post(url_for("communities.new"), data=FORM)
 
-    assert response.status_code in (200, 302)
+    assert response.status_code == 302
     community = Community.query.filter(Community.name == FORM["name"]).one()
 
     assert community.creator == admin
@@ -84,6 +84,24 @@ def test_the_manager_picked_runs_it_and_not_its_maker(
     community = Community.query.filter(Community.name == FORM["name"]).one()
     assert community.get_role(picked) == MANAGER
     assert community.get_role(admin) is None
+
+
+def test_a_deactivated_account_is_not_made_its_manager(
+    app: Application, db: SQLAlchemy, client: FlaskClient
+) -> None:
+    ensure_services_started(["security"])
+    admin = _site_admin(db)
+    gone = User(email="gone@example.com", password=uuid4().hex, can_login=False)
+    db.session.add(gone)
+    db.session.commit()
+
+    with client_login(client, admin):
+        response = client.post(
+            url_for("communities.new"), data={**FORM, "manager": gone.id}
+        )
+
+    assert response.status_code == 400
+    assert not Community.query.filter(Community.name == FORM["name"]).count()
 
 
 def test_a_new_community_takes_part_with_discussions_and_documents(

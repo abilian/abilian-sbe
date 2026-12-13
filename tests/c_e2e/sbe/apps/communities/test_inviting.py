@@ -224,6 +224,42 @@ def test_an_address_is_the_same_whatever_its_case(
     assert len(made) == 1
 
 
+def test_a_deactivated_account_is_left_out(
+    client: FlaskClient,
+    community1: Community,
+    people: dict[str, User],
+    db: SQLAlchemy,
+) -> None:
+    """It was added, and mailed an invitation it could not use."""
+    people["account"].can_login = False
+    db.session.commit()
+    typed = {"wizard-emails": "account@example.com", "role": "member"}
+
+    html = unescape(
+        _post(
+            client,
+            people["manager"],
+            "communities.wizard_preview",
+            community1,
+            **typed,
+        )
+    )
+    with client_login(client, people["manager"]), mail.record_messages() as outbox:
+        client.post(
+            url_for("communities.wizard_check_data", community_id=community1.slug),
+            data=typed,
+        )
+    status, _outbox = _saving(
+        client, people["manager"], community1, _existing("account@example.com")
+    )
+
+    assert "Account deactivated: it will be left out" in html
+    assert "0 people will get an email." in html
+    assert community1.get_role(people["account"]) is None
+    assert outbox == []
+    assert status == 400
+
+
 def test_a_role_one_is_not_invited_with_is_refused(
     client: FlaskClient, community1: Community, people: dict[str, User]
 ) -> None:

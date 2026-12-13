@@ -267,7 +267,28 @@ def test_a_reply_by_email_from_someone_no_longer_a_member_is_dropped(
 
     assert _reply_by_email(app, thread, user) is False
 
-    assert warnings == [f"Reply by a non-member to thread {thread.id}, dropped\n"]
+    assert warnings == [
+        (
+            f"Reply by a non-member or a deactivated account to thread {thread.id}, "
+            "dropped\n"
+        )
+    ]
+    db.session.expire_all()
+    assert len(thread.posts) == 1
+
+
+def test_a_reply_by_email_from_a_deactivated_account_is_dropped(
+    app, db, community1, warnings: list[str]
+) -> None:
+    """Deactivated, the account is still a member, and has the e-mails."""
+    user = community1.test_user
+    community1.set_membership(user, MEMBER)
+    thread = started_thread(db, community1, user, "Budget 2027")
+    user.can_login = False
+    db.session.commit()
+
+    assert _reply_by_email(app, thread, user) is False
+
     db.session.expire_all()
     assert len(thread.posts) == 1
 

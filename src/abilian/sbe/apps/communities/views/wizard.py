@@ -51,7 +51,8 @@ class Invitee:
     """An address typed in, its account if it has one, and what inviting does to it:
     nothing for a `member`; adds an `account`; adds, and sends the invitation again
     to, an account `invited` that never signed in; makes a `new` one; ignores an
-    `invalid` address. Each one added is told by e-mail."""
+    `invalid` address and a `deactivated` account. Each one added is told by
+    e-mail."""
 
     email: str
     status: str
@@ -80,6 +81,8 @@ def classify_invitees(text: str) -> list[Invitee]:
             invitees.append(Invitee(email, "new"))
         elif user.id in members:
             invitees.append(Invitee(email, "member", user))
+        elif not user.can_login:
+            invitees.append(Invitee(email, "deactivated", user))
         elif user.can_login and not user.last_active:
             invitees.append(Invitee(email, "invited", user))
         else:
@@ -109,10 +112,10 @@ def _is_invitation(entry: Any) -> bool:
 
 
 def _account(email: str) -> User:
-    """The account an address names, whatever its case."""
-    user = User.query.filter(sa.func.lower(User.email) == email.lower()).first()
-    if user is None:
-        msg = f"No account for {email!r}"
+    """The account an address names, whatever its case; refused if deactivated."""
+    user = User.query.by_email(email).first()
+    if user is None or not user.can_login:
+        msg = f"No active account for {email!r}"
         raise BadRequest(msg)
     return user
 
@@ -177,14 +180,15 @@ def wizard_extract_data(
     ]
     not_member_emails = [email for email in emails if email.lower() not in members]
 
-    accounts = {
-        user.email.lower(): user
-        for user in User.query.filter(
-            sa.func.lower(User.email).in_(
-                [email.lower() for email in not_member_emails]
-            )
-        )
-    }
+    found = User.query.filter(
+        sa.func.lower(User.email).in_([email.lower() for email in not_member_emails])
+    ).all()
+    # A deactivated account is left out: neither added nor made again.
+    deactivated = {user.email.lower() for user in found if not user.can_login}
+    not_member_emails = [
+        email for email in not_member_emails if email.lower() not in deactivated
+    ]
+    accounts = {user.email.lower(): user for user in found if user.can_login}
     existing_accounts_objects = list(accounts.values())
     emails_without_account = {
         email.lower() for email in not_member_emails if email.lower() not in accounts

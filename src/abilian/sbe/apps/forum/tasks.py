@@ -498,10 +498,12 @@ def process_email(message: str | email.message.Message) -> bool:
         community = thread.community
         # The address is signed, but it outlives a membership: whoever left the
         # community, or was removed from it, still has the e-mails it came in.
+        # So does a deactivated account.
         # TODO: tell them, by e-mail, that the reply was not posted.
-        if user is None or not is_member(user, community):
+        if user is None or not user.can_login or not is_member(user, community):
             logger.warning(
-                "Reply by a non-member to thread {thread_id}, dropped",
+                "Reply by a non-member or a deactivated account to thread "
+                "{thread_id}, dropped",
                 thread_id=thread_id,
             )
             return False

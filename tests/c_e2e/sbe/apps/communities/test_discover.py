@@ -162,6 +162,25 @@ def test_a_refused_request_leaves_its_person_out(
     assert MembershipRequest.query.count() == 0
 
 
+def test_a_request_from_an_account_deactivated_since_is_not_accepted(
+    client: FlaskClient, world: dict, db: SQLAlchemy
+) -> None:
+    community, outsider = world[ON_REQUEST], world["outsider"]
+    db.session.add(MembershipRequest(community=community, user=outsider))
+    outsider.can_login = False
+    db.session.commit()
+    asking = MembershipRequest.query.one()
+
+    with client_login(client, world["manager"]):
+        client.post(
+            url_for("communities.members_post", community_id=community.slug),
+            data={"action": "accept-request", "request": str(asking.id)},
+        )
+
+    assert community.get_role(outsider) is None
+    assert MembershipRequest.query.count() == 0
+
+
 def test_a_manager_opens_the_community_from_its_settings(
     client: FlaskClient, world: dict
 ) -> None:

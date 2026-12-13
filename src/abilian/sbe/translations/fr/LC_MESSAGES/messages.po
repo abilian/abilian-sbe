@@ -2656,6 +2656,9 @@ msgstr "Pas de compte : un compte sera créé, et une invitation envoyée"
 msgid "Not an address: it will be left out"
 msgstr "Adresse invalide : elle sera ignorée"
 
+msgid "Account deactivated: it will be left out"
+msgstr "Compte désactivé : il sera ignoré"
+
 msgid "%(num)d person will get an email."
 msgid_plural "%(num)d people will get an email."
 msgstr[0] "%(num)d personne recevra un e-mail."
@@ -2800,6 +2803,9 @@ msgstr "%(name)s est membre, mais n’a pas pu être prévenu par e-mail."
 
 msgid "%(name)s will not join the community."
 msgstr "%(name)s ne rejoindra pas la communauté."
+
+msgid "%(name)s's account is deactivated: they cannot join."
+msgstr "Le compte de %(name)s est désactivé : la demande ne peut être acceptée."
 
 msgid "Site name"
 msgstr "Nom du site"

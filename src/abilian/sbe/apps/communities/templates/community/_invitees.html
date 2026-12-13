@@ -13,6 +13,7 @@
       {% if invitee.status == "member" %}<span class="abl-muted">{{ _("Already a member: nothing to do") }}</span>
       {% elif invitee.status == "account" %}<span class="abl-muted">{{ _("Has an account: will be added, and told by email") }}</span>
       {% elif invitee.status == "invited" %}<span class="abl-muted">{{ _("Invited already, never signed in: will be added, and invited again") }}</span>
+      {% elif invitee.status == "deactivated" %}<span class="abl-muted">{{ _("Account deactivated: it will be left out") }}</span>
       {% elif invitee.status == "new" %}<span class="abl-muted">{{ _("No account: one will be made, and an invitation sent") }}</span>
       {% else %}<span class="abl-toned abl-tone-danger sbe-upload__error">{{ icon("alert-triangle") }}{{ _("Not an address: it will be left out") }}</span>{% endif %}
     </span>

@@ -186,6 +186,24 @@ def test_a_community_keeps_at_least_one_manager(
     assert garbled.status_code == 302
 
 
+def test_a_deactivated_manager_does_not_count_as_the_one_left(
+    client: FlaskClient,
+    community1: Community,
+    people: dict[str, User],
+    db: SQLAlchemy,
+) -> None:
+    """They cannot sign in: the community would be left with no one to run it."""
+    manager = people["manager"]
+    gone = _person(db, community1, "Gone", MANAGER)
+    gone.can_login = False
+    db.session.commit()
+
+    demoted = _act_on(client, manager, community1, "selection-members", manager)
+
+    assert demoted.status_code == 302
+    assert community1.get_role(manager) == MANAGER
+
+
 @pytest.mark.parametrize(
     "data",
     [
