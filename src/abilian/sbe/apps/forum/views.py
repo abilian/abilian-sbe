@@ -345,14 +345,7 @@ class ThreadCreate(BaseThreadView, views.ObjectCreate[Thread, ThreadForm]):
 
     def commit_success(self) -> None:
         if self.send_by_email:
-            message = send_post_by_email.send(self.new_post.id)
-            # task = send_post_by_email.delay(self.new_post.id)
-            meta = self.new_post.meta.setdefault("abilian.sbe.forum", {})
-            # note: message_id is of type str
-            meta["send_post_by_email_task"] = message.message_id
-            self.new_post.meta.changed()
-            session = session_of(self.new_post)
-            session.commit()
+            send_post_by_email.send(self.new_post.id)
 
     @property
     def activity_target(self):

@@ -237,17 +237,6 @@ def folder_json(user: User, folder_id):
     return jsonify(result)
 
 
-@route("/folder/<int:folder_id>/members")
-@authenticated
-def members(user: User, folder_id):
-    folder = get_folder(user, folder_id)
-    bc = breadcrumbs_for(folder)
-    actions.context["object"] = folder
-    members = folder.members()
-    ctx = {"folder": folder, "members": members, "breadcrumbs": bc}
-    return render_template("community/members.html", **ctx)
-
-
 @route("/folder/<int:folder_id>/permissions")
 @http.nocache
 @authenticated

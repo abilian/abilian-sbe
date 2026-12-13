@@ -41,7 +41,7 @@ from . import tasks
 from .lock import Lock
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterator
+    from collections.abc import Iterator
 
     from sqlalchemy.orm.attributes import Event
     from sqlalchemy.util.langhelpers import symbol
@@ -401,23 +401,6 @@ class Folder(PathAndSecurityIndexable, CmisObject):
             raise TypeError(msg)
 
         return sorted(assignments, key=key)
-
-    def members(self) -> Collection[User]:
-        local_roles = self.get_local_roles_assignments()
-        inherited_roles = (
-            self.get_inherited_roles_assignments() if self.inherit_security else []
-        )
-
-        def _iter_users(roles):
-            for principal, _user in roles:
-                if isinstance(principal, User):
-                    yield principal
-                else:
-                    yield from itertools.chain(principal.members, principal.admins)
-
-        members = set(_iter_users(itertools.chain(local_roles, inherited_roles)))
-        members = sorted(members, key=lambda u: (u.last_name, u.first_name))
-        return members
 
 
 class BaseContent(CmisObject):

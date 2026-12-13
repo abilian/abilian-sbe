@@ -224,9 +224,6 @@ class ChangingAnEvent(BaseEventView):
 class EventEditView(ChangingAnEvent, views.ObjectEdit[Event, EventForm]):
     template = "calendar/event_form.html"
     _message_success = _l("The event is changed.")
-    POST_BUTTON = ButtonAction(
-        "form", "create", btn_class="primary", title=_l("Post this event")
-    )
 
     title = _l("Edit event")
 

@@ -9,23 +9,7 @@ from abilian.web.forms import Form, RichTextWidget
 from abilian.web.forms.fields import FileField
 from abilian.web.forms.filters import strip
 from abilian.web.forms.validators import Length, optional, required
-from abilian.web.rich_text import (
-    ALLOWED_ATTRIBUTES,
-    ALLOWED_STYLES,
-    ALLOWED_TAGS,
-    sanitize_html,
-)
-
-# TODO: drop this re-export once `forum/tasks.py` calls `sanitize_html` instead.
-__all__ = [
-    "ALLOWED_ATTRIBUTES",
-    "ALLOWED_STYLES",
-    "ALLOWED_TAGS",
-    "BasePostForm",
-    "PostEditForm",
-    "PostForm",
-    "ThreadForm",
-]
+from abilian.web.rich_text import sanitize_html
 
 # instantiate this one before PostForm fields, so that it is listed first
 # when Threadform is displayed

@@ -103,6 +103,8 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 | the auth service's test shortcuts (`NO_LOGIN`, `user.is_admin` under `TESTING`) | removed: tests sign in |
 | the security service's `use_cache` and `needs_db_flush`, `SecurityServiceState` | removed |
 | `Repository.lock()`, `unlock()`, `is_locked()`, `can_unlock()` | removed: stubs that locked nothing; documents have `set_lock` |
+| `Folder.members()` and the `/folder/<id>/members` route | removed: nothing linked to them |
+| `abilian.sbe.apps.forum.forms`' re-export of the `ALLOWED_*` lists | import them from `abilian.web.rich_text` |
 | `Document.ensure_antivirus_scheduled()` | removed: the scan is queued when the file is stored |
 | `UserQuery.get_by_email(email)` | `User.query.by_email(email)`, a query, whatever the address's case |
 | `ObjectCreate.get_form_kwargs` turning the query into form data | `prefill_from_query()`: only the fields the query names are set |
