@@ -280,7 +280,10 @@ def _get_translations_multi_paths() -> Translations | None:
     if not request:
         return None
 
-    translations = getattr(g, "babel_translations", None)
+    # Kept on the request, as Flask-Babel does: `force_locale` and `refresh` clear
+    # it there. Kept on `g`, it outlived them, and every mail of a request or a
+    # task came out in the first language used.
+    translations = getattr(request, "babel_translations", None)
     if translations is None:
         babel_ext = current_app.extensions["babel"]
         translations = None
@@ -310,7 +313,7 @@ def _get_translations_multi_paths() -> Translations | None:
         if translations is None:
             translations = trs
 
-        g.babel_translations = translations
+        request.babel_translations = translations  # ken: Flask-Babel's, not Request's
 
     return translations
 

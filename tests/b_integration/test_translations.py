@@ -18,3 +18,13 @@ def test_core_strings_reach_the_french_interface(app: Flask) -> None:
     with app.test_request_context("/"), force_locale("fr"):
         assert str(_("All")) == "Tous"
         assert str(_("My feed")) == "Mon fil"
+
+
+def test_a_forced_language_holds_after_another(app: Flask) -> None:
+    """A mail to each manager, each in their language: the catalog of the first
+    one was kept for the request, so every mail came out in it."""
+    with app.test_request_context("/"):
+        with force_locale("fr"):
+            assert str(_("My feed")) == "Mon fil"
+        with force_locale("en"):
+            assert str(_("My feed")) == "My feed"
