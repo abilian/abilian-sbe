@@ -116,6 +116,7 @@ Models declare their columns as `Mapped[...]`, and `db.Model` is built on a type
 
 ### Fixed
 
+- A form sent back with an error lost the files attached to it: a message's, a wiki page's, an event's. They are listed again, and posted with the form when it is sent once more; so are the files ticked for removal.
 - Several files could not be picked at once for a message: the uploader took `multiple` off its file input, and the system's picker let one file through at a time.
 - A document, a wiki page or a discussion without a creator was a 500 for the community's managers.
 - A mail in a forced language (a digest, a notification) could set the language of the mails sent after it in the same task, whatever their recipients' language.

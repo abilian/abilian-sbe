@@ -48,7 +48,7 @@
       {{ fields.errors(form.url) }}
     </div>
     {{ fields.message_field(form.description, _("What it is")) }}
-    {{ m.files_field([] if creating else view.obj.attachments) }}
+    {{ m.files_field([] if creating else view.obj.attachments, kept_uploads) }}
   </div>
   <div class="abl-card__foot abl-cluster abl-gap-sm">
     <button class="abl-btn abl-btn--primary" type="submit" name="__action" value="{{ 'create' if creating else 'edit' }}">{{ _("Post this event") if creating else _("Save") }}</button>

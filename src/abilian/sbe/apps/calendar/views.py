@@ -23,7 +23,7 @@ from abilian.sbe.apps.communities.blueprint import (
     with_tool,
 )
 from abilian.sbe.apps.communities.views import default_view_kw
-from abilian.sbe.apps.documents.form_files import apply_form_files
+from abilian.sbe.apps.documents.form_files import apply_form_files, kept_uploads
 from abilian.web import url_for, views
 from abilian.web.action import ButtonAction
 from abilian.web.util import content_response
@@ -185,19 +185,30 @@ def event_attachment(event_id: int, attachment_id: int) -> Response:
     )
 
 
-class EventCreateView(BaseEventView, views.ObjectCreate[Event, EventForm]):
+class EventFormView(BaseEventView):
+    """An event's form, new or not, and its files."""
+
     template = "calendar/event_form.html"
+
+    @property
+    def template_kwargs(self):
+        kw = super().template_kwargs
+        kw["kept_uploads"] = kept_uploads(self.user)
+        return kw
+
+    def after_populate_obj(self) -> None:
+        if self.obj.community is None:
+            self.obj.community = g.community._model
+        apply_form_files(self.user, self.obj.attachments, EventAttachment)
+
+
+class EventCreateView(EventFormView, views.ObjectCreate[Event, EventForm]):
     _message_success = _l("The event is posted.")
     POST_BUTTON = ButtonAction(
         "form", "create", btn_class="primary", title=_l("Post this event")
     )
 
     title = _l("New event")
-
-    def after_populate_obj(self) -> None:
-        if self.obj.community is None:
-            self.obj.community = g.community._model
-        apply_form_files(self.obj.attachments, EventAttachment)
 
     def get_form_buttons(self, *args, **kwargs):
         return [self.POST_BUTTON, views.object.CANCEL_BUTTON]
@@ -221,14 +232,10 @@ class ChangingAnEvent(BaseEventView):
         return args, kwargs
 
 
-class EventEditView(ChangingAnEvent, views.ObjectEdit[Event, EventForm]):
-    template = "calendar/event_form.html"
+class EventEditView(ChangingAnEvent, EventFormView, views.ObjectEdit[Event, EventForm]):
     _message_success = _l("The event is changed.")
 
     title = _l("Edit event")
-
-    def after_populate_obj(self) -> None:
-        apply_form_files(self.obj.attachments, EventAttachment)
 
 
 event_edit_view = EventEditView.as_view("event_edit", view_endpoint=".event")

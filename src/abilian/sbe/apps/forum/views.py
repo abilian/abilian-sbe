@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from itertools import groupby
 from typing import TYPE_CHECKING, cast
 
-from flask import current_app, flash, g, render_template, request
+from flask import flash, g, render_template, request
 from flask_babel import format_date
 from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound
@@ -28,6 +28,7 @@ from abilian.sbe.apps.communities.blueprint import (
 from abilian.sbe.apps.communities.common import activity_time_format, object_viewers
 from abilian.sbe.apps.communities.security import can_manage
 from abilian.sbe.apps.communities.views import default_view_kw
+from abilian.sbe.apps.documents.form_files import attach_uploads
 from abilian.sbe.apps.forum.security import can_write
 from abilian.services.viewtracker import viewtracker
 from abilian.web import url_for, views
@@ -341,7 +342,7 @@ class ThreadCreate(BaseThreadView, views.ObjectCreate[Thread, ThreadForm]):
         obj_meta = self.new_post.meta.setdefault("abilian.sbe.forum", {})
         obj_meta["origin"] = "web"
         obj_meta["send_by_email"] = self.send_by_email
-        attach_uploads(self.user, self.new_post)
+        attach_post_uploads(self.user, self.new_post)
 
     def commit_success(self) -> None:
         if self.send_by_email:
@@ -546,33 +547,17 @@ class ThreadPostEdit(BaseThreadView, views.ObjectEdit[Post, PostEditForm]):
             if 0 <= idx < len(attachments):
                 session.delete(attachments[idx])
 
-        attach_uploads(self.user, self.obj)
+        attach_post_uploads(self.user, self.obj)
 
 
 route("/<int:thread_id>/<int:object_id>/edit")(ThreadPostEdit.as_view("post_edit"))
 
 
-def attach_uploads(user: User, post: Post) -> None:
-    """Attach to `post` the files `user` uploaded for the form, as its
-    `attachments` handles name them. A handle that names none is skipped."""
-    uploads = current_app.extensions["uploads"]
-    session = session_of(post)
-    for handle in request.form.getlist("attachments"):
-        fileobj = uploads.get_file(user, handle)
-        if fileobj is None:
-            continue
-
-        meta = uploads.get_metadata(user, handle)
-        name = meta.get("filename", handle)
-        if not isinstance(name, str):
-            name = str(name, encoding="utf-8", errors="ignore")
-        if not name:
-            continue
-
-        attachment = PostAttachment(name=name, post=post)
-        with fileobj.open("rb") as f:
-            attachment.set_content(f.read(), meta.get("mimetype"))
-        session.add(attachment)
+def attach_post_uploads(user: User, post: Post) -> None:
+    """Attach to `post` the files `user` sent ahead for the form."""
+    attach_uploads(
+        user, request.form.getlist("attachments"), post.attachments, PostAttachment
+    )
 
 
 def attachment_kw_view_func(kw, obj, obj_type, obj_id, **kwargs):

@@ -32,6 +32,7 @@ from abilian.sbe.apps.documents.form_files import (
     apply_form_files,
     attach_files,
     form_touches_files,
+    kept_uploads,
 )
 from abilian.services.viewtracker import viewtracker
 from abilian.web.action import Endpoint, actions
@@ -123,6 +124,7 @@ class BasePageView:
         kw = super().template_kwargs
         kw["page"] = self.obj
         kw["viewers"] = object_viewers(self.user, self.obj)
+        kw["kept_uploads"] = kept_uploads(self.user)
         return kw
 
     def init_object(
@@ -250,7 +252,7 @@ class PageEdit(BasePageView, ObjectEdit[WikiPage, WikiPageForm]):
 
     def after_populate_obj(self) -> None:
         """The files the form attached, and those it removed."""
-        apply_form_files(self.obj.attachments, WikiPageAttachment)
+        apply_form_files(self.user, self.obj.attachments, WikiPageAttachment)
         super().after_populate_obj()
 
     # FIXME: does nothing !

@@ -42,7 +42,8 @@
 {% endmacro %}
 
 {#- Files, each sent as soon as it is picked. A message's own files, when it is edited,
-    are listed first, each with a button that marks it to be removed on saving. -#}
+    are listed first, each with a button that marks it to be removed on saving. A form
+    sent back lists again the files already sent, and the marks. -#}
 {% macro attachments_field(field, existing=()) %}
 <div class="abl-field">
   <span class="abl-label">{{ _("Attachments") }}</span>
@@ -52,7 +53,14 @@
       {% for a in existing %}
       <div class="file-item file-item-existing">
         <span class="file-info">{{ a.name }} · {{ a.content_length | filesize }}</span>
-        <button class="abl-btn abl-btn--ghost abl-btn--sm" type="button" data-name="__{{ field.name }}_delete__" data-value="{{ loop.index0 }}" data-deleted="false" aria-pressed="false" aria-label="{{ _('Remove %(name)s', name=a.name) }}">{{ icon("trash") }}</button>
+        <button class="abl-btn abl-btn--ghost abl-btn--sm" type="button" data-name="__{{ field.name }}_delete__" data-value="{{ loop.index0 }}" data-deleted="{{ ((loop.index0 | string) in field.delete_files_index) | tojson }}" aria-pressed="false" aria-label="{{ _('Remove %(name)s', name=a.name) }}">{{ icon("trash") }}</button>
+      </div>
+      {% endfor %}
+      {% for upload in field.widget.build_uploads_list(field) %}
+      <div class="file-item file-item-uploaded">
+        <span class="file-info">{{ upload.filename }} ({{ upload.size | filesize }})</span>
+        <button class="abl-close js-remove" type="button" aria-label="{{ _('Remove') }} {{ upload.filename }}">×</button>
+        <input type="hidden" name="{{ field.name }}" value="{{ upload.handle }}">
       </div>
       {% endfor %}
     </div>

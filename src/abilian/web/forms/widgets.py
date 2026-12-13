@@ -238,24 +238,7 @@ class FileInput:
     def build_uploads_list(self, field):
         uploads = current_app.extensions["uploads"]
         # Uploads belong to a logged-in user: the uploads blueprint requires one.
-        user = authenticated_user()
-        uploaded = []
-
-        for handle in field.upload_handles:
-            file_ = uploads.get_file(user, handle)
-            if file_ is None:
-                continue
-            meta = uploads.get_metadata(user, handle)
-            uploaded.append(
-                {
-                    "file": file_,
-                    "handle": handle,
-                    "filename": meta.get("filename", handle),
-                    "size": file_.stat().st_size,
-                }
-            )
-
-        return uploaded
+        return uploads.describe(authenticated_user(), field.upload_handles)
 
 
 class ImageInput(FileInput):

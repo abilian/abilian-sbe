@@ -174,15 +174,21 @@
 
 {#- A form's files (a wiki page's, an event's), applied when it is saved
     (`documents/form_files.py`): those it has, each to keep or, ticked, to remove,
-    with no script; and a field for new ones. The form posts multipart. -#}
-{% macro files_field(attachments) %}
+    with no script; those a form sent back had sent (`kept`), ticked to keep; and a
+    field for new ones. The form posts multipart. -#}
+{% macro files_field(attachments, kept=()) %}
+{% set removed = request.form.getlist("remove_attachment") %}
 <div class="abl-field">
   <label class="abl-label" for="attachments">{{ _("Attached files") }}</label>
-  {% if attachments %}
+  {% if attachments or kept %}
   <ul class="abl-list sbe-uploads">
+    {% for upload in kept %}
+    <li>{{ file_icon(upload.filename) }}<span class="abl-fill sbe-lines"><span class="abl-truncate">{{ upload.filename }}</span><span class="abl-muted">{{ upload.size | filesize }}</span></span>
+      <label class="abl-check"><input type="checkbox" name="kept_upload" value="{{ upload.handle }}" checked aria-label="{{ _('Keep %(name)s', name=upload.filename) }}"> {{ _("Keep") }}</label></li>
+    {% endfor %}
     {% for attachment in attachments %}
     <li>{{ file_icon(attachment.name) }}<span class="abl-fill sbe-lines"><span class="abl-truncate">{{ attachment.name }}</span><span class="abl-muted">{{ attachment.content_length | filesize }}</span></span>
-      <label class="abl-btn abl-btn--ghost abl-btn--sm sbe-toggle"><input type="checkbox" name="remove_attachment" value="{{ attachment.id }}" aria-label="{{ _('Remove %(name)s', name=attachment.name) }}"><span class="sbe-toggle__off">{{ icon("trash") }}{{ _("Remove") }}</span><span class="sbe-toggle__on">{{ icon("arrow-back-up") }}{{ _("Keep") }}</span></label></li>
+      <label class="abl-btn abl-btn--ghost abl-btn--sm sbe-toggle"><input type="checkbox" name="remove_attachment" value="{{ attachment.id }}"{{ " checked" if attachment.id | string in removed }} aria-label="{{ _('Remove %(name)s', name=attachment.name) }}"><span class="sbe-toggle__off">{{ icon("trash") }}{{ _("Remove") }}</span><span class="sbe-toggle__on">{{ icon("arrow-back-up") }}{{ _("Keep") }}</span></label></li>
     {% endfor %}
   </ul>
   {% endif %}

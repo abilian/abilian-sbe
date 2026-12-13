@@ -39,7 +39,7 @@
       <div class="sbe-preview-pane abl-prose" data-preview="{{ url_for('.page_preview', community_id=g.community.slug) }}" data-preview-of="{{ form.body_src.id }}"></div>
     </section>
     </div>
-    {{ m.files_field([] if creating else page.attachments) }}
+    {{ m.files_field([] if creating else page.attachments, kept_uploads) }}
     <div class="abl-field">
       <label class="abl-label" for="{{ form.message.id }}">{{ _("What you changed") }}</label>
       <input class="abl-input" id="{{ form.message.id }}" name="{{ form.message.name }}" type="text" value="{{ form.message.data or '' }}" aria-describedby="message-help">

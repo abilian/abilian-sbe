@@ -96,6 +96,75 @@ def test_a_discussion_without_a_subject_comes_back_with_the_error(
     assert Thread.query.count() == 0
 
 
+def _uploaded(app: Application, user: User, name: str) -> str:
+    """The handle of a file `user` sent ahead, as the page's uploader does."""
+    return app.extensions["uploads"].add_file(
+        user, BytesIO(b"Content."), filename=name, mimetype="text/plain"
+    )
+
+
+def _kept_upload(html: str, handle: str) -> bool:
+    """Whether the page posts `handle` again: the file is still attached."""
+    return f'name="attachments" value="{handle}"' in html
+
+
+def test_a_discussion_sent_back_keeps_its_files(
+    app: Application, community1: Community, member: User, client: FlaskClient
+) -> None:
+    handle = _uploaded(app, member, "agenda.txt")
+    data = {
+        "title": "",
+        "message": "<p>Hello.</p>",
+        "attachments": handle,
+        "__action": "create",
+    }
+    with client_login(client, member):
+        response = client.post(_new_thread(community1), data=data)
+
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "agenda.txt" in html
+    assert _kept_upload(html, handle)
+
+
+def test_a_reply_sent_back_keeps_its_files(
+    app: Application, post: Post, member: User, client: FlaskClient
+) -> None:
+    handle = _uploaded(app, member, "answer.txt")
+    url = url_for(
+        "forum.thread_post",
+        community_id=post.thread.community.slug,
+        thread_id=post.thread.id,
+    )
+    data = {"message": "", "attachments": handle, "__action": "create"}
+    with client_login(client, member):
+        response = client.post(url, data=data)
+
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert _kept_upload(html, handle)
+
+
+def test_an_edit_sent_back_keeps_its_files_and_its_removals(
+    app: Application, post: Post, member: User, client: FlaskClient
+) -> None:
+    handle = _uploaded(app, member, "signed.txt")
+    data = {
+        "message": "",
+        "attachments": handle,
+        "__attachments_delete__": "0",
+        "__action": "edit",
+    }
+    with client_login(client, member):
+        response = client.post(_edit(post), data=data)
+
+    html = unescape(response.get_data(as_text=True))
+    assert response.status_code == 200
+    assert _kept_upload(html, handle)
+    removal = html.split('aria-label="Remove minutes.txt"')[0].rsplit("<button", 1)[1]
+    assert 'data-deleted="true"' in removal
+
+
 def test_editing_a_message_lists_its_files_and_removes_one(
     post: Post, member: User, client: FlaskClient, db: SQLAlchemy
 ) -> None:

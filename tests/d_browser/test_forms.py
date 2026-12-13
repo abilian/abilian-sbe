@@ -103,6 +103,44 @@ def test_several_files_are_attached_at_once(
     js_errors.assert_clean("attaching two files at once")
 
 
+def test_files_sent_survive_the_form_coming_back(
+    logged_in: Page, base_url: str, js_errors: JSErrors
+) -> None:
+    """Sent back with an error, the form lists the files sent again: they go with
+    it when it is posted once more, unless taken off the list."""
+    page = logged_in
+    page.goto(
+        f"{base_url}/communities/{COMMUNITY}/forum/new_thread/",
+        wait_until="networkidle",
+    )
+    editor = page.locator(EDITOR)
+    editor.click()
+    editor.press_sequentially("Sent back once.")
+    page.locator('.js-file-button input[type="file"]').set_input_files(
+        [_text_file("kept-after-error.txt"), _text_file("dropped-after-error.txt")]
+    )
+    handles = page.locator('#edit-form input[type="hidden"][name="attachments"]')
+    expect(handles).to_have_count(2, timeout=10_000)
+
+    # The browser would refuse the empty subject itself; the server is the test.
+    page.locator("#edit-form").evaluate("form => { form.noValidate = true; }")
+    page.locator('#edit-form button[value="create"]').click()
+    page.wait_for_load_state("networkidle")
+
+    expect(page.locator("#title-error")).to_be_visible()
+    expect(handles).to_have_count(2)
+    page.get_by_role("button", name="dropped-after-error.txt").click()
+    expect(handles).to_have_count(1)
+
+    page.fill("#title", "A thread sent back once")
+    page.locator('#edit-form button[value="create"]').click()
+    page.wait_for_load_state("networkidle")
+
+    expect(page.get_by_role("link", name="kept-after-error.txt").first).to_be_visible()
+    expect(page.get_by_role("link", name="dropped-after-error.txt")).to_have_count(0)
+    js_errors.assert_clean("posting files after the form came back")
+
+
 def test_the_editor_toolbar_survives_saving_and_editing(
     logged_in: Page, base_url: str, js_errors: JSErrors
 ) -> None:

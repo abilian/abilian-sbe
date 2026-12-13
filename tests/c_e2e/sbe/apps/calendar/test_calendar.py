@@ -373,6 +373,53 @@ def test_an_event_comes_with_its_files_and_lets_them_go(
     assert event.attachments == []
 
 
+def test_an_event_sent_back_keeps_its_files(
+    client: FlaskClient, community1: Community, member: User, db: SQLAlchemy
+) -> None:
+    """A browser cannot fill a file field again: the server keeps the file, and
+    lists it, ticked, until the event is saved."""
+    url = url_for("calendar.new_event", community_id=community1.slug)
+    day = (datetime.now().date() + timedelta(days=3)).isoformat()
+    fields = [
+        ("start", day),
+        ("start", "09:00"),
+        ("end", day),
+        ("end", "11:00"),
+        ("description", "<p>The board.</p>"),
+    ]
+    with client_login(client, member):
+        sent_back = client.post(
+            url,
+            data=MultiDict(
+                [
+                    ("title", ""),
+                    *fields,
+                    ("attachments", (BytesIO(b"the agenda"), "agenda.txt")),
+                    ("__action", "create"),
+                ]
+            ),
+        ).get_data(as_text=True)
+        handle = sent_back.split('name="kept_upload" value="')[1].split('"')[0]
+        saved = client.post(
+            url,
+            data=MultiDict(
+                [
+                    ("title", "Board meeting"),
+                    *fields,
+                    ("kept_upload", handle),
+                    ("__action", "create"),
+                ]
+            ),
+        )
+
+    assert "agenda.txt" in sent_back
+    assert saved.status_code == 302
+    event = Event.query.filter(Event.title == "Board meeting").one()
+    assert [(a.name, a.content) for a in event.attachments] == [
+        ("agenda.txt", b"the agenda")
+    ]
+
+
 def test_an_events_file_is_found_under_its_event_only(
     client: FlaskClient, events: dict[str, Event], member: User, db: SQLAlchemy
 ) -> None:

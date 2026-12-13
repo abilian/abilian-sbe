@@ -238,12 +238,13 @@ class FileField(BaseFileField):
         uploads = current_app.extensions["uploads"]
         # Uploads belong to a logged-in user: the uploads blueprint requires one.
         user = authenticated_user()
+        # Kept even with files to delete: a form sent back lists them again.
+        self.upload_handles = valuelist
         if self.delete_files_index:
             self.data = None
             return
 
         if valuelist:
-            self.upload_handles = valuelist
             handle = valuelist[0]
             fileobj = uploads.get_file(user, handle)
 

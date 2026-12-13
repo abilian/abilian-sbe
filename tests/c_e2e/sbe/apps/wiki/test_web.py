@@ -315,6 +315,36 @@ def test_a_new_page_comes_with_its_files(app, db, client, community1, user1) -> 
     assert [a.name for a in page.attachments] == ["a.txt"]
 
 
+def test_a_page_sent_back_keeps_its_files_and_its_removals(
+    app, db, client, community1, user1
+) -> None:
+    security_service.start()
+    security_service.grant_role(user1, ADMIN)
+    page = WikiPage(title="Here", body_src="here", community=community1)
+    old = _attachment("old.txt")
+    page.attachments.append(old)
+    db.session.add(page)
+    db.session.commit()
+    data = {
+        "title": "",
+        "page_id": page.id,
+        "body_src": "here",
+        "remove_attachment": str(old.id),
+        "attachments": (BytesIO(b"new"), "new.txt"),
+        "__action": "edit",
+    }
+    with client_login(client, user1):
+        response = client.post(
+            url_for("wiki.page_edit", community_id=community1.slug), data=data
+        )
+
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "new.txt" in html
+    assert 'name="kept_upload"' in html
+    assert f'name="remove_attachment" value="{old.id}" checked' in html
+
+
 def test_a_page_url_is_the_page_not_its_viewers(
     app: Application, db: SQLAlchemy, community1: Community
 ) -> None:

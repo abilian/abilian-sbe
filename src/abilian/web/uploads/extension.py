@@ -21,6 +21,7 @@ from abilian.web import url_for
 from .views import ac_blueprint
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from io import BufferedReader
     from pathlib import Path
 
@@ -145,6 +146,26 @@ class FileUploadsExtension:
             meta = {}
 
         return meta
+
+    def describe(self, user: User, handles: Iterable[str]) -> list[dict[str, Any]]:
+        """The files of `user` that `handles` name: handle, path, file name, type
+        and size. A handle that names none of theirs is left out."""
+        described = []
+        for handle in handles:
+            path = self.get_file(user, handle)
+            if path is None:
+                continue
+            meta = self.get_metadata(user, handle)
+            described.append(
+                {
+                    "handle": handle,
+                    "path": path,
+                    "filename": meta.get("filename", handle),
+                    "mimetype": meta.get("mimetype"),
+                    "size": path.stat().st_size,
+                }
+            )
+        return described
 
     def remove_file(self, user, handle) -> None:
         paths = (self.get_file(user, handle), self.get_metadata_file(user, handle))
