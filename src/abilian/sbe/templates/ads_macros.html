@@ -178,7 +178,7 @@
     field for new ones. The form posts multipart. -#}
 {% macro files_field(attachments, kept=()) %}
 {% set removed = request.form.getlist("remove_attachment") %}
-<div class="abl-field">
+<div class="abl-field" data-drop-files>
   <label class="abl-label" for="attachments">{{ _("Attached files") }}</label>
   {% if attachments or kept %}
   <ul class="abl-list sbe-uploads">
@@ -193,5 +193,6 @@
   </ul>
   {% endif %}
   <input class="abl-file-input" id="attachments" type="file" name="attachments" multiple>
+  <span class="abl-muted" data-drop-hint hidden>{{ _("or drop them here") }}</span>
 </div>
 {% endmacro %}

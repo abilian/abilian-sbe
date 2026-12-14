@@ -18,6 +18,7 @@ Version 2.0: a new interface, SQLAlchemy 2.0, and a pass over who may reach what
 
 ### Added
 
+- Files can be dropped from a file manager wherever files are attached: a message's uploader, a wiki page's or an event's form, the dialog that attaches files to a wiki page, and a folder, whose upload dialog opens with them. A drop that misses no longer opens the file in place of the page.
 - The whole interface on the Abilian Design System, after mockups of every page (`notes/ux/mockups/`): one bar at the top, a community's tools as tabs, light and dark themes, readable on a phone.
 - Mon fil, the home page: the news of one's communities, what came since the last visit marked, a filter by kind, the events to come, and how much is new in each community.
 - Search suggests as one types, scoped to the current community first, and an empty field offers the last searches and documents read.

@@ -44,8 +44,8 @@
   <form method="post" action="{{ folder_post }}" enctype="multipart/form-data">
     {{ csrf.field() }}
     <div class="abl-modal__head"><h2 class="abl-modal__title" id="modal-upload-files-title">{{ _("Upload files into “%(name)s”", name=folder.title) }}</h2></div>
-    <div class="abl-modal__body abl-stack">
-      <div><label class="abl-btn">{{ icon("plus") }}{{ _("Add files to selection") }}<input class="sbe-sr-only" type="file" name="file" multiple></label></div>
+    <div class="abl-modal__body abl-stack" data-drop-files>
+      <div class="abl-cluster abl-gap-sm"><label class="abl-btn">{{ icon("plus") }}{{ _("Add files to selection") }}<input class="sbe-sr-only" type="file" name="file" multiple></label><span class="abl-muted" data-drop-hint hidden>{{ _("or drop them here") }}</span></div>
       <template class="js-file-tpl">
         <li>
           <img class="js-file-preview sbe-upload__preview" alt="" hidden>

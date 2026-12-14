@@ -79,7 +79,8 @@
 
 {% block content %}
 <div class="abl-with-aside">
-  <form class="abl-card abl-datatable" name="folder-listing" method="post" action="{{ folder_post }}"
+  {#- Files dropped on the listing go to the upload dialog, which opens. -#}
+  <form class="abl-card abl-datatable" name="folder-listing" method="post" action="{{ folder_post }}" {% if may_write %}data-drop-files="#modal-upload-files"{% endif %}
         data-delete-confirm="{{ _('Delete selected elements?') }}" data-delete-label="{{ _('Delete') }}" data-cancel-label="{{ _('Cancel') }}">
     {{ csrf.field() }}
     {#- The folder, and what to do in it or to it. -#}

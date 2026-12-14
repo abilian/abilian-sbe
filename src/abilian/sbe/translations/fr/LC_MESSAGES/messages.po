@@ -1586,6 +1586,9 @@ msgstr "Retirer %(name)s"
 msgid "Keep %(name)s"
 msgstr "Garder %(name)s"
 
+msgid "or drop them here"
+msgstr "ou déposez-les ici"
+
 msgid "A sentence that says what it is about: the members read it in their feed and in the email."
 msgstr "Une phrase qui dit de quoi il s’agit : c’est ce que les membres liront dans leur fil et dans l’e-mail."
 

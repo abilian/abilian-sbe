@@ -68,3 +68,66 @@ document.addEventListener("click", (event) => {
     return;
   }
 });
+
+/* data-drop-files on a container: files dropped on it go to its file input, as if
+   picked there, or to the input of the dialog it names (data-drop-files="#id"),
+   which opens. Its [data-drop-hint], hidden without this script, says so. */
+const dropZones = document.querySelectorAll("[data-drop-files]");
+dropZones.forEach((zone) => {
+  zone.querySelectorAll("[data-drop-hint][hidden]").forEach((hint) => {
+    hint.hidden = false;
+  });
+});
+
+function dropTarget(event) {
+  if (!event.dataTransfer?.types.includes("Files")) return null;
+  const zone = event.target.closest?.("[data-drop-files]");
+  if (!zone) return null;
+  const owner = zone.dataset.dropFiles
+    ? document.querySelector(zone.dataset.dropFiles)
+    : zone;
+  const input = owner?.querySelector('input[type="file"]:not(:disabled)');
+  return input ? { zone, owner, input } : null;
+}
+
+// Added to what the input holds, if it takes several: a second drop adds files.
+function giveFiles(input, files) {
+  const chosen = input.multiple
+    ? [...input.files, ...files]
+    : files.slice(0, 1);
+  const transfer = new DataTransfer();
+  chosen.forEach((file) => transfer.items.add(file));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+if (dropZones.length) {
+  document.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    // Missed, a drop would open the file in place of the page, and lose the form.
+    event.preventDefault();
+    const target = dropTarget(event);
+    event.dataTransfer.dropEffect = target ? "copy" : "none";
+    target?.zone.toggleAttribute("data-dragover", true);
+  });
+
+  document.addEventListener("dragleave", (event) => {
+    const zone = event.target.closest?.("[data-drop-files]");
+    if (zone && !zone.contains(event.relatedTarget)) {
+      zone.removeAttribute("data-dragover");
+    }
+  });
+
+  document.addEventListener("drop", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    const target = dropTarget(event);
+    if (!target) return;
+    target.zone.removeAttribute("data-dragover");
+    if (target.owner instanceof HTMLDialogElement && !target.owner.open) {
+      target.owner.showModal();
+      target.owner.dispatchEvent(new Event("modal:open"));
+    }
+    giveFiles(target.input, Array.from(event.dataTransfer.files));
+  });
+}

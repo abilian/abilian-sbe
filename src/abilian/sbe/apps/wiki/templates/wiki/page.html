@@ -50,7 +50,10 @@
 
 {% block overlays %}
 {% call w.dialog("upload-files", _("Attach files to the page"), url_for(".attachment_upload", **kw), "upload") %}
-<input class="abl-file-input" type="file" name="attachments" multiple required aria-label="{{ _('Files to attach') }}">
+<div class="abl-stack" data-drop-files>
+  <input class="abl-file-input" type="file" name="attachments" multiple required aria-label="{{ _('Files to attach') }}">
+  <span class="abl-muted" data-drop-hint hidden>{{ _("or drop them here") }}</span>
+</div>
 {% endcall %}
 
 {% call w.dialog("modal-delete", _("Delete the page “%(title)s”?", title=page.title), url_for(".page_delete", community_id=g.community.slug), danger=true) %}

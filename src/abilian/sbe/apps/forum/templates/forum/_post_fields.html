@@ -41,14 +41,14 @@
 </div>
 {% endmacro %}
 
-{#- Files, each sent as soon as it is picked. A message's own files, when it is edited,
+{#- Files, each sent as soon as it is picked or dropped. A message's own files, when it is edited,
     are listed first, each with a button that marks it to be removed on saving. A form
     sent back lists again the files already sent, and the marks. -#}
 {% macro attachments_field(field, existing=()) %}
 <div class="abl-field">
   <span class="abl-label">{{ _("Attachments") }}</span>
-  <div class="js-widget sbe-uploader" data-init-with="fileInput" data-remove-label="{{ _('Remove') }}">
-    <label class="abl-btn js-file-button">{{ icon("paperclip") }}{{ _("Attach files") }}<input class="sbe-sr-only" type="file" name="{{ field.name }}" multiple></label>
+  <div class="js-widget sbe-uploader" data-init-with="fileInput" data-drop-files data-remove-label="{{ _('Remove') }}">
+    <div class="abl-cluster abl-gap-sm"><label class="abl-btn js-file-button">{{ icon("paperclip") }}{{ _("Attach files") }}<input class="sbe-sr-only" type="file" name="{{ field.name }}" multiple></label><span class="abl-muted" data-drop-hint hidden>{{ _("or drop them here") }}</span></div>
     <div class="selected-files sbe-uploader__list">
       {% for a in existing %}
       <div class="file-item file-item-existing">

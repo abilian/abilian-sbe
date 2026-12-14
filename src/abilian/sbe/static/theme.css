@@ -865,3 +865,6 @@ pre.sbe-source { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
    only `[aria-current]`, which is for the current step alone. ADS request 35. */
 .abl-step.sbe-step--done { color: var(--abl-ink); }
 .abl-step.sbe-step--done::before, .abl-step.sbe-step--done::after { background: var(--abl-brand); color: var(--abl-brand-fg); }
+
+/* A drop zone with files dragged over it (behaviors.js). */
+[data-dragover] { outline: 2px dashed var(--abl-brand); outline-offset: var(--abl-space-1); border-radius: var(--abl-radius-sm); }
