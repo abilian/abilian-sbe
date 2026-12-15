@@ -55,3 +55,19 @@ def test_init_logging_twice_logs_each_record_once(
     assert capfd.readouterr().err.count("only once") == 1
     root_handlers = logging.getLogger().handlers
     assert [type(h).__name__ for h in root_handlers] == ["InterceptHandler"]
+
+
+def test_debug_mode_shows_the_app_s_debug_records_not_the_libraries(
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    """A file watcher's debug records, one per file event, drowned the app's."""
+    init_logging(SimpleNamespace(debug=True, logger=logging.getLogger("app")))
+
+    logger.debug("from the app")
+    logging.getLogger("watchdog.observers.fsevents").debug("from a library")
+    logging.getLogger("watchdog.observers.fsevents").info("a library's news")
+
+    err = capfd.readouterr().err
+    assert "from the app" in err
+    assert "from a library" not in err
+    assert "a library's news" in err

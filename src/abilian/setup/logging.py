@@ -19,7 +19,7 @@ def init_logging(app: Flask) -> None:
     commands, the worker and the scheduler first, whose logs are as needed.
 
     The standard `logging` module, which Dramatiq and APScheduler use, goes
-    through loguru too, so that one process writes in one format.
+    through loguru too, from INFO, so that one process writes in one format.
 
     Safe to call again, as each `create_app` does: it replaces loguru's sinks
     and the root logger's handlers instead of adding to them. Replacing is
@@ -37,9 +37,11 @@ def init_logging(app: Flask) -> None:
     # printed it again, and so on, holding a CPU and the request for minutes.
     logger.add(sys.stderr, level=level, diagnose=False)
 
-    # Every record of the standard module, through its root logger: Flask's own
-    # handler leaves, or the app's records would come out twice.
-    logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
+    # The standard module's records, through its root logger: Flask's own handler
+    # leaves, or the app's records would come out twice. From INFO only, even in
+    # debug mode: the app logs through loguru, so the debug records there are the
+    # libraries', such as the reloader's file watcher, one per file event.
+    logging.basicConfig(handlers=[InterceptHandler()], level=logging.INFO, force=True)
     app.logger.removeHandler(default_handler)
 
 
